@@ -5,7 +5,7 @@
 
 {% block head_extends %}
 <script>
-    const registrationOpenDate = new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
+    const registrationOpenDate = {% if registration_open_date is not none %}new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}"){% else %}null{% endif %};
     const registrationCloseDate = new Date("{{ localtime(registration_close_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
     const eventStartDate = new Date("{{ localtime(event_start_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
 </script>
@@ -102,6 +102,7 @@
     </div>
     <br />
 
+    {% if not is_registration_open() %}
     <div class="container colorScroll" data-background-color="#fff">
         <div class="section scrollspy" id="interest">
             {% set msgs = get_messages(request) %}
@@ -169,6 +170,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <div class="container colorScroll" data-background-color="#fff">
         <div class="section scrollspy" id="about">

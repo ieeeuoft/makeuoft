@@ -101,10 +101,9 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             "program": "computer science",
             "how_many_hackathons": "2",
             "past_hackathon_info": "n/a",
-            "what_past_experience": "foo",
-            "why_participate": "foo",
-            "what_technical_experience": "foo",
-            "one_million_dollars_investment": "foo",
+            "community_problem": "foo",
+            "proud_project": "foo",
+            "deadline_plan": "foo",
             "discovery_method": "instagram",
             "conduct_agree": True,
             "logistics_agree": True,
@@ -216,6 +215,31 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             form = self._build_form(data=data)
             self.assertFalse(form.is_valid(), msg=number)
             self.assertIn("Enter a valid phone number.", form.errors["phone_number"])
+
+    def test_written_response_word_limit(self):
+        written_responses = (
+            "past_hackathon_info",
+            "community_problem",
+            "proud_project",
+            "deadline_plan",
+        )
+        for field in written_responses:
+            with self.subTest(field=field):
+                data = self.data.copy()
+                data[field] = "  " + "word\n" * 250
+                form = self._build_form(data=data)
+                self.assertTrue(form.is_valid(), msg=form.errors)
+
+                data[field] += "extra"
+                form = self._build_form(data=data)
+                self.assertFalse(form.is_valid())
+                self.assertIn("Please use no more than 250 words.", form.errors[field])
+
+    def test_written_responses_can_exceed_old_character_limit(self):
+        data = self.data.copy()
+        data["community_problem"] = "longword " * 200
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
 
     def test_phone_number_clean_up(self):
         unclean_to_clean_numbers = ("+1 (123) 246-7890", "11232467890")

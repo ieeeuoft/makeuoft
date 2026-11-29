@@ -8,7 +8,10 @@
         <div class="section">
             <div class="loginDiv z-depth-1 row">
                 <div class="row col s12 flexColCenter">
-                    {% if localtime(now()) < registration_open_date %}
+                    {% if registration_open_date is none %}
+                        <h1 class="formH1">Applications have not opened yet</h1>
+                        <p>The application opening date for {{ hackathon_name }} will be announced soon. Please check back!</p>
+                    {% elif localtime(now()) < registration_open_date %}
                         <h1 class="formH1">Applications have not opened yet</h1>
                         <p>Applications for {{ hackathon_name }} will open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}. Please check back then!</p>
                     {% elif registration_open_date <= localtime(now()) < registration_close_date %}

@@ -13,6 +13,21 @@ from registration.models import Application, Team, User
 from registration.widgets import MaterialFileInput
 from review.models import Review
 
+MAX_WRITTEN_RESPONSE_WORDS = 250
+WRITTEN_RESPONSE_FIELDS = (
+    "past_hackathon_info",
+    "community_problem",
+    "proud_project",
+    "deadline_plan",
+)
+
+
+def validate_written_response_length(value):
+    if len(value.split()) > MAX_WRITTEN_RESPONSE_WORDS:
+        raise forms.ValidationError(
+            _("Please use no more than 250 words."), code="too_many_words"
+        )
+
 
 class SignUpForm(UserCreationForm):
     """
@@ -148,10 +163,9 @@ class ApplicationForm(forms.ModelForm):
             "devpost",
             "how_many_hackathons",
             "past_hackathon_info",
-            "what_past_experience",
-            "why_participate",
-            "what_technical_experience",
-            "one_million_dollars_investment",
+            "community_problem",
+            "proud_project",
+            "deadline_plan",
             "discovery_method",
             "conduct_agree",
             "logistics_agree",
@@ -184,36 +198,28 @@ class ApplicationForm(forms.ModelForm):
                 attrs={
                     "class": "materialize-textarea",
                     "placeholder": "Insert past hackathon description here...",
-                    "data-length": 1000,
+                    "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
-            "what_past_experience": forms.Textarea(
+            "community_problem": forms.Textarea(
                 attrs={
                     "class": "materialize-textarea",
-                    "placeholder": "The most significant challenge I faced in a project/hackathon was...",
-                    "data-length": 1000,
-                    "style": "padding-top: 38px;",
+                    "placeholder": "I would use technology to solve...",
+                    "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
-            "why_participate": forms.Textarea(
+            "proud_project": forms.Textarea(
                 attrs={
                     "class": "materialize-textarea",
-                    "placeholder": "I want to participate in MakeUofT because...",
-                    "data-length": 1000,
+                    "placeholder": "One project I was especially proud of was...",
+                    "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
-            "what_technical_experience": forms.Textarea(
+            "deadline_plan": forms.Textarea(
                 attrs={
                     "class": "materialize-textarea",
-                    "placeholder": "My technical experience with software and hardware are...",
-                    "data-length": 1000,
-                }
-            ),
-            "one_million_dollars_investment": forms.Textarea(
-                attrs={
-                    "class": "materialize-textarea",
-                    "placeholder": "If I had a million dollars to invest in one technology brand, it would be...",
-                    "data-length": 1000,
+                    "placeholder": "My plan would be...",
+                    "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
@@ -226,6 +232,8 @@ class ApplicationForm(forms.ModelForm):
         self.label_suffix = ""
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
+        for field_name in WRITTEN_RESPONSE_FIELDS:
+            self.fields[field_name].validators.append(validate_written_response_length)
 
     def clean(self):
         if not is_registration_open():

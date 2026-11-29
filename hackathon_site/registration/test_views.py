@@ -81,6 +81,12 @@ class SignUpClosedViewTestCase(TestCase):
     def setUp(self):
         self.view = reverse("registration:signup_closed")
 
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_opening_date_not_announced(self):
+        response = self.client.get(self.view)
+        self.assertContains(response, "Applications have not opened yet")
+        self.assertContains(response, "will be announced soon")
+
     @override_settings(
         REGISTRATION_OPEN_DATE=datetime(2020, 1, 2, tzinfo=settings.TZ_INFO)
     )
@@ -189,10 +195,9 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
             "program": "computer science",
             "how_many_hackathons": "2",
             "past_hackathon_info": "n/a",
-            "what_past_experience": "foo",
-            "why_participate": "foo",
-            "what_technical_experience": "foo",
-            "one_million_dollars_investment": "foo",
+            "community_problem": "foo",
+            "proud_project": "foo",
+            "deadline_plan": "foo",
             "discovery_method": "instagram",
             "conduct_agree": True,
             "logistics_agree": True,

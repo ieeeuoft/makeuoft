@@ -79,7 +79,7 @@ $(document).ready(function () {
     }
 
     // Delete the entire countdown if event start date has passed
-    if (eventStartDate < now) {
+    if (registrationOpenDate === null || eventStartDate < now) {
         $("#countdown").remove();
         $("#aboutText").removeClass("l7");
     } else {
