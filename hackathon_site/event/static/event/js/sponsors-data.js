@@ -16,7 +16,7 @@ window.SPONSORS_DATA = [
     {
         name: "QNX",
         logo: "event/images/sponsors/qnx.png",
-        website: "https://www.qnx.com"
+        website: "https://www.qnx.com",
     },
     {
         name: "Marvell",
@@ -26,17 +26,17 @@ window.SPONSORS_DATA = [
     {
         name: "AMD",
         logo: "event/images/sponsors/amd.png",
-        website: "https://www.amd.com"
+        website: "https://www.amd.com",
     },
     {
         name: "Microchip",
         logo: "event/images/sponsors/microchip.png",
-        website: "https://www.microchip.com"
+        website: "https://www.microchip.com",
     },
     {
         name: "Hitachi",
         logo: "event/images/sponsors/hitachi.png",
-        website: "https://www.hitachi.com"
+        website: "https://www.hitachi.com",
     },
     {
         name: "MLH",
