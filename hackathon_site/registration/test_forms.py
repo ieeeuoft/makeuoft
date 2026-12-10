@@ -79,6 +79,89 @@ class SignUpFormTestCase(TestCase):
         self.assertEqual(user.username, user.email)
         self.assertEqual(user.email, data["email"])
 
+    def _build_name_form(self, first_name, last_name="Smith"):
+        return SignUpForm(
+            data={
+                "email": "foo@bar.com",
+                "first_name": first_name,
+                "last_name": last_name,
+                "password1": "abcdef456",
+                "password2": "abcdef456",
+                "g-recaptcha-response": "PASSED",
+            }
+        )
+
+    def test_accepts_real_names(self):
+        names = [
+            "Mary-Jane",
+            "José",
+            "José",  # é written as e + a combining accent
+            "O'Brien",
+            "O’Brien",  # typographic apostrophe
+            "Zoë",
+            "St. John",
+            "J.",
+            "Nguyễn Văn",
+            "李",
+            "小龍",
+            "प्रिया",  # Devanagari, with combining vowel signs
+            "தமிழ்",
+            "محمد‌رضا",  # Persian, with a zero-width non-joiner
+            "Ngũgĩ wa Thiong'o",
+            "D'Angelo-Smith Jr.",
+        ]
+        for name in names:
+            with self.subTest(name=name):
+                form = self._build_name_form(name, last_name=name)
+                self.assertTrue(form.is_valid(), msg=form.errors)
+
+    def test_rejects_digits_and_symbols(self):
+        names = [
+            "R2D2",
+            "123",
+            "<b>",
+            "a;b",
+            "x_y",
+            "---",
+            "Robert'); DROP",
+            "Smile 😀",
+            "a‮b",  # right-to-left override
+            "‍",
+        ]
+        for name in names:
+            with self.subTest(name=name):
+                form = self._build_name_form(name, last_name=name)
+                self.assertFalse(form.is_valid())
+                for field in ("first_name", "last_name"):
+                    self.assertIn(
+                        "Please enter a valid name (letters, spaces, hyphens, "
+                        "apostrophes and periods only).",
+                        form.errors[field],
+                    )
+
+    def test_normalizes_names(self):
+        form = self._build_name_form("  Mary\t Jane ", last_name="José")
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertEqual(form.cleaned_data["first_name"], "Mary Jane")
+        self.assertEqual(form.cleaned_data["last_name"], "José")
+
+    def test_name_length_limit(self):
+        form = self._build_name_form("a" * 50, last_name="b" * 50)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+
+        form = self._build_name_form("a" * 51, last_name="b" * 51)
+        self.assertFalse(form.is_valid())
+        for field in ("first_name", "last_name"):
+            self.assertIn(
+                "This input seems too long to be a name, please enter a valid name",
+                form.errors[field],
+            )
+
+    def test_name_inputs_have_same_maxlength_as_server(self):
+        form = SignUpForm()
+        for field in ("first_name", "last_name"):
+            self.assertIn('maxlength="50"', str(form[field]))
+
 
 class ApplicationFormTestCase(SetupUserMixin, TestCase):
     def setUp(self):
@@ -201,6 +284,8 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             "1234567890",
             "(123) 246-7890",
             "123 456 7890",
+            "416.555.1234",
+            "+44 20 7946 0958",
         ]
         for number in valid_numbers:
             data = self.data.copy()
@@ -208,7 +293,12 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             form = self._build_form(data=data)
             self.assertTrue(form.is_valid(), msg=number)
 
-        invalid_numbers = ["abcdefghij", "+12341234567890"]
+        invalid_numbers = [
+            "abcdefghij",
+            "+12341234567890",
+            "12345678",
+            "1-------------------",
+        ]
         for number in invalid_numbers:
             data = self.data.copy()
             data["phone_number"] = number
@@ -260,7 +350,7 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             )
 
         year_min = 2000
-        year_max = 2030
+        year_max = 2035
 
         data = self.data.copy()
         data["graduation_year"] = year_min - 1
@@ -271,6 +361,11 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         form = self._build_form(data=data)
         self.assertTrue(form.is_valid())
 
+        # e.g. a first-year student in a 5-year program applying in 2027
+        data["graduation_year"] = 2031
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+
         data["graduation_year"] = year_max
         form = self._build_form(data=data)
         self.assertTrue(form.is_valid())
@@ -278,6 +373,48 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         data["graduation_year"] = year_max + 1
         form = self._build_form(data=data)
         assert_bad_graduation_year(form)
+
+    def test_graduation_year_input(self):
+        rendered = str(self._build_form()["graduation_year"])
+        self.assertIn('placeholder="2028"', rendered)
+        self.assertIn('min="2000"', rendered)
+        self.assertIn('max="2035"', rendered)
+
+    def test_age_choices_do_not_overlap(self):
+        choices = dict(self._build_form().fields["age"].choices)
+        self.assertEqual(choices[22], "22")
+        self.assertEqual(choices[23], "23+")
+        self.assertNotIn("22+", choices.values())
+
+    def test_free_response_line_breaks_count_once(self):
+        """
+        Browsers count a line break as one character for maxlength but submit it as
+        CRLF, so 200 characters with line breaks must still be accepted
+        """
+        for field in (
+            "free_response_pronouns",
+            "free_response_gender",
+            "free_response_dietary_restrictions",
+            "free_response_sexual_identity",
+            "free_response_highest_formal_education",
+        ):
+            with self.subTest(field=field):
+                data = self.data.copy()
+                # 200 characters as the browser counts them, 202 as submitted
+                data[field] = "a" * 98 + "\r\n" + "b" * 99 + "\r\nc"
+                form = self._build_form(data=data)
+                self.assertTrue(form.is_valid(), msg=form.errors)
+                self.assertEqual(
+                    form.cleaned_data[field], "a" * 98 + "\n" + "b" * 99 + "\nc"
+                )
+
+                data[field] = "a" * 100 + "\r\n" + "b" * 100
+                form = self._build_form(data=data)
+                self.assertFalse(form.is_valid())
+                self.assertIn(
+                    "Ensure this value has at most 200 characters (it has 201).",
+                    form.errors[field],
+                )
 
     def test_resume_wrong_type(self):
         files = self._build_files(name="my_resume.jpg", content_type="image/jpeg")

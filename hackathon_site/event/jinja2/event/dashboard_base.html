@@ -247,7 +247,8 @@
     <script type="text/javascript">
         var qrcode = new QRious({
             element: document.getElementById("qrcode"),
-            value: "{{ user.first_name }};{{ user.last_name }};{{ user.email }}",
+            {# tojson, not HTML escaping: entities like &#39; are not decoded in a script #}
+            value: {{ (user.first_name ~ ";" ~ user.last_name ~ ";" ~ user.email)|tojson }},
             size: 150,
         });
     </script>

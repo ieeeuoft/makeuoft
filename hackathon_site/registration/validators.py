@@ -1,8 +1,44 @@
+import unicodedata
+
 from django.core import validators
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.utils.deconstruct import deconstructible
 from django.utils.translation import ugettext_lazy as _
 from django.template.defaultfilters import filesizeformat
+
+# Used by both the application and the interest form, so they accept the same
+# numbers: 10 to 13 digits, optionally starting with "+" and separated by spaces,
+# dots, dashes or brackets. The forms store only the digits.
+PHONE_NUMBER_VALIDATOR = validators.RegexValidator(
+    r"^\+?(?:[\s().-]*\d){10,13}[\s().-]*$",
+    message="Enter a valid phone number.",
+)
+
+# Characters allowed in a name besides letters and combining marks. Zero-width
+# (non-)joiners are part of how some scripts (e.g. Persian, Hindi) are written.
+NAME_PUNCTUATION = " '’-.‌‍"
+
+
+def normalize_person_name(value):
+    """
+    Collapse runs of whitespace (tabs, non-breaking spaces...) into single spaces and
+    compose accents (NFC), so the same name is always stored the same way.
+    """
+    return unicodedata.normalize("NFC", " ".join(value.split()))
+
+
+def is_valid_person_name(value):
+    """
+    A name may use letters from any script, combining marks (accents written as
+    separate characters), spaces, hyphens, periods and apostrophes (' or ’), and must
+    contain at least one letter. Digits and symbols are rejected, which also keeps
+    ";" out of the dashboard QR code (it separates the name from the email).
+    """
+    categories = [unicodedata.category(char) for char in value]
+    return any(category.startswith("L") for category in categories) and all(
+        category[0] in "LM" or char in NAME_PUNCTUATION
+        for char, category in zip(value, categories)
+    )
 
 
 @deconstructible

@@ -9,10 +9,18 @@ from django_registration import validators
 from django.conf import settings
 
 from hackathon_site.utils import is_registration_open, is_hackathon_happening
-from registration.models import Application, Team, User
+from registration.models import (
+    Application,
+    MAX_GRADUATION_YEAR,
+    MIN_GRADUATION_YEAR,
+    Team,
+    User,
+)
+from registration.validators import is_valid_person_name, normalize_person_name
 from registration.widgets import MaterialFileInput
 from review.models import Review
 
+MAX_NAME_LENGTH = 50
 MAX_WRITTEN_RESPONSE_WORDS = 250
 WRITTEN_RESPONSE_FIELDS = (
     "past_hackathon_info",
@@ -27,6 +35,20 @@ def validate_written_response_length(value):
         raise forms.ValidationError(
             _("Please use no more than 250 words."), code="too_many_words"
         )
+
+
+class NewlineNormalizedCharField(forms.CharField):
+    """
+    Browsers count a line break as one character for a textarea's maxlength, but
+    submit it as two (CRLF). Store line breaks as LF so text the browser allowed
+    also passes the server's max_length check.
+    """
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        if value:
+            value = value.replace("\r\n", "\n")
+        return value
 
 
 class SignUpForm(UserCreationForm):
@@ -79,40 +101,37 @@ class SignUpForm(UserCreationForm):
         for field in self._meta.fields:
             self.fields[field].required = True
 
+        # Let the browser enforce the same limit as _clean_name
+        for field in ("first_name", "last_name"):
+            self.fields[field].widget.attrs["maxlength"] = str(MAX_NAME_LENGTH)
+
     def clean_email(self):
         return self.cleaned_data["email"].lower()
 
-    def clean_first_name(self):
-        if not bool(re.search("^[a-zA-Z0-9\s-]*$", self.cleaned_data["first_name"])):
+    def _clean_name(self, field):
+        name = normalize_person_name(self.cleaned_data[field])
+
+        if not is_valid_person_name(name):
             raise forms.ValidationError(
                 _(
-                    f"This doesn't seem like a name, please enter a valid name (no special characters)"
+                    "Please enter a valid name (letters, spaces, hyphens, apostrophes "
+                    "and periods only)."
                 ),
-                code="invalid_first_name",
+                code=f"invalid_{field}",
             )
 
-        if len(self.cleaned_data["first_name"]) > 30:
+        if len(name) > MAX_NAME_LENGTH:
             raise forms.ValidationError(
-                _(f"This input seems too long to be a name, please enter a valid name"),
-                code="first_name_too_long",
+                _("This input seems too long to be a name, please enter a valid name"),
+                code=f"{field}_too_long",
             )
-        return self.cleaned_data["first_name"]
+        return name
+
+    def clean_first_name(self):
+        return self._clean_name("first_name")
 
     def clean_last_name(self):
-        if not bool(re.search("^[a-zA-Z0-9\s-]*$", self.cleaned_data["last_name"])):
-            raise forms.ValidationError(
-                _(
-                    f"This doesn't seem like a name, please enter a valid name (no special characters)"
-                ),
-                code="invalid_last_name",
-            )
-
-        if len(self.cleaned_data["last_name"]) > 30:
-            raise forms.ValidationError(
-                _(f"This input seems too long to be a name, please enter a valid name"),
-                code="last_name_too_long",
-            )
-        return self.cleaned_data["last_name"]
+        return self._clean_name("last_name")
 
     def save(self, commit=True):
         """
@@ -223,7 +242,23 @@ class ApplicationForm(forms.ModelForm):
                 }
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
-            "graduation_year": forms.NumberInput(attrs={"placeholder": 2023}),
+            "graduation_year": forms.NumberInput(
+                attrs={
+                    "placeholder": 2028,
+                    "min": MIN_GRADUATION_YEAR,
+                    "max": MAX_GRADUATION_YEAR,
+                }
+            ),
+        }
+        field_classes = {
+            field: NewlineNormalizedCharField
+            for field in (
+                "free_response_pronouns",
+                "free_response_gender",
+                "free_response_dietary_restrictions",
+                "free_response_sexual_identity",
+                "free_response_highest_formal_education",
+            )
         }
 
     def __init__(self, *args, **kwargs):
@@ -257,9 +292,6 @@ class ApplicationForm(forms.ModelForm):
     def clean_age(self):
         user_age = self.cleaned_data.get("age")
         if user_age is None:
-            return user_age
-        # Check if the age is "22+"
-        if user_age == "22+":
             return user_age
         if user_age < settings.MINIMUM_AGE:
             raise forms.ValidationError(

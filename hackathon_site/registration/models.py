@@ -4,9 +4,13 @@ from django.core import validators
 from django.contrib.auth import get_user_model
 import uuid
 
-from registration.validators import UploadedFileValidator
+from registration.validators import PHONE_NUMBER_VALIDATOR, UploadedFileValidator
 
 User = get_user_model()
+
+# Covers students in 5-year programs and graduate students applying in 2027
+MIN_GRADUATION_YEAR = 2000
+MAX_GRADUATION_YEAR = 2035
 
 
 def _generate_team_code():
@@ -143,7 +147,7 @@ class Application(models.Model):
         (20, "20"),
         (21, "21"),
         (22, "22"),
-        (23, "22+"),
+        (23, "23+"),
     ]
 
     HACKATHON_NUMBER_CHOICES = [
@@ -199,14 +203,7 @@ class Application(models.Model):
     )
 
     phone_number = models.CharField(
-        max_length=20,
-        null=False,
-        validators=[
-            validators.RegexValidator(
-                r"^\+?(?:[\s()-]*\d){10,13}[\s()-]*$",
-                message="Enter a valid phone number.",
-            )
-        ],
+        max_length=20, null=False, validators=[PHONE_NUMBER_VALIDATOR]
     )
     city = models.CharField(max_length=255, null=False, default="")
     country = models.CharField(max_length=255, null=False, default="")
@@ -278,10 +275,10 @@ class Application(models.Model):
         null=False,
         validators=[
             validators.MinValueValidator(
-                2000, message="Enter a realistic graduation year."
+                MIN_GRADUATION_YEAR, message="Enter a realistic graduation year."
             ),
             validators.MaxValueValidator(
-                2030, message="Enter a realistic graduation year."
+                MAX_GRADUATION_YEAR, message="Enter a realistic graduation year."
             ),
         ],
     )

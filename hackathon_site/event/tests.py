@@ -10,6 +10,7 @@ from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
 
+from event.forms import InterestForm
 from event.models import Profile, User, Team as EventTeam, InterestSubmission
 from hackathon_site.tests import SetupUserMixin
 from hackathon_site.utils import local_isoformat, strftime
@@ -224,6 +225,31 @@ class InterestSubmissionViewTestCase(TestCase):
         response = self.client.post(self.view, data=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(InterestSubmission.objects.count(), 0)
+
+    def test_phone_number_matches_application_rules(self):
+        """The interest form accepts the same phone numbers as the application"""
+        self.assertIs(
+            InterestSubmission._meta.get_field("phone_number").validators[0],
+            Application._meta.get_field("phone_number").validators[0],
+        )
+        for number in ["(416) 555-1234", "416.555.1234", "+1 (416) 555-1234"]:
+            with self.subTest(number=number):
+                form = InterestForm(data={**self.valid_data, "phone_number": number})
+                self.assertTrue(form.is_valid(), msg=form.errors)
+
+        for number in ["1-------------------", "12345678"]:
+            with self.subTest(number=number):
+                form = InterestForm(data={**self.valid_data, "phone_number": number})
+                self.assertFalse(form.is_valid())
+                self.assertIn(
+                    "Enter a valid phone number.", form.errors["phone_number"]
+                )
+
+    def test_age_choices_do_not_overlap(self):
+        choices = dict(InterestForm().fields["age"].choices)
+        self.assertEqual(choices[22], "22")
+        self.assertEqual(choices[23], "23+")
+        self.assertNotIn("22+", choices.values())
 
 
 class DashboardTestCase(SetupUserMixin, TestCase):
@@ -815,6 +841,23 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             )
         else:
             pass
+
+    def test_qr_code_payload_is_not_html_escaped(self):
+        """
+        The sign-in QR code is built in a script, where HTML entities are not decoded,
+        so the payload must be JSON-encoded instead of HTML-escaped
+        """
+        self.user.first_name = "Zoë"
+        self.user.last_name = "O'Brien & Co"
+        self.user.email = "o'brien@example.com"
+        self.user.save()
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(
+            response,
+            'value: "Zo\\u00eb;O\\u0027Brien \\u0026 Co;o\\u0027brien@example.com",',
+        )
+        self.assertNotContains(response, "O&#39;Brien &amp; Co;o&#39;brien")
 
     def test_hardware_section_shows_sign_out_window_from_settings(self):
         self._login()

@@ -1,8 +1,9 @@
 from django.db import models
 from django.conf import settings
-from django.core import validators
 from django.contrib.auth import get_user_model
 import uuid
+
+from registration.validators import PHONE_NUMBER_VALIDATOR
 
 User = get_user_model()
 
@@ -79,7 +80,7 @@ INTEREST_AGE_CHOICES = [
     (20, "20"),
     (21, "21"),
     (22, "22"),
-    (23, "22+"),
+    (23, "23+"),
 ]
 
 # Mirrors registration.models.Application.STUDY_LEVEL_CHOICES
@@ -303,15 +304,9 @@ class InterestSubmission(models.Model):
     last_name = models.CharField(max_length=30, null=False)
     email = models.EmailField(null=False)
     age = models.PositiveIntegerField(choices=INTEREST_AGE_CHOICES, null=False)
+    # Same rule as registration.models.Application.phone_number
     phone_number = models.CharField(
-        max_length=20,
-        null=False,
-        validators=[
-            validators.RegexValidator(
-                r"^\+?\d[\d\s()-]{7,}$",
-                message="Enter a valid phone number.",
-            )
-        ],
+        max_length=20, null=False, validators=[PHONE_NUMBER_VALIDATOR]
     )
     school = models.CharField(max_length=255, null=False)
     study_level = models.CharField(
