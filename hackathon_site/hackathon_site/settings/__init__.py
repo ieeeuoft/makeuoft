@@ -318,12 +318,21 @@ DEFAULT_FROM_EMAIL = "hello@makeuoft.ca"
 CONTACT_EMAIL = DEFAULT_FROM_EMAIL
 HSS_ADMIN_EMAIL = "hardware@makeuoft.ca"
 
-REGISTRATION_OPEN_DATE = None
+# Registration, event and SIGN_IN_TIMES dates are compared against
+# datetime.now().replace(tzinfo=TZ_INFO) in hackathon_site/utils.py, so they must be
+# built with tzinfo=TZ_INFO: both sides then carry pytz's LMT offset for the zone and
+# the comparison happens on Toronto wall-clock time. Format them with |strftime in
+# templates, and use |local_isoformat when the absolute instant is needed (e.g. JS).
+REGISTRATION_OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=TZ_INFO)
 REGISTRATION_CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=TZ_INFO)
-EVENT_START_DATE = datetime(2026, 2, 14, 8, 0, 0, tzinfo=TZ_INFO)
-EVENT_END_DATE = datetime(2026, 2, 15, 17, 0, 0, tzinfo=TZ_INFO)
-HARDWARE_SIGN_OUT_START_DATE = datetime(2026, 2, 8, 23, 59, 0, tzinfo=TZ_INFO)
-HARDWARE_SIGN_OUT_END_DATE = datetime(2026, 2, 15, 9, 0, tzinfo=TZ_INFO)
+EVENT_START_DATE = datetime(2027, 2, 13, 8, 0, 0, tzinfo=TZ_INFO)
+EVENT_END_DATE = datetime(2027, 2, 14, 17, 0, 0, tzinfo=TZ_INFO)
+# The hardware sign out window is compared against datetime.now(TZ_INFO), a properly
+# localized EST/EDT time, in hardware/serializers.py, so it must be localized too
+# (tzinfo=TZ_INFO would shift the window by ~18 minutes). Keep it in sync with
+# hardwareSignOutStartDate/hardwareSignOutEndDate in dashboard/frontend/src/constants.js
+HARDWARE_SIGN_OUT_START_DATE = TZ_INFO.localize(datetime(2027, 2, 7, 23, 59, 0))
+HARDWARE_SIGN_OUT_END_DATE = TZ_INFO.localize(datetime(2027, 2, 14, 9, 0, 0))
 
 # Registration user requirements
 MINIMUM_AGE = 17
@@ -365,28 +374,26 @@ SIGN_IN_TIMES = [
     {
         "name": "sign_in",
         "description": "Hackathon Sign In",
-        "time": datetime(2026, 2, 14, 9, 0, 0, tzinfo=TZ_INFO),  # Feb 15th @ 9:00am
+        "time": datetime(2027, 2, 13, 9, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 9am
     },
     {
         "name": "lunch1",
         "description": "Lunch Day 1",
-        "time": datetime(
-            2026, 2, 14, 12, 0, 0, tzinfo=TZ_INFO
-        ),  # Feb 15th @ 12pm (noon)
+        "time": datetime(2027, 2, 13, 12, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 12pm
     },
     {
         "name": "dinner1",
         "description": "Dinner Day 1",
-        "time": datetime(2026, 2, 14, 18, 0, 0, tzinfo=TZ_INFO),  # Feb 15th @ 6pm
+        "time": datetime(2027, 2, 13, 18, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 6pm
     },
     {
         "name": "breakfast2",
         "description": "Breakfast Day 2",
-        "time": datetime(2026, 2, 15, 8, 0, 0, tzinfo=TZ_INFO),  # Feb 16th @ 8am
+        "time": datetime(2027, 2, 14, 8, 0, 0, tzinfo=TZ_INFO),  # Sun Feb 14 @ 8am
     },
     {
         "name": "lunch2",
         "description": "Lunch Day 2",
-        "time": datetime(2026, 2, 15, 12, 0, 0, tzinfo=TZ_INFO),  # Feb 16th @ 1pm
+        "time": datetime(2027, 2, 14, 12, 0, 0, tzinfo=TZ_INFO),  # Sun Feb 14 @ 12pm
     },
 ]

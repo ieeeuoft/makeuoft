@@ -9,6 +9,7 @@ from hackathon_site.utils import (
     is_registration_open,
     get_sign_in_interval,
     get_curr_sign_in_time,
+    local_isoformat,
     strftime,
 )
 
@@ -38,6 +39,8 @@ def environment(**options):
             "registration_close_date": settings.REGISTRATION_CLOSE_DATE,
             "event_start_date": settings.EVENT_START_DATE,
             "event_end_date": settings.EVENT_END_DATE,
+            "hardware_sign_out_start_date": settings.HARDWARE_SIGN_OUT_START_DATE,
+            "hardware_sign_out_end_date": settings.HARDWARE_SIGN_OUT_END_DATE,
             "waitlisted_acceptance_start_time": settings.WAITLISTED_ACCEPTANCE_START_TIME,
             "final_review_response_date": settings.FINAL_REVIEW_RESPONSE_DATE,
             "from_email": settings.DEFAULT_FROM_EMAIL,
@@ -52,4 +55,6 @@ def environment(**options):
     )
     # Cross-platform date formatting filter: localtime(x)|strftime("%b %-d, %Y")
     env.filters["strftime"] = strftime
+    # ISO 8601 with the real local UTC offset: new Date("{{ x|local_isoformat }}")
+    env.filters["local_isoformat"] = local_isoformat
     return env

@@ -5,9 +5,10 @@
 
 {% block head_extends %}
 <script>
-    const registrationOpenDate = {% if registration_open_date is not none %}new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}"){% else %}null{% endif %};
-    const registrationCloseDate = new Date("{{ localtime(registration_close_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
-    const eventStartDate = new Date("{{ localtime(event_start_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
+    {# ISO 8601 with the real Toronto UTC offset, so the countdown is correct in any browser timezone. #}
+    const registrationOpenDate = {% if registration_open_date is not none %}new Date("{{ registration_open_date|local_isoformat }}"){% else %}null{% endif %};
+    const registrationCloseDate = new Date("{{ registration_close_date|local_isoformat }}");
+    const eventStartDate = new Date("{{ event_start_date|local_isoformat }}");
 </script>
 <!-- Select2 CSS (MLH interest form) -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/css/select2.min.css" rel="stylesheet"/>
@@ -326,7 +327,7 @@
                             </div>
                             <div class="collapsible-body">
                                 <span>
-                                    Yes! Once you are accepted, each team will be able to select and sign out a wide range of hardware on our Hardware Signout Site <a href="https://hardware.makeuoft.ca" target="_blank">hardware.makeuoft.ca</a>. The site opens for ordering on the first day of the hackathon, you must be in a team of 3 to 4 to order from our inventory.
+                                    Yes! Once you are accepted{% if using_rsvp %} and have RSVP'd{% endif %}, you can log in to our Hardware Signout Site <a href="https://hardware.makeuoft.ca" target="_blank" rel="noopener">hardware.makeuoft.ca</a> to browse our inventory, and each team will be able to select and sign out a wide range of hardware. Orders can be placed from {{ localtime(hardware_sign_out_start_date)|strftime("%B %-d at %-I:%M %p") }} ET until {{ localtime(hardware_sign_out_end_date)|strftime("%B %-d at %-I:%M %p") }} ET, and you must be in a team of 3 to 4 to order from our inventory.
                                 </span>
                             </div>
                         </li>

@@ -11,6 +11,7 @@ from rest_framework import status
 
 from event.models import Profile, User, Team as EventTeam, InterestSubmission
 from hackathon_site.tests import SetupUserMixin
+from hackathon_site.utils import local_isoformat, strftime
 from registration.models import Team as RegistrationTeam, Application
 
 from event.serializers import (
@@ -150,6 +151,25 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, 'name="conduct_agree"')
         self.assertContains(response, 'name="logistics_agree"')
         self.assertContains(response, 'name="email_agree"')
+
+    def test_hardware_faq_shows_sign_out_window_from_settings(self):
+        response = self.client.get(self.view)
+        for value in [
+            settings.HARDWARE_SIGN_OUT_START_DATE,
+            settings.HARDWARE_SIGN_OUT_END_DATE,
+        ]:
+            self.assertContains(response, strftime(value, "%B %-d at %-I:%M %p"))
+        self.assertNotContains(response, "first day of the hackathon")
+
+    def test_countdown_dates_include_utc_offset(self):
+        response = self.client.get(self.view)
+        for value in [
+            settings.REGISTRATION_OPEN_DATE,
+            settings.REGISTRATION_CLOSE_DATE,
+            settings.EVENT_START_DATE,
+        ]:
+            if value is not None:
+                self.assertContains(response, f'new Date("{local_isoformat(value)}")')
 
 
 class InterestSubmissionViewTestCase(TestCase):
@@ -652,6 +672,18 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             )
         else:
             pass
+
+    def test_hardware_section_shows_sign_out_window_from_settings(self):
+        self._login()
+        response = self.client.get(self.view)
+        for value in [
+            settings.HARDWARE_SIGN_OUT_START_DATE,
+            settings.HARDWARE_SIGN_OUT_END_DATE,
+        ]:
+            self.assertContains(response, strftime(value, "%A, %B %-d at %-I:%M %p"))
+        self.assertNotContains(response, "February 10th")
+        # The "read the FAQ" links must land on the FAQ, not on this section
+        self.assertContains(response, 'id="faq"', count=1)
 
 
 class LogInViewTestCase(SetupUserMixin, TestCase):

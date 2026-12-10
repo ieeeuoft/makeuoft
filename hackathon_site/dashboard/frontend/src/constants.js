@@ -2,8 +2,11 @@ export const hackathonName = "MakeUofT 2027";
 export const adminGroup = "Hardware Site Admins";
 export const minTeamSize = 2;
 export const maxTeamSize = 4;
-export const hardwareSignOutStartDate = new Date(2026, 1, 8, 23, 59);
-export const hardwareSignOutEndDate = new Date(2026, 1, 15, 9, 0);
+// Must match HARDWARE_SIGN_OUT_START_DATE / HARDWARE_SIGN_OUT_END_DATE in the Django
+// settings. The explicit UTC offset (Toronto time) keeps the window correct for
+// browsers in any timezone.
+export const hardwareSignOutStartDate = new Date("2027-02-07T23:59:00-05:00");
+export const hardwareSignOutEndDate = new Date("2027-02-14T09:00:00-05:00");
 export const hssTestUserGroup = "HSS Test Users";
 export const serverUrl = "https://makeuoft.ca";
 export const minProjectDescriptionLength = 60;
