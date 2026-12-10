@@ -632,15 +632,23 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         field.clean(application.resume, application)
 
     def test_resume_too_big(self):
-        # Maximum allowed size is 20 MB
-        files = self._build_files(size=20 * 1024 * 1024 + 1)
-        form = self._build_form(files=files)
-        self.assertFalse(form.is_valid())
-        # \xa0 is non-breaking space, put there automatically
-        self.assertIn(
-            "File must be no bigger than 20.0\xa0MB. Currently 20.0\xa0MB.",
-            form.errors["resume"],
-        )
+        # Maximum allowed size is 20 MB. \xa0 is non-breaking space, put there
+        # automatically
+        for size, error in (
+            # Only just over the limit: "Currently 20.0 MB" would be confusing
+            (20 * 1024 * 1024 + 1, "File must be no bigger than 20.0\xa0MB."),
+            (
+                21 * 1024 * 1024,
+                "File must be no bigger than 20.0\xa0MB. Currently 21.0\xa0MB.",
+            ),
+        ):
+            with self.subTest(size=size):
+                form = self._build_form(files=self._build_files(size=size))
+                self.assertFalse(form.is_valid())
+                self.assertEqual(form.errors["resume"], [error])
+
+    def test_resume_at_size_limit(self):
+        self._assert_resume_accepted(size=20 * 1024 * 1024)
 
     @patch("registration.forms.is_registration_open")
     def test_registration_has_closed(self, mock_is_registration_open):

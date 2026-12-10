@@ -84,14 +84,20 @@ class UploadedFileValidator:
         file = value.file if isinstance(value, FieldFile) else value
 
         if self.max_upload_size and file.size > self.max_upload_size:
+            max_size = filesizeformat(self.max_upload_size)
+            current_size = filesizeformat(file.size)
+            if current_size == max_size:
+                # Only just over the limit: both sizes round to the same number, and
+                # "Currently 20.0 MB" would read as if the file were within it
+                raise validators.ValidationError(
+                    _("File must be no bigger than %(max_size)s.")
+                    % {"max_size": max_size}
+                )
             raise validators.ValidationError(
                 _(
                     "File must be no bigger than %(max_size)s. Currently %(current_size)s."
                 )
-                % {
-                    "max_size": filesizeformat(self.max_upload_size),
-                    "current_size": filesizeformat(file.size),
-                }
+                % {"max_size": max_size, "current_size": current_size}
             )
 
         if self.content_types and not self._is_allowed_type(file):
