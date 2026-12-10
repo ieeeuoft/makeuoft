@@ -355,6 +355,49 @@ class TeamReviewChangeAdminTestCase(SetupUserMixin, TestCase):
             # This is how the formset builds input IDs
             self.assertNotContains(response, f"id_applications-0-{field}")
 
+    def test_shows_2027_questions_in_form_order(self):
+        self._login(self.view_permissions)
+        response = self.client.get(self.change_view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        content = response.content.decode()
+
+        questions = (
+            "graduation_year",
+            "program",
+            "how_many_hackathons",
+            "past_hackathon_info",
+            "community_problem",
+            "proud_project",
+            "deadline_plan",
+            "discovery_method",
+        )
+        positions = []
+        for field in questions:
+            self.assertContains(response, f'class="field-{field}"')
+            positions.append(content.index(f'class="field-{field}"'))
+        self.assertEqual(positions, sorted(positions))
+
+        for field in (
+            "what_past_experience",
+            "why_participate",
+            "what_technical_experience",
+            "one_million_dollars_investment",
+        ):
+            self.assertNotContains(response, f"field-{field}")
+
+    def test_shows_how_many_hackathons_answer(self):
+        self.user.application.how_many_hackathons = "5 or more"
+        self.user.application.past_hackathon_info = "Hack the North 2026"
+        self.user.application.save()
+        self._login(self.view_permissions)
+        response = self.client.get(self.change_view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertRegex(
+            response.content.decode(),
+            r'<td class="field-how_many_hackathons">\s*<p>5 or more</p>\s*</td>',
+        )
+        self.assertContains(response, "Hack the North 2026")
+
     def test_shows_review_fields_with_change_permissions(self):
         """
         With change permissions, the selects for review fields should appear.

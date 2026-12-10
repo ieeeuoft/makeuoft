@@ -1371,8 +1371,6 @@ class CreateProfileSerializerTestCase(TestCase):
             "school": "UofT",
             "study_level": "other",
             "graduation_year": 2020,
-            "why_participate": "there",
-            "what_technical_experience": "foo",
             "conduct_agree": True,
             "logistics_agree": True,
             "email_agree": True,

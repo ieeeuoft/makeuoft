@@ -4,6 +4,7 @@ from dateutil.relativedelta import relativedelta
 from io import BytesIO
 from unittest.mock import patch
 
+from django.core.exceptions import FieldDoesNotExist
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.forms import CheckboxInput
 from django.test import TestCase
@@ -234,6 +235,9 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
             "rsvp",
             "conduct_agree",
             "logistics_agree",
+            # Only required when how_many_hackathons is not "0", see the
+            # test_past_hackathon_info_* tests below
+            "past_hackathon_info",
         }
         for field in self.data:
             if field in optional_fields:
@@ -353,6 +357,131 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
                 form = self._build_form(data=data)
                 self.assertFalse(form.is_valid())
                 self.assertIn("Please use no more than 250 words.", form.errors[field])
+
+    def test_past_hackathon_info_required_if_attended_a_hackathon(self):
+        for how_many_hackathons in ("1", "2", "3", "4", "5 or more"):
+            for past_hackathon_info in ("", "   ", None):
+                with self.subTest(
+                    how_many_hackathons=how_many_hackathons,
+                    past_hackathon_info=past_hackathon_info,
+                ):
+                    data = self.data.copy()
+                    data["how_many_hackathons"] = how_many_hackathons
+                    if past_hackathon_info is None:
+                        del data["past_hackathon_info"]
+                    else:
+                        data["past_hackathon_info"] = past_hackathon_info
+                    form = self._build_form(data=data)
+                    self.assertFalse(form.is_valid())
+                    self.assertEqual(
+                        form.errors["past_hackathon_info"],
+                        [
+                            "Since you've been to a hackathon before, please tell us "
+                            "about your past hackathon experience."
+                        ],
+                    )
+                    self.assertTrue(
+                        form.has_error(
+                            "past_hackathon_info", code="past_hackathon_info_required"
+                        )
+                    )
+                    self.assertEqual(form.non_field_errors(), [])
+                    self.assertEqual(list(form.errors), ["past_hackathon_info"])
+
+    def test_past_hackathon_info_optional_for_first_hackathon(self):
+        for past_hackathon_info in ("", "   ", None):
+            with self.subTest(past_hackathon_info=past_hackathon_info):
+                data = self.data.copy()
+                data["how_many_hackathons"] = "0"
+                if past_hackathon_info is None:
+                    del data["past_hackathon_info"]
+                else:
+                    data["past_hackathon_info"] = past_hackathon_info
+                form = self._build_form(data=data)
+                self.assertTrue(form.is_valid(), msg=form.errors)
+
+        data = self.data.copy()
+        data["how_many_hackathons"] = "0"
+        data["past_hackathon_info"] = ""
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        application = form.save()
+        application.refresh_from_db()
+        self.assertEqual(application.how_many_hackathons, "0")
+        self.assertEqual(application.past_hackathon_info, "")
+
+    def test_past_hackathon_info_kept_for_first_hackathon(self):
+        data = self.data.copy()
+        data["how_many_hackathons"] = "0"
+        data["past_hackathon_info"] = "I went to a workshop once"
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertEqual(form.save().past_hackathon_info, "I went to a workshop once")
+
+    def test_past_hackathon_info_not_required_by_field(self):
+        """
+        The field itself is optional (so the browser does not force first-time
+        hackers to fill it in); the requirement is enforced in clean().
+        """
+        form = ApplicationForm(user=self.user)
+        self.assertFalse(form.fields["past_hackathon_info"].required)
+        # No HTML "required" attribute on the rendered textarea
+        self.assertNotIn("required", str(form["past_hackathon_info"]))
+        self.assertTrue(Application._meta.get_field("past_hackathon_info").blank)
+        self.assertIn(
+            "Only required if you've been to a hackathon before",
+            Application._meta.get_field("past_hackathon_info").help_text,
+        )
+
+    def test_past_hackathon_info_word_limit_error_not_duplicated(self):
+        data = self.data.copy()
+        data["how_many_hackathons"] = "2"
+        data["past_hackathon_info"] = "word " * 251
+        form = self._build_form(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["past_hackathon_info"], ["Please use no more than 250 words."]
+        )
+
+    def test_past_hackathon_info_error_with_other_clean_errors(self):
+        """
+        The conditional requirement is reported even when another clean()
+        check fails, so the applicant sees every problem at once.
+        """
+        data = self.data.copy()
+        data["past_hackathon_info"] = ""
+        data["pronouns"] = "other"
+        data["free_response_pronouns"] = ""
+        form = self._build_form(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertTrue(
+            form.has_error("past_hackathon_info", code="past_hackathon_info_required")
+        )
+        self.assertTrue(form.has_error("__all__", code="free_response_pronouns"))
+
+    def test_past_hackathon_info_not_required_if_how_many_hackathons_missing(self):
+        """
+        Without an answer to how_many_hackathons, only that field's own
+        "This field is required." is reported
+        """
+        data = self.data.copy()
+        del data["how_many_hackathons"]
+        data["past_hackathon_info"] = ""
+        form = self._build_form(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(list(form.errors), ["how_many_hackathons"])
+
+    def test_retired_2026_questions_removed(self):
+        for field in (
+            "what_past_experience",
+            "why_participate",
+            "what_technical_experience",
+            "one_million_dollars_investment",
+        ):
+            with self.subTest(field=field):
+                with self.assertRaises(FieldDoesNotExist):
+                    Application._meta.get_field(field)
+                self.assertNotIn(field, ApplicationForm.base_fields)
 
     def test_written_responses_can_exceed_old_character_limit(self):
         data = self.data.copy()

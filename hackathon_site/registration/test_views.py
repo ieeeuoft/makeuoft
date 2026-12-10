@@ -500,6 +500,52 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         # Also rendered as the selected option, in case the school list can't load
         self.assertContains(response, '<option value="Queen&#39;s A&amp;M" selected>')
 
+    def test_creates_application_for_first_time_hacker(self):
+        self._login()
+        self.post_data["how_many_hackathons"] = "0"
+        del self.post_data["past_hackathon_info"]
+        response = self.client.post(self.view, data=self.post_data)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        application = Application.objects.get(user=self.user)
+        self.assertEqual(application.how_many_hackathons, "0")
+        self.assertEqual(application.past_hackathon_info, "")
+
+    def test_requires_past_hackathon_info_if_attended_a_hackathon(self):
+        self._login()
+        self.post_data["how_many_hackathons"] = "3"
+        self.post_data["past_hackathon_info"] = ""
+        response = self.client.post(self.view, data=self.post_data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(
+            response, "please tell us about your past hackathon experience."
+        )
+        self.assertFalse(Application.objects.filter(user=self.user).exists())
+
+    def test_shows_2027_questions_only(self):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        content = response.content.decode()
+        self.assertIn("Only required if you've been to a hackathon before", content)
+        textarea = re.search(
+            r"<textarea[^>]*name=\"past_hackathon_info\"[^>]*>", content
+        ).group(0)
+        self.assertNotIn("required", textarea)
+        for field in (
+            "what_past_experience",
+            "why_participate",
+            "what_technical_experience",
+            "one_million_dollars_investment",
+        ):
+            self.assertNotIn(f'name="{field}"', content)
+        for text in (
+            "Why do you want to participate",
+            "million dollars",
+            "technical experience with software and hardware",
+            "most significant challenges",
+        ):
+            self.assertNotIn(text, content)
+
     def test_redirects_if_has_application(self):
         Application.objects.create(user=self.user, team=self.team, **self.data)
         self._login()

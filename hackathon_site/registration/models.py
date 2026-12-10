@@ -310,32 +310,12 @@ class Application(models.Model):
         choices=HACKATHON_NUMBER_CHOICES,
         max_length=100,
     )
+    # Only required when how_many_hackathons isn't "0", see ApplicationForm.clean()
     past_hackathon_info = models.TextField(
         null=False,
+        blank=True,
         default="",
-        help_text="If you've been to prior hackathon(s), please indicate the hackathon name, your project name and any prizes you won.",
-    )
-    what_past_experience = models.TextField(
-        null=False,
-        default="",
-        help_text="Describe the most significant challenges you faced in a project/hackathon. What did you learn from them?",
-        max_length=1000,
-    )
-    why_participate = models.TextField(
-        null=False,
-        help_text="Why do you want to participate in MakeUofT?",
-        max_length=1000,
-    )
-    what_technical_experience = models.TextField(
-        null=False,
-        help_text="What is your technical experience with software and hardware?",
-        max_length=1000,
-    )
-    one_million_dollars_investment = models.TextField(
-        null=False,
-        default="",
-        help_text="If you had a million dollars to invest in one technology brand, what would it be and why?",
-        max_length=1000,
+        help_text="Only required if you've been to a hackathon before: please indicate the hackathon name(s), your project name(s) and any prizes you won.",
     )
     community_problem = models.TextField(
         null=False,

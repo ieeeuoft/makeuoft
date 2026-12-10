@@ -333,6 +333,9 @@ class ApplicationForm(forms.ModelForm):
             raise forms.ValidationError(
                 _("User has already submitted an application."), code="invalid"
             )
+        # Adds a field error instead of raising, so it goes before the checks
+        # below that raise: the applicant then sees every problem at once
+        self.handle_past_hackathon_info()
         self.clean_age()
         self.handle_free_response_pronouns()
         self.handle_free_response_gender()
@@ -351,6 +354,31 @@ class ApplicationForm(forms.ModelForm):
                 code="user_is_too_young_to_participate",
             )
         return user_age
+
+    def handle_past_hackathon_info(self):
+        """
+        Past hackathon details are only required from applicants who have been
+        to at least one hackathon. First-time hackers may leave the field blank.
+        """
+        if "past_hackathon_info" not in self.cleaned_data:
+            # The field already failed its own validation (e.g. the word limit)
+            return
+        how_many_hackathons = self.cleaned_data.get("how_many_hackathons")
+        if how_many_hackathons in (None, "", "0"):
+            # Either a first-time hacker, or how_many_hackathons is missing and
+            # already reports its own error
+            return
+        if not self.cleaned_data["past_hackathon_info"]:
+            self.add_error(
+                "past_hackathon_info",
+                forms.ValidationError(
+                    _(
+                        "Since you've been to a hackathon before, please tell us about "
+                        "your past hackathon experience."
+                    ),
+                    code="past_hackathon_info_required",
+                ),
+            )
 
     def handle_free_response_pronouns(self):
         user_pronouns = self.cleaned_data.get("pronouns")
