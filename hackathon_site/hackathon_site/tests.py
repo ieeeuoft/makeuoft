@@ -9,7 +9,11 @@ from django.conf import settings
 from django.test import TestCase, override_settings
 
 from event.models import User, Team as EventTeam, Profile
-from hackathon_site.utils import is_registration_open, local_isoformat
+from hackathon_site.utils import (
+    is_registration_open,
+    is_registration_upcoming,
+    local_isoformat,
+)
 from registration.models import Application, Team as RegistrationTeam
 from review.models import Review
 
@@ -253,6 +257,79 @@ class IsRegistrationOpenTestCase(TestCase):
         ]:
             mock_datetime.now.return_value = now
             self.assertEqual(is_registration_open(), expected, now)
+
+
+@override_settings(IN_TESTING=False)
+class IsRegistrationUpcomingTestCase(TestCase):
+    @override_settings(IN_TESTING=True)
+    def test_never_upcoming_in_testing(self):
+        self.assertFalse(is_registration_upcoming())
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_no_opening_date(self):
+        self.assertTrue(is_registration_upcoming())
+        self.assertFalse(is_registration_open())
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=datetime(2020, 1, 2, tzinfo=settings.TZ_INFO),
+        REGISTRATION_CLOSE_DATE=datetime(2020, 1, 3, tzinfo=settings.TZ_INFO),
+    )
+    @patch("hackathon_site.utils.datetime")
+    def test_before_opening_date(self, mock_datetime):
+        mock_datetime.now.return_value.replace.return_value = datetime(
+            2020, 1, 1, tzinfo=settings.TZ_INFO
+        )
+        self.assertTrue(is_registration_upcoming())
+        self.assertFalse(is_registration_open())
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=datetime(2020, 1, 2, tzinfo=settings.TZ_INFO),
+        REGISTRATION_CLOSE_DATE=datetime(2020, 1, 3, tzinfo=settings.TZ_INFO),
+    )
+    @patch("hackathon_site.utils.datetime")
+    def test_at_opening_date(self, mock_datetime):
+        mock_datetime.now.return_value.replace.return_value = datetime(
+            2020, 1, 2, tzinfo=settings.TZ_INFO
+        )
+        self.assertFalse(is_registration_upcoming())
+        self.assertTrue(is_registration_open())
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=datetime(2020, 1, 1, tzinfo=settings.TZ_INFO),
+        REGISTRATION_CLOSE_DATE=datetime(2020, 1, 3, tzinfo=settings.TZ_INFO),
+    )
+    @patch("hackathon_site.utils.datetime")
+    def test_after_closing_date(self, mock_datetime):
+        mock_datetime.now.return_value.replace.return_value = datetime(
+            2020, 1, 4, tzinfo=settings.TZ_INFO
+        )
+        self.assertFalse(is_registration_upcoming())
+        self.assertFalse(is_registration_open())
+
+    @patch("hackathon_site.utils.datetime")
+    def test_configured_dates_give_exactly_one_state(self, mock_datetime):
+        """
+        Upcoming, open and closed follow each other at the exact Toronto wall-clock
+        times configured in settings, with no gap or overlap.
+        """
+        if settings.REGISTRATION_OPEN_DATE is None:
+            self.skipTest("REGISTRATION_OPEN_DATE is not set")
+        open_wall_clock = settings.REGISTRATION_OPEN_DATE.replace(tzinfo=None)
+        close_wall_clock = settings.REGISTRATION_CLOSE_DATE.replace(tzinfo=None)
+        for now, expected in [
+            (open_wall_clock - timedelta(days=7), "upcoming"),
+            (open_wall_clock - timedelta(seconds=1), "upcoming"),
+            (open_wall_clock, "open"),
+            (close_wall_clock - timedelta(seconds=1), "open"),
+            (close_wall_clock, "closed"),
+            (close_wall_clock + timedelta(days=7), "closed"),
+        ]:
+            mock_datetime.now.return_value = now
+            upcoming = is_registration_upcoming()
+            is_open = is_registration_open()
+            state = "upcoming" if upcoming else "open" if is_open else "closed"
+            self.assertFalse(upcoming and is_open, now)
+            self.assertEqual(state, expected, now)
 
 
 class LocalIsoformatTestCase(TestCase):

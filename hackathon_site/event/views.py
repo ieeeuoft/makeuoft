@@ -18,6 +18,7 @@ from rest_framework.filters import SearchFilter
 from pprint import pprint
 from hackathon_site.utils import (
     is_registration_open,
+    is_registration_upcoming,
     is_hackathon_happening,
     NoEventOccurringException,
     get_curr_sign_in_time,
@@ -27,7 +28,7 @@ from event.forms import InterestForm
 from registration.forms import JoinTeamForm, SignInForm
 from registration.models import Team as RegistrationTeam, User, Application
 
-from event.models import Team as EventTeam, UserActivity
+from event.models import Team as EventTeam, InterestSubmission, UserActivity
 from event.serializers import TeamSerializer
 from event.api_filters import TeamFilter
 from event.permissions import FullDjangoModelPermissions
@@ -46,16 +47,49 @@ class IndexView(FormView):
         context = super().get_context_data(**kwargs)
 
         # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the is_registration_open context here again to make sure the
-        # it is reflected in templates for testing
+        # environment. Set the registration state functions in the context here again
+        # to make sure they are reflected in templates for testing
         context["is_registration_open"] = is_registration_open
+        context["is_registration_upcoming"] = is_registration_upcoming
 
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
         return context
 
+    def post(self, request, *args, **kwargs):
+        # Interest submissions are only collected before applications open. A
+        # submission that arrives later (e.g. from a page loaded before the opening
+        # date) is not saved.
+        if not is_registration_upcoming():
+            if is_registration_open():
+                messages.info(
+                    request,
+                    "Applications for MakeUofT 2027 are now open! "
+                    "Please apply instead of registering your interest.",
+                )
+                # Signed-in users are sent back to the landing page, since the
+                # sign up page redirects them to the dashboard
+                if request.user.is_authenticated:
+                    return redirect("event:index")
+                return redirect("registration:signup")
+
+            messages.info(
+                request,
+                "Your interest registration was not saved because applications "
+                "for MakeUofT 2027 have closed.",
+            )
+            return redirect("event:index")
+
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
-        form.save()
+        # Keep one submission per email (the form lowercases it). An existing one is
+        # neither changed nor revealed: the form is public, so anyone can enter
+        # anyone's email.
+        if not InterestSubmission.objects.filter(
+            email__iexact=form.cleaned_data["email"]
+        ).exists():
+            form.save()
         messages.success(
             self.request,
             "Thanks! We've recorded your interest and will email you when "
@@ -142,9 +176,10 @@ class DashboardView(LoginRequiredMixin, FormView):
         context = super().get_context_data(**kwargs)
 
         # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the is_registration_open context here again to make sure the
-        # it is reflected in templates for testing
+        # environment. Set the registration state functions in the context here again
+        # to make sure they are reflected in templates for testing
         context["is_registration_open"] = is_registration_open
+        context["is_registration_upcoming"] = is_registration_upcoming
 
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)

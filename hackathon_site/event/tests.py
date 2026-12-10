@@ -93,11 +93,19 @@ class ProfileSignalTestCase(TestCase):
         self.assertEqual(EventTeam.objects.count(), 0)
 
 
+LOGIN_NAV_LINK = f'<a href="{reverse("event:login")}">Login</a>'
+APPLICATIONS_CLOSED_HERO = "<h5>Applications for MakeUofT 2027 have closed.</h5>"
+INTEREST_SUCCESS_MESSAGE = "recorded your interest"
+INTEREST_OPEN_MESSAGE = "Applications for MakeUofT 2027 are now open!"
+INTEREST_CLOSED_MESSAGE = "Your interest registration was not saved because"
+
+
 class IndexViewTestCase(SetupUserMixin, TestCase):
     """
     Tests for the landing page template.
 
-    We test the landing page links for open and closed registration.
+    We test the landing page links before applications open (upcoming), while they
+    are open, and after they close.
     """
 
     def setUp(self):
@@ -115,6 +123,12 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, "Register Your Interest")
         self.assertContains(response, "Apply")
         self.assertContains(response, reverse("registration:signup"))
+        # Applications are open, so the interest form and its assets are gone
+        self.assertNotContains(response, 'id="interest"')
+        self.assertNotContains(response, 'href="#interest"')
+        self.assertNotContains(response, "select2.min.js")
+        self.assertNotContains(response, "schools.csv")
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
 
     def test_logout_button_renders_when_logged_in(self):
         self._login()
@@ -145,23 +159,112 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, "Go to Dashboard")
         self.assertContains(response, reverse("event:dashboard"))
 
+    @patch("event.views.is_registration_upcoming")
     @patch("event.views.is_registration_open")
-    def test_no_apply_button_when_registration_closed(self, mock_is_registration_open):
+    def test_no_apply_button_when_registration_closed(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
         mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
         response = self.client.get(self.view)
         self.assertNotContains(response, reverse("registration:signup"))
         self.assertNotContains(response, 'href="#interest"')
 
+    @patch("event.views.is_registration_upcoming")
     @patch("event.views.is_registration_open")
-    def test_interest_form_renders(self, mock_is_registration_open):
+    def test_interest_form_renders(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
         """The public MLH interest form and its checkboxes render on the page."""
         mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
         response = self.client.get(self.view)
         self.assertContains(response, "Register Your Interest")
         self.assertContains(response, "MLH Code of Conduct")
         self.assertContains(response, 'name="conduct_agree"')
         self.assertContains(response, 'name="logistics_agree"')
         self.assertContains(response, 'name="email_agree"')
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_interest_form_and_cta_before_registration_opens(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
+        response = self.client.get(self.view)
+        self.assertContains(response, 'id="interest"')
+        self.assertContains(response, 'href="#interest"')
+        # Select2 and the MLH schools list are only loaded for the interest form
+        self.assertContains(response, "select2.min.js")
+        self.assertContains(response, "select2.min.css")
+        self.assertContains(response, "schools.csv")
+        self.assertNotContains(response, reverse("registration:signup"))
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_closed_message_and_no_interest_form_after_registration_closes(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
+        response = self.client.get(self.view)
+        self.assertContains(response, APPLICATIONS_CLOSED_HERO)
+        self.assertNotContains(response, "Register Your Interest")
+        self.assertNotContains(response, 'id="interest"')
+        self.assertNotContains(response, 'name="conduct_agree"')
+        self.assertNotContains(response, "select2.min.js")
+        self.assertNotContains(response, "select2.min.css")
+        self.assertNotContains(response, "schools.csv")
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_no_closed_message_for_logged_in_users(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Go to Dashboard")
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_logged_in_users_see_interest_form_before_registration_opens(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Go to Dashboard")
+        self.assertContains(response, 'id="interest"')
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    def test_login_link_for_anonymous_users_in_every_state(self):
+        states = {
+            "upcoming": (False, True),
+            "open": (True, False),
+            "closed": (False, False),
+        }
+        for state, (is_open, is_upcoming) in states.items():
+            with self.subTest(state=state):
+                with patch(
+                    "event.views.is_registration_open", return_value=is_open
+                ), patch(
+                    "event.views.is_registration_upcoming", return_value=is_upcoming
+                ):
+                    response = self.client.get(self.view)
+                # Once in the desktop navbar and once in the mobile sidenav
+                self.assertContains(response, LOGIN_NAV_LINK, count=2)
+
+    def test_no_login_link_when_logged_in(self):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertNotContains(response, LOGIN_NAV_LINK)
+        self.assertContains(response, "Logout")
 
     def test_hardware_faq_shows_sign_out_window_from_settings(self):
         response = self.client.get(self.view)
@@ -183,10 +286,36 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
                 self.assertContains(response, f'new Date("{local_isoformat(value)}")')
 
 
+class NavbarTestCase(TestCase):
+    def test_mobile_menu_shows_login_link_on_pages_without_nav_links(self):
+        # The activation failed page defines no nav_links of its own
+        response = self.client.get(
+            reverse("registration:activate", kwargs={"activation_key": "i-am-fake"})
+        )
+        self.assertContains(response, 'data-target="nav-mobile"')
+        self.assertContains(response, LOGIN_NAV_LINK, count=2)
+
+    def test_no_mobile_menu_on_pages_without_any_links(self):
+        response = self.client.get(reverse("event:login"))
+        self.assertNotContains(response, 'data-target="nav-mobile"')
+        self.assertNotContains(response, LOGIN_NAV_LINK)
+
+
 class InterestSubmissionViewTestCase(TestCase):
-    """Tests for the public, ungated MLH interest form on the landing page."""
+    """Tests for the public MLH interest form on the landing page, which is only
+    accepted before applications open."""
 
     def setUp(self):
+        # Registration is upcoming unless a test says otherwise
+        open_patcher = patch("event.views.is_registration_open", return_value=False)
+        upcoming_patcher = patch(
+            "event.views.is_registration_upcoming", return_value=True
+        )
+        self.mock_is_registration_open = open_patcher.start()
+        self.mock_is_registration_upcoming = upcoming_patcher.start()
+        self.addCleanup(open_patcher.stop)
+        self.addCleanup(upcoming_patcher.stop)
+
         self.view = reverse("event:index")
         self.valid_data = {
             "first_name": "Foo",
@@ -237,11 +366,7 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertFalse(field.required)
         self.assertIn("MLH and DEV", field.help_text)
 
-    @patch("event.views.is_registration_open")
-    def test_keeps_checkboxes_ticked_after_validation_error(
-        self, mock_is_registration_open
-    ):
-        mock_is_registration_open.return_value = False
+    def test_keeps_checkboxes_ticked_after_validation_error(self):
         response = self.client.post(self.view, data={**self.valid_data, "age": ""})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         content = response.content.decode()
@@ -261,9 +386,7 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(InterestSubmission.objects.count(), 0)
 
-    @patch("event.views.is_registration_open")
-    def test_keeps_school_after_validation_error(self, mock_is_registration_open):
-        mock_is_registration_open.return_value = False
+    def test_keeps_school_after_validation_error(self):
         data = {**self.valid_data, "school": "Queen's A&M \\", "age": ""}
         response = self.client.post(self.view, data=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -299,6 +422,108 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertEqual(choices[22], "22")
         self.assertEqual(choices[23], "23+")
         self.assertNotIn("22+", choices.values())
+
+    def test_success_message_shown_once_in_open_interest_form(self):
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, self.view)
+        # In the interest panel, which opens to show it, and not again in the hero
+        self.assertContains(response, INTEREST_SUCCESS_MESSAGE, count=1)
+        self.assertContains(response, '<li class="active">')
+
+        response = self.client.get(self.view)
+        self.assertNotContains(response, INTEREST_SUCCESS_MESSAGE)
+        self.assertNotContains(response, '<li class="active">')
+
+    def test_one_submission_per_email(self):
+        self.client.post(
+            self.view, data={**self.valid_data, "email": "Dup@Example.com"}
+        )
+        response = self.client.post(
+            self.view,
+            data={**self.valid_data, "email": "dup@example.com", "first_name": "New"},
+            follow=True,
+        )
+        # The repeat looks the same as a first submission
+        self.assertRedirects(response, self.view)
+        self.assertContains(response, INTEREST_SUCCESS_MESSAGE)
+
+        submission = InterestSubmission.objects.get()
+        self.assertEqual(submission.email, "dup@example.com")
+        # The first submission is kept unchanged
+        self.assertEqual(submission.first_name, "Foo")
+
+    def test_submission_with_existing_duplicates(self):
+        """Duplicates saved before submissions were deduplicated don't cause errors"""
+        for email in ["Dup@Example.com", "dup@example.com"]:
+            InterestSubmission.objects.create(
+                **{
+                    **self.valid_data,
+                    "email": email,
+                    "conduct_agree": True,
+                    "logistics_agree": True,
+                    "email_agree": True,
+                }
+            )
+        response = self.client.post(
+            self.view, data={**self.valid_data, "email": "DUP@example.com"}
+        )
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 2)
+
+    def test_email_is_lowercased(self):
+        self.client.post(self.view, data={**self.valid_data, "email": "Foo@Bar.COM"})
+        self.assertEqual(InterestSubmission.objects.get().email, "foo@bar.com")
+
+    def test_not_saved_once_registration_opens(self):
+        self.mock_is_registration_open.return_value = True
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, reverse("registration:signup"))
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        # Shown on the sign up page, and only once
+        self.assertContains(response, INTEREST_OPEN_MESSAGE, count=1)
+        response = self.client.get(reverse("registration:signup"))
+        self.assertNotContains(response, INTEREST_OPEN_MESSAGE)
+
+    def test_not_saved_once_registration_opens_when_logged_in(self):
+        User.objects.create_user(username="foo@bar.com", password="foobar123")
+        self.client.login(username="foo@bar.com", password="foobar123")
+        self.mock_is_registration_open.return_value = True
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        # The sign up page would send them on to the dashboard, which shows no
+        # messages
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        self.assertContains(response, INTEREST_OPEN_MESSAGE, count=1)
+        self.assertContains(response, "Continue Application")
+
+    def test_not_saved_after_registration_closes(self):
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        self.assertContains(response, INTEREST_CLOSED_MESSAGE, count=1)
+        self.assertContains(response, APPLICATIONS_CLOSED_HERO)
+        self.assertNotContains(response, 'id="interest"')
+
+        # The message is shown only once
+        response = self.client.get(self.view)
+        self.assertNotContains(response, INTEREST_CLOSED_MESSAGE)
+
+    def test_invalid_submission_redirects_when_not_upcoming(self):
+        self.mock_is_registration_upcoming.return_value = False
+        for is_open, redirect_url in [
+            (True, reverse("registration:signup")),
+            (False, self.view),
+        ]:
+            with self.subTest(is_open=is_open):
+                self.mock_is_registration_open.return_value = is_open
+                response = self.client.post(self.view, data={})
+                self.assertRedirects(
+                    response, redirect_url, fetch_redirect_response=False
+                )
+                self.assertEqual(InterestSubmission.objects.count(), 0)
 
 
 class DashboardTestCase(SetupUserMixin, TestCase):

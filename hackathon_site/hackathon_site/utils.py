@@ -61,6 +61,26 @@ def is_registration_open():
     return settings.REGISTRATION_OPEN_DATE <= now < settings.REGISTRATION_CLOSE_DATE
 
 
+def is_registration_upcoming():
+    """
+    Determine whether applications have not opened yet, i.e. the opening date is
+    not set or is still in the future. While registration is upcoming, the landing
+    page collects interest submissions instead of applications.
+    """
+    if settings.IN_TESTING:
+        # is_registration_open() defaults to True in tests, so registration is
+        # never upcoming unless a test patches this function
+        return False
+
+    if settings.REGISTRATION_OPEN_DATE is None:
+        return True
+
+    # Same clock as is_registration_open(), so exactly one of upcoming, open and
+    # closed holds at any moment
+    now = datetime.now().replace(tzinfo=settings.TZ_INFO)
+    return now < settings.REGISTRATION_OPEN_DATE
+
+
 def is_hackathon_happening():
     if settings.IN_TESTING or settings.DEBUG:
         return True

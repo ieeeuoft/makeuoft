@@ -1,5 +1,7 @@
 {% extends "event/base.html" %}
 {% from "event/form_macros.html" import render_field, render_checkbox_field %}
+{# Before applications open, the page collects interest submissions instead. Read once so every block agrees. #}
+{% set registration_upcoming = is_registration_upcoming() %}
 
 {% block nav_background_color %}{% endblock %}
 
@@ -10,9 +12,11 @@
     const registrationCloseDate = new Date("{{ registration_close_date|local_isoformat }}");
     const eventStartDate = new Date("{{ event_start_date|local_isoformat }}");
 </script>
+{% if registration_upcoming %}
 <!-- Select2 CSS (MLH interest form) -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/css/select2.min.css" rel="stylesheet"/>
 <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/select2.css') }}"/>
+{% endif %}
 <style>
     /* Fade each section's text colour in step with the wrapper's 0.3s background
        fade, so the text never momentarily mismatches its background (e.g. white
@@ -55,6 +59,8 @@
 {% endblock %}
 
 {% block body %}
+{# Read flash messages once: they show in the interest form while it is offered, otherwise in the hero. #}
+{% set msgs = get_messages(request) %}
 <!-- MLH Badge -->
 <a id="mlh-trust-badge" style="display:block;max-width:100px;min-width:60px;position:fixed;right:50px;top:0;width:10%;z-index:10000" href="https://mlh.io/seasons/2027/events" target="_blank"><img src="https://s3.amazonaws.com/logged-assets/trust-badge/2027/mlh-trust-badge-2027-white.svg" alt="Major League Hacking 2027 Hackathon Season" style="width:100%"></a>
 <div class="wrapper">
@@ -83,6 +89,13 @@
                             View MLH Code of Conduct
                         </button>
                     </div>
+                    {% if msgs and not registration_upcoming %}
+                        <div class="row">
+                            {% for message in msgs %}
+                                <p>{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                     <div class="row">
                         {% if request.user.is_authenticated %}
                             {% if application is none and is_registration_open() %}
@@ -92,6 +105,10 @@
                             {% endif %}
                         {% elif is_registration_open() %}
                             <a href="{{ url("registration:signup") }}" class="btn-large waves-effect waves-light colorBtn">Apply</a>
+                        {% elif registration_upcoming %}
+                            <a href="#interest" class="btn-large waves-effect waves-light colorBtn">Register Your Interest</a>
+                        {% else %}
+                            <h5>Applications for MakeUofT 2027 have closed.</h5>
                         {% endif %}
                     </div>
                 </div>
@@ -103,10 +120,9 @@
     </div>
     <br />
 
-    {% if not is_registration_open() %}
+    {% if registration_upcoming %}
     <div class="container colorScroll" data-background-color="#fff">
         <div class="section scrollspy" id="interest">
-            {% set msgs = get_messages(request) %}
             {# Open the panel automatically when there's feedback to show. #}
             {% set open_form = form.errors or msgs %}
             <div class="row">
@@ -498,6 +514,7 @@
 <script src="{{ static('event/js/sponsors-component.js') }}"></script>
 <script src="{{ static('event/js/landing.js') }}"></script>
 
+{% if registration_upcoming %}
 <!-- Select2 JS for the MLH interest form -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
 <script>
@@ -534,12 +551,6 @@
         $(document).on('focus', '#interest .select2-selection.select2-selection--single', function () {
             $(this).closest(".select2-container").siblings('select:enabled').select2('open');
         });
-
-        {% if open_form %}
-        // Expand the interest form when there are validation errors or a
-        // success message so the feedback isn't hidden behind the collapsed panel.
-        $("#interest .collapsible").collapsible("open", 0);
-        {% endif %}
     });
 
     $.get("https://raw.githubusercontent.com/MLH/mlh-policies/master/schools.csv", (data) => {
@@ -582,4 +593,5 @@
         {% endif %}
     });
 </script>
+{% endif %}
 {% endblock %}

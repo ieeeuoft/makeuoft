@@ -50,6 +50,9 @@
                                     <a href="{{ url("event:logout") }}" class="btn-small waves-effect waves-light colorBtn">Logout</a>
                                 </li>
                             {% else %}
+                                <li>
+                                    <a href="{{ url('event:login') }}">Login</a>
+                                </li>
                                 {% if is_registration_open() %}
                                     <li>
                                         <a href="{{ url('registration:signup') }}" class="btn-small waves-effect waves-light colorBtn">Apply</a>
@@ -66,7 +69,7 @@
                     </ul>
 
                     {% block mobile_nav_btn %}
-                        {% if self.nav_links() %}
+                        {% if self.nav_links() or self.nav_logout_login_links()|trim %}
                             <a href="#" data-target="nav-mobile" class="sidenav-trigger"><i class="material-icons">menu</i></a>
                         {% endif %}
                     {% endblock %}

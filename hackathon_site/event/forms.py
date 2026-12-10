@@ -115,6 +115,10 @@ class InterestForm(forms.ModelForm):
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
 
+    def clean_email(self):
+        # Lowercased like sign-up emails, so the same person isn't stored twice
+        return self.cleaned_data["email"].lower()
+
     def save(self, commit=True):
         self.instance = super().save(commit=False)
         self.instance.phone_number = re.sub("[^0-9]", "", self.instance.phone_number)

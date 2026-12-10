@@ -7,6 +7,7 @@ from jinja2 import Environment
 
 from hackathon_site.utils import (
     is_registration_open,
+    is_registration_upcoming,
     get_sign_in_interval,
     get_curr_sign_in_time,
     local_isoformat,
@@ -29,6 +30,7 @@ def environment(**options):
             "url": reverse,
             "localtime": template_localtime,
             "is_registration_open": is_registration_open,
+            "is_registration_upcoming": is_registration_upcoming,
             "get_messages": messages.get_messages,
             "get_sign_in_interval": get_sign_in_interval,
             "get_curr_sign_in_time": get_curr_sign_in_time,

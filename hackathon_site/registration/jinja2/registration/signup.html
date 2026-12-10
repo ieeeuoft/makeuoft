@@ -5,6 +5,12 @@
 
 {% block nav_logout_login_links %}{% endblock %}
 
+{% block form_description %}
+    {% for message in get_messages(request) %}
+        <p class="primaryText">{{ message }}</p>
+    {% endfor %}
+{% endblock %}
+
 {% block form_img %}<img src="{{ static('event/images/signup.svg') }}"  alt="Signup image" />{% endblock %}
 
 {% set form_action=url("registration:signup") %}
