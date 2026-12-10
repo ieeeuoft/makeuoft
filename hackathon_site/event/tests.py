@@ -634,6 +634,70 @@ class LandingApplicationInfoTestCase(TestCase):
                     self.assertNotIn(other, answer)
 
 
+class LandingContentTestCase(TestCase):
+    """Landing page content for MakeUofT 2027"""
+
+    def setUp(self):
+        self.view = reverse("event:index")
+
+    def test_schedule_is_tentative(self):
+        response = self.client.get(self.view)
+        self.assertContains(response, '<h3 class="center">Tentative Schedule</h3>')
+        self.assertContains(
+            response, "The MakeUofT 2027 schedule is subject to change.", count=1
+        )
+        # Last year's Saturday and Sunday rows stay as the tentative schedule
+        self.assertContains(response, '<div class="scheduleRow">')
+        self.assertNotContains(response, "Schedule (2026)")
+        # The "Full schedule" button linked to the 2026 participant package
+        self.assertNotContains(response, "Full schedule")
+
+    def test_themes_and_venue_to_be_announced(self):
+        response = self.client.get(self.view)
+        self.assertContains(
+            response, "The themes for MakeUofT 2027 will be announced soon."
+        )
+        self.assertContains(
+            response,
+            "MakeUofT 2027 will be fully in person at the University of Toronto. "
+            "The exact venue will be announced soon.",
+        )
+        self.assertNotContains(response, "TBD")
+
+    def test_no_stray_character_after_carousel(self):
+        response = self.client.get(self.view)
+        self.assertNotContains(response, "\u00e5")
+
+    def test_ieee_link_uses_host_with_valid_certificate(self):
+        # The certificate only covers ieee.utoronto.ca, not www.ieee.utoronto.ca
+        response = self.client.get(self.view)
+        self.assertContains(response, '<a href="https://ieee.utoronto.ca" ', count=1)
+        self.assertNotContains(response, "www.ieee.utoronto.ca")
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE
+    )
+    def test_countdown_dates_use_toronto_offset(self):
+        """
+        The countdown gets ISO 8601 dates with the real Toronto offset (not pytz's
+        LMT -05:18), so it counts down to the same instant in every browser timezone
+        """
+        response = self.client.get(self.view)
+        self.assertContains(
+            response,
+            'const registrationOpenDate = new Date("2026-12-16T00:00:00-05:00");',
+        )
+        self.assertContains(
+            response,
+            'const registrationCloseDate = new Date("2027-01-28T23:59:00-05:00");',
+        )
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_no_countdown_until_opening_date_is_announced(self):
+        response = self.client.get(self.view)
+        self.assertContains(response, "const registrationOpenDate = null;")
+
+
 class DashboardTestCase(SetupUserMixin, TestCase):
     def setUp(self):
         super().setUp()

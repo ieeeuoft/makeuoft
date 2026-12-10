@@ -62,68 +62,84 @@ $(document).ready(function () {
     $(".collapsible").collapsible({ accordion: false });
 
     // Countdown stuff
-
-    const now = new Date();
-    let countDownDate;
-
-    // Set the title based off what it's counting down to
-    if (registrationOpenDate >= now) {
-        countDownDate = registrationOpenDate;
-        $("#countdownTitle").html("Registration Opens In");
-    } else if (registrationCloseDate >= now) {
-        countDownDate = registrationCloseDate;
-        $("#countdownTitle").html("Registration Closes In");
-    } else if (eventStartDate >= now) {
-        countDownDate = eventStartDate;
-        $("#countdownTitle").html("Event Starts In");
+    // No countdown until the application opening date has been announced
+    if (registrationOpenDate === null) {
+        removeCountdown();
+        return;
     }
 
-    // Delete the entire countdown if event start date has passed
-    if (registrationOpenDate === null || eventStartDate < now) {
-        $("#countdown").remove();
-        $("#aboutText").removeClass("l7");
-    } else {
-        // Update the countdown every ten minute
-        setInterval(setCounter(countDownDate), 600000);
+    if (updateCountdown()) {
+        // Refresh every second so the countdown stays accurate, and so it moves on
+        // to the next milestone (or disappears) as soon as one passes
+        const countdownInterval = setInterval(function () {
+            if (!updateCountdown()) {
+                clearInterval(countdownInterval);
+            }
+        }, 1000);
     }
 });
 
-function setCounter(countDownDate) {
+// The next milestone to count down to, or null once the event has started. Like
+// the server, applications are open from the opening date (inclusive) until the
+// closing date (exclusive).
+function getCountdownTarget(now) {
+    if (now < registrationOpenDate) {
+        return { date: registrationOpenDate, title: "Applications Open In" };
+    }
+    if (now < registrationCloseDate) {
+        return { date: registrationCloseDate, title: "Applications Close In" };
+    }
+    if (now < eventStartDate) {
+        return { date: eventStartDate, title: "Event Starts In" };
+    }
+    return null;
+}
+
+function removeCountdown() {
+    $("#countdown").remove();
+    $("#aboutText").removeClass("l7");
+}
+
+// Show the countdown for the current time. Returns false (after removing the
+// countdown) once there is nothing left to count down to.
+function updateCountdown() {
     const now = new Date();
-    const distance = countDownDate - now;
+    const target = getCountdownTarget(now);
+
+    if (target === null) {
+        removeCountdown();
+        return false;
+    }
+
+    $("#countdownTitle").text(target.title);
+    setCounter(target.date - now);
+    return true;
+}
+
+// Show the time left (a positive number of milliseconds) in days, or in hours or
+// minutes once it gets close
+function setCounter(distance) {
     const days = Math.floor(distance / (1000 * 60 * 60 * 24));
     const hours = Math.floor(distance / (1000 * 60 * 60));
-
-    console.log("days, hours", days, hours);
+    let value;
+    let unit;
 
     if (hours < 1) {
-        console.log("less than 1 hour");
-        const minutes = Math.floor(distance / (1000 * 60));
-        // Change to show minutes on the website
-        $("#day1").parent().remove();
-        $("#day2").html(Math.floor(minutes / 10));
-        $("#day3").html(minutes % 10);
-        $("#countdownUnit").html(minutes === 1 ? "Minute" : "Minutes");
-        return;
-    }
-
-    if (days < 2) {
-        console.log("less than 2 days");
-        // Change to show hours on the website
-        $("#day1").parent().remove();
-        $("#day2").html(Math.floor(hours / 10));
-        $("#day3").html(hours % 10);
-        $("#countdownUnit").html(hours === 1 ? "Hour" : "Hours");
-        return;
-    }
-
-    // Check if we need a third digit or not
-    if (days > 99) {
-        $("#day1").html(Math.floor(days / 100));
+        value = Math.floor(distance / (1000 * 60));
+        unit = value === 1 ? "Minute" : "Minutes";
+    } else if (days < 2) {
+        value = hours;
+        unit = hours === 1 ? "Hour" : "Hours";
     } else {
-        $("#day1").parent().remove();
+        value = days;
+        unit = "Days";
     }
 
-    $("#day2").html(Math.floor(days / 10) % 10);
-    $("#day3").html(days % 10);
+    // Only show the hundreds digit when it is needed
+    const $hundreds = $("#day1").parent();
+    $hundreds.toggle(value > 99);
+    $("#day1").text(Math.floor(value / 100) % 10);
+    $("#day2").text(Math.floor(value / 10) % 10);
+    $("#day3").text(value % 10);
+    $("#countdownUnit").text(unit);
 }
