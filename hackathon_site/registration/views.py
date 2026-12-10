@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.http import HttpResponseBadRequest, FileResponse, Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
@@ -17,8 +17,8 @@ from django_registration.backends.activation.views import (
 )
 
 from hackathon_site.utils import is_registration_open
-from registration.forms import SignUpForm, ApplicationForm
-from registration.models import Team as RegistrationTeam
+from registration.forms import SignUpForm, ApplicationForm, expired_signups
+from registration.models import Application, Team as RegistrationTeam, User
 from event.models import Team as EventTeam, Profile
 
 
@@ -30,12 +30,30 @@ class SignUpView(RegistrationView):
     template_name = "registration/signup.html"
     form_class = SignUpForm
     email_subject_template = "registration/emails/activation_email_subject.txt"
-    email_body_template = "registration/emails/activation_email_body.html"
+    email_body_template = "registration/emails/activation_email_body.txt"
+    html_email_body_template = "registration/emails/activation_email_body.html"
     success_url = reverse_lazy("registration:signup_complete")
     disallowed_url = reverse_lazy("registration:signup_closed")
 
     def registration_allowed(self):
         return is_registration_open()
+
+    def form_valid(self, form):
+        try:
+            # A savepoint, so the request's transaction is still usable afterwards
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            if not User.objects.filter(username=form.cleaned_data["email"]).exists():
+                raise
+            # The form was submitted twice (e.g. a double click), and the other
+            # request created the account and sent the activation email
+            return redirect(self.success_url)
+
+    def create_inactive_user(self, form):
+        # Replace an earlier sign-up for this email whose activation link expired
+        expired_signups(form.cleaned_data["email"]).delete()
+        return super().create_inactive_user(form)
 
     def send_activation_email(self, user):
         """
@@ -46,11 +64,11 @@ class SignUpView(RegistrationView):
         ``send_activation_email``. However, the latter only renders messages in
         plain text.
 
-        The view must define an ``email_body_template``. If the view also defines
+        The view must define an ``email_body_template``. If the view also sets
         an ``html_email_body_template``, the former will be sent as a plaintext
         alternative in the message and the latter as an html alternative. If
-        ``html_email_body_template`` is not set, the message will be sent with
-        ``email_body_template`` as both plaintext and html alternatives.
+        ``html_email_body_template`` is not set (or None), the message will be sent
+        with ``email_body_template`` as both plaintext and html alternatives.
         """
 
         activation_key = self.get_activation_key(user)
@@ -70,7 +88,7 @@ class SignUpView(RegistrationView):
             context=context,
             request=self.request,
         )
-        if hasattr(self, "html_email_body_template"):
+        if getattr(self, "html_email_body_template", None):
             html_message = render_to_string(
                 template_name=self.html_email_body_template,
                 context=context,
@@ -134,6 +152,21 @@ class ApplicationView(LoginRequiredMixin, CreateView):
             return redirect(reverse_lazy("event:dashboard"))
 
         return super().dispatch(request, *args, **kwargs)
+
+    def form_valid(self, form):
+        try:
+            # A savepoint, so the request's transaction is still usable afterwards
+            with transaction.atomic():
+                return super().form_valid(form)
+        except IntegrityError:
+            if not Application.objects.filter(user=self.request.user).exists():
+                raise
+            # The application was submitted twice (e.g. a double click), and the
+            # other request saved it. Remove the resume this one stored for nothing.
+            resume = form.instance.resume
+            if resume and resume._committed:
+                resume.storage.delete(resume.name)
+            return redirect(self.success_url)
 
 
 class LeaveTeamView(LoginRequiredMixin, View):

@@ -1,18 +1,22 @@
 import re
+import time
 import unittest
 from datetime import date, datetime, timedelta
-from unittest.mock import patch
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from django.conf import settings
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
 from hackathon_site.tests import SetupUserMixin
-from registration.forms import ApplicationForm
+from registration.forms import ApplicationForm, SignUpForm
 from registration.models import Application, Team, User
 from registration.views import SignUpView
 
@@ -78,6 +82,142 @@ class SignUpViewTestCase(SetupUserMixin, TestCase):
         self._login()
         response = self.client.get(self.view)
         self.assertRedirects(response, reverse("event:dashboard"))
+
+    def test_contact_link(self):
+        response = self.client.get(self.view)
+        self.assertContains(
+            response,
+            f'Something wrong? <a href="mailto:{settings.CONTACT_EMAIL}"',
+        )
+
+
+def _captcha_passes():
+    """Pass the reCAPTCHA check without calling Google"""
+    return patch(
+        "captcha.fields.client.submit",
+        new=MagicMock(return_value=MagicMock(is_valid=True, extra_data={})),
+    )
+
+
+@_captcha_passes()
+class SignUpAgainTestCase(TestCase):
+    """
+    Someone whose activation link expired (e.g. the email went to junk) can sign up
+    again with the same email, instead of being locked out of it
+    """
+
+    def setUp(self):
+        self.view = reverse("registration:signup")
+        self.data = {
+            "email": "Pat@Example.com",
+            "first_name": "Pat",
+            "last_name": "O'Brien",
+            "password1": "abcdef456",
+            "password2": "abcdef456",
+            "g-recaptcha-response": "PASSED",
+        }
+
+    def _make_signup(self, days_ago, **kwargs):
+        user = User.objects.create_user(
+            username="pat@example.com",
+            email="pat@example.com",
+            password="oldpassword123",
+            is_active=False,
+            **kwargs,
+        )
+        user.date_joined = timezone.now() - timedelta(days=days_ago)
+        user.save()
+        return user
+
+    def test_sign_up_again_after_link_expired(self):
+        old_user = self._make_signup(days_ago=settings.ACCOUNT_ACTIVATION_DAYS + 1)
+        with patch(
+            "django.core.signing.time.time", return_value=time.time() - 8 * 86400
+        ):
+            old_key = SignUpView().get_activation_key(old_user)
+
+        response = self.client.post(self.view, self.data)
+
+        self.assertRedirects(response, reverse("registration:signup_complete"))
+        self.assertFalse(User.objects.filter(pk=old_user.pk).exists())
+        new_user = User.objects.get(username="pat@example.com")
+        self.assertFalse(new_user.is_active)
+        self.assertTrue(new_user.check_password("abcdef456"))
+        self.assertEqual(len(mail.outbox), 1)
+
+        # The old link can't activate the new account, the new link can
+        response = self.client.get(
+            reverse("registration:activate", kwargs={"activation_key": old_key})
+        )
+        self.assertContains(response, "Activation link has expired")
+        new_user.refresh_from_db()
+        self.assertFalse(new_user.is_active)
+
+        new_key = re.search(r"/registration/activate/([^/]+)/", mail.outbox[0].body)
+        response = self.client.get(
+            reverse(
+                "registration:activate", kwargs={"activation_key": new_key.group(1)}
+            )
+        )
+        self.assertRedirects(response, reverse("event:login"))
+        new_user.refresh_from_db()
+        self.assertTrue(new_user.is_active)
+
+    def test_email_unavailable_while_link_works(self):
+        old_user = self._make_signup(days_ago=settings.ACCOUNT_ACTIVATION_DAYS - 1)
+        response = self.client.post(self.view, self.data)
+        self.assertContains(response, "This email is unavailable")
+        self.assertTrue(User.objects.filter(pk=old_user.pk).exists())
+
+    def test_email_unavailable_for_activated_or_used_accounts(self):
+        for kwargs in ({"is_active": True}, {"last_login": timezone.now()}):
+            with self.subTest(**kwargs):
+                user = self._make_signup(days_ago=30)
+                for key, value in kwargs.items():
+                    setattr(user, key, value)
+                user.save()
+
+                response = self.client.post(self.view, self.data)
+
+                self.assertContains(response, "This email is unavailable")
+                self.assertTrue(User.objects.filter(pk=user.pk).exists())
+                user.delete()
+
+    def test_double_submit_shows_check_your_email(self):
+        """
+        If the form is submitted twice (e.g. a double click), the second request
+        fails to create the same account; show the same page as the first one
+        """
+        real_post_clean = SignUpForm._post_clean
+
+        def other_request_signs_up_after_validation(form):
+            real_post_clean(form)
+            User.objects.create_user(
+                username="pat@example.com", email="pat@example.com", is_active=False
+            )
+
+        with patch.object(
+            SignUpForm, "_post_clean", other_request_signs_up_after_validation
+        ):
+            response = self.client.post(self.view, self.data)
+
+        self.assertRedirects(response, reverse("registration:signup_complete"))
+        self.assertEqual(User.objects.filter(username="pat@example.com").count(), 1)
+
+    def test_activation_email_has_plain_text_and_html(self):
+        self.client.post(self.view, self.data)
+        email = mail.outbox[0]
+        self.assertIn("Hello Pat,", email.body)
+        self.assertNotIn("<p>", email.body)
+        self.assertIn("/registration/activate/", email.body)
+        html, mimetype = email.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("<p>Hello Pat,</p>", html)
+
+    def test_plain_text_email_is_not_html_escaped(self):
+        self.data["first_name"] = "D'Arcy"
+        self.client.post(self.view, self.data)
+        self.assertIn("Hello D'Arcy,", mail.outbox[0].body)
 
 
 class SignUpClosedViewTestCase(TestCase):
@@ -166,6 +306,8 @@ class ActivationViewTestCase(SetupUserMixin, TestCase):
         response = self.client.get(self._build_view(self.activation_key))
         self.assertContains(response, "Activation link has expired")
         self.assertContains(response, settings.CONTACT_EMAIL)
+        # Signing up again with the same email sends a new link
+        self.assertContains(response, f'href="{reverse("registration:signup")}"')
 
     def test_successful_activation(self):
         self.user.is_active = False
@@ -301,6 +443,32 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         self.assertLess(content.index('name="resume_sharing"'), disclaimer)
         for name in ("conduct_agree", "logistics_agree", "email_agree"):
             self.assertGreater(content.index(f'name="{name}"'), disclaimer)
+
+    def test_double_submit_redirects_to_dashboard(self):
+        """
+        If the application is submitted twice (e.g. a double click), the second
+        request fails to save it again; send it to the dashboard like the first one
+        """
+        self._login()
+        resume_dir = Path(settings.MEDIA_ROOT, "applications", "resumes")
+        resumes_before = set(resume_dir.iterdir()) if resume_dir.exists() else set()
+        real_post_clean = ApplicationForm._post_clean
+
+        def other_request_saves_after_validation(form):
+            real_post_clean(form)
+            Application.objects.create(
+                user=self.user, team=Team.objects.create(), **self.data
+            )
+
+        with patch.object(
+            ApplicationForm, "_post_clean", other_request_saves_after_validation
+        ):
+            response = self.client.post(self.view, data=self.post_data)
+
+        self.assertRedirects(response, reverse("event:dashboard"))
+        self.assertEqual(Application.objects.filter(user=self.user).count(), 1)
+        # The duplicate's resume isn't left behind
+        self.assertEqual(set(resume_dir.iterdir()), resumes_before)
 
     def test_rejects_html_resume_sent_as_pdf(self):
         self._login()

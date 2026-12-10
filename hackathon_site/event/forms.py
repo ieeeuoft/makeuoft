@@ -1,15 +1,19 @@
 import re
 
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     PasswordChangeForm as _PasswordChangeForm,
     PasswordResetForm as _PasswordResetForm,
     SetPasswordForm as _SetPasswordForm,
     AuthenticationForm as _AuthenticationForm,
 )
+from django.utils.translation import gettext_lazy as _
 
 from event.models import InterestSubmission
 from registration.widgets import SchoolSelect
+
+User = get_user_model()
 
 
 class PasswordChangeForm(_PasswordChangeForm):
@@ -34,8 +38,40 @@ class SetPasswordForm(_SetPasswordForm):
 
 
 class AuthenticationForm(_AuthenticationForm):
+    error_messages = {
+        **_AuthenticationForm.error_messages,
+        "inactive": _(
+            "Your account hasn't been activated yet. Please click the link in the "
+            "activation email we sent you (check your junk folder). If the link has "
+            "expired, you can sign up again with the same email."
+        ),
+    }
+
     def clean_username(self):
         return self.cleaned_data["username"].lower()
+
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError as error:
+            if error.code == "invalid_login" and self._is_unactivated_signup():
+                raise forms.ValidationError(
+                    self.error_messages["inactive"], code="inactive"
+                )
+            raise
+
+    def _is_unactivated_signup(self):
+        """
+        Whether the login failed only because the account was never activated. Only
+        someone with the right password is told, like a successful login would.
+        """
+        password = self.cleaned_data.get("password")
+        user = User.objects.filter(
+            username=self.cleaned_data.get("username"),
+            is_active=False,
+            last_login__isnull=True,
+        ).first()
+        return bool(password) and user is not None and user.check_password(password)
 
 
 class InterestForm(forms.ModelForm):

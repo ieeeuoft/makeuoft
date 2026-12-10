@@ -9,6 +9,7 @@ from django.db.models.query import QuerySet
 from django.forms import CheckboxInput
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
 from event.forms import InterestForm
@@ -1084,6 +1085,41 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
             {"username": self.user.username.upper(), "password": self.password},
         )
         self.assertEqual(response.url, settings.LOGIN_REDIRECT_URL)
+
+    def test_account_not_activated_yet(self):
+        """
+        Someone who hasn't clicked their activation link is told so, instead of
+        being told their password is wrong
+        """
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view,
+            {"username": self.user.username.upper(), "password": self.password},
+        )
+        self.assertContains(response, "Your account hasn&#39;t been activated yet.")
+        self.assertNotContains(response, "Please enter a correct username")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_account_not_activated_needs_right_password(self):
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": "wrong"}
+        )
+        self.assertContains(response, "Please enter a correct username and password")
+        self.assertNotContains(response, "activated")
+
+    def test_deactivated_account_gets_generic_error(self):
+        """An account turned off after being used is not a pending sign-up"""
+        self.user.is_active = False
+        self.user.last_login = timezone.now()
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": self.password}
+        )
+        self.assertContains(response, "Please enter a correct username and password")
+        self.assertNotContains(response, "activated")
 
 
 class LogOutViewTestCase(SetupUserMixin, TestCase):

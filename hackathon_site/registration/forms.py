@@ -1,9 +1,13 @@
+from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 import re
+import unicodedata
 
 from captcha.fields import ReCaptchaField
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_registration import validators
 from django.conf import settings
@@ -35,6 +39,52 @@ def validate_written_response_length(value):
         raise forms.ValidationError(
             _("Please use no more than 250 words."), code="too_many_words"
         )
+
+
+# An account's activation link is its username, signed when the account is created,
+# and expires after ACCOUNT_ACTIVATION_DAYS. A new account for the same email gets the
+# same username, so it may only replace the old one once the old link has expired:
+# the margin covers the time between creating an account and signing its link.
+ACTIVATION_LINK_MARGIN = timedelta(minutes=10)
+
+
+def expired_signups(email):
+    """
+    Accounts for this email that were never activated and whose activation link has
+    expired. They no longer hold the email: signing up again replaces them, so someone
+    who missed the activation email isn't locked out.
+    """
+    cutoff = (
+        timezone.now()
+        - timedelta(days=settings.ACCOUNT_ACTIVATION_DAYS)
+        - ACTIVATION_LINK_MARGIN
+    )
+    return User.objects.filter(
+        Q(email__iexact=email) | Q(username__iexact=email),
+        is_active=False,
+        last_login__isnull=True,
+        date_joined__lt=cutoff,
+    )
+
+
+class AvailableEmailValidator(validators.CaseInsensitiveUnique):
+    """
+    The email must not be used by another account (as its email or username), except
+    by an expired sign-up, which SignUpView replaces.
+    """
+
+    def __init__(self):
+        super().__init__(User, User.get_email_field_name(), "This email is unavailable")
+
+    def __call__(self, value):
+        if not isinstance(value, str):
+            return
+        value = unicodedata.normalize("NFKC", value).casefold()
+        taken = User.objects.filter(
+            Q(email__iexact=value) | Q(username__iexact=value)
+        ).exclude(pk__in=expired_signups(value))
+        if taken.exists():
+            raise forms.ValidationError(self.error_message, code="unique")
 
 
 class NewlineNormalizedCharField(forms.CharField):
@@ -87,9 +137,7 @@ class SignUpForm(UserCreationForm):
             (
                 validators.HTML5EmailValidator(),
                 validators.validate_confusables_email,
-                validators.CaseInsensitiveUnique(
-                    User, email_field, "This email is unavailable"
-                ),
+                AvailableEmailValidator(),
             )
         )
         self.label_suffix = ""

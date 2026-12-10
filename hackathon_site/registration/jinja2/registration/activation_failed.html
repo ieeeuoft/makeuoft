@@ -13,7 +13,7 @@
                         <p>You're good to go! Please <a href="{{ url("event:login") }}">log in</a> to continue.</p>
                     {% elif activation_error["code"] == "expired" %}
                         <h1 class="formH1">Activation link has expired</h1>
-                        <p>The activation link you have used has expired. Please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
+                        <p>The activation link you have used has expired. You can <a href="{{ url("registration:signup") }}" class="hoverLink primaryText">sign up again</a> with the same email to get a new link, or <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
                     {% elif activation_error["code"] == "invalid_key" or activation_error["code"] == "bad_username" %}
                         <h1 class="formH1">Activation link is invalid</h1>
                         <p>The activation link you have used is invalid. Please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
