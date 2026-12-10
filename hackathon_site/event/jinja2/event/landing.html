@@ -565,9 +565,13 @@
         });
 
         {% if form.school.value() is not none and form.school.value() %}
-            const selectedSchool = "{{ form.school.value() }}";
+            // tojson (not HTML escaping) keeps characters like ' and & intact
+            const selectedSchool = {{ form.school.value()|tojson }};
+            const existingOption = select2Elem.find("option").filter(function () {
+                return this.value === selectedSchool;
+            });
 
-            if (select2Elem.find(`option[value='${selectedSchool}']`).length) {
+            if (existingOption.length) {
                 select2Elem.val(selectedSchool).trigger("change");
             } else {
                 const newOption = new Option(selectedSchool, selectedSchool, true, true);

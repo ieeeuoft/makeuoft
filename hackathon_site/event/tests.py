@@ -226,6 +226,20 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(InterestSubmission.objects.count(), 0)
 
+    @patch("event.views.is_registration_open")
+    def test_keeps_school_after_validation_error(self, mock_is_registration_open):
+        mock_is_registration_open.return_value = False
+        data = {**self.valid_data, "school": "Queen's A&M \\", "age": ""}
+        response = self.client.post(self.view, data=data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(
+            response, 'const selectedSchool = "Queen\\u0027s A\\u0026M \\\\";'
+        )
+        self.assertNotContains(response, 'const selectedSchool = "Queen&#39;s')
+        self.assertContains(
+            response, '<option value="Queen&#39;s A&amp;M \\" selected>'
+        )
+
     def test_phone_number_matches_application_rules(self):
         """The interest form accepts the same phone numbers as the application"""
         self.assertIs(

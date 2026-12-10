@@ -194,10 +194,14 @@
                 /* Since school is actually a text field rendered with a select
                 *  widget, we can't easily set previously selected values from the widget.
                 *  Instead, we can force the option to be selected via JS, adding it if
-                *  necessary. */
-                const selectedSchool = "{{ form.school.value() }}";
+                *  necessary. tojson (not HTML escaping) keeps characters like ' and &
+                *  intact inside the script. */
+                const selectedSchool = {{ form.school.value()|tojson }};
+                const existingOption = select2Elem.find("option").filter(function () {
+                    return this.value === selectedSchool;
+                });
 
-                if (select2Elem.find(`option[value='${selectedSchool}']`).length) {
+                if (existingOption.length) {
                     select2Elem.val(selectedSchool).trigger("change");
                 } else {
                     const newOption = new Option(selectedSchool, selectedSchool, true, true);

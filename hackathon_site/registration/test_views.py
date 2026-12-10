@@ -235,6 +235,22 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         self.assertEqual(Application.objects.count(), 1)
         self.assertEqual(Application.objects.first().user, self.user)
 
+    def test_keeps_school_after_validation_error(self):
+        """
+        The school is put back into the form with JS after an error. It must not be
+        HTML-escaped there, or "Queen's" comes back (and is saved) as "Queen&#39;s".
+        """
+        self._login()
+        data = {**self.post_data, "school": "Queen's A&M", "deadline_plan": ""}
+        response = self.client.post(self.view, data=data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertContains(
+            response, 'const selectedSchool = "Queen\\u0027s A\\u0026M";'
+        )
+        self.assertNotContains(response, 'const selectedSchool = "Queen&#39;s')
+        # Also rendered as the selected option, in case the school list can't load
+        self.assertContains(response, '<option value="Queen&#39;s A&amp;M" selected>')
+
     def test_redirects_if_has_application(self):
         Application.objects.create(user=self.user, team=self.team, **self.data)
         self._login()

@@ -9,6 +9,7 @@ from django.contrib.auth.forms import (
 )
 
 from event.models import InterestSubmission
+from registration.widgets import SchoolSelect
 
 
 class PasswordChangeForm(_PasswordChangeForm):
@@ -62,12 +63,9 @@ class InterestForm(forms.ModelForm):
             "email_agree",
         ]
         widgets = {
-            "school": forms.Select(
-                # Choices are populated client-side by Select2 from MLH's
-                # verified schools list (see landing.html).
-                attrs={"class": "select2-school-select"},
-                choices=((None, ""),),
-            ),
+            # Choices are populated client-side by Select2 from MLH's
+            # verified schools list (see landing.html).
+            "school": SchoolSelect(),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
         }
 

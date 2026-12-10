@@ -17,7 +17,7 @@ from registration.models import (
     User,
 )
 from registration.validators import is_valid_person_name, normalize_person_name
-from registration.widgets import MaterialFileInput
+from registration.widgets import MaterialFileInput, SchoolSelect
 from review.models import Review
 
 MAX_NAME_LENGTH = 50
@@ -192,11 +192,8 @@ class ApplicationForm(forms.ModelForm):
             "resume_sharing",
         ]
         widgets = {
-            "school": forms.Select(
-                # Choices will be populated by select2
-                attrs={"class": "select2-school-select"},
-                choices=((None, ""),),
-            ),
+            # Choices will be populated by select2
+            "school": SchoolSelect(),
             "resume": MaterialFileInput(),
             "free_response_pronouns": forms.Textarea(
                 attrs={"class": "materialize-textarea", "data-length": 200}
