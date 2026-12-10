@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db.models.query import QuerySet
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
@@ -310,6 +311,26 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
         self.user.application.refresh_from_db()
         self.assertNotEqual(self.user.application.team.id, initial_team_id)
         self.assertEqual(Team.objects.count(), 2)
+
+    def test_locks_team_before_leaving(self):
+        """
+        The team must be locked so it can't be deleted while someone else is
+        joining it. SQLite ignores select_for_update, so check that it is requested.
+        """
+        self._login()
+        self._apply()
+
+        with patch.object(
+            QuerySet,
+            "select_for_update",
+            autospec=True,
+            side_effect=QuerySet.select_for_update,
+        ) as mock_select_for_update:
+            response = self.client.get(self.view)
+
+        self.assertRedirects(response, reverse("event:dashboard"))
+        mock_select_for_update.assert_called_once()
+        self.assertIs(mock_select_for_update.call_args.args[0].model, Team)
 
     @patch("registration.views.is_registration_open")
     def test_registration_has_closed(self, mock_is_registration_open):

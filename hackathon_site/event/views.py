@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic.base import TemplateView
@@ -104,10 +105,29 @@ class DashboardView(LoginRequiredMixin, FormView):
 
         if isinstance(form, JoinTeamForm):
             application = self.request.user.application
-            new_team = RegistrationTeam.objects.get(
-                team_code=form.cleaned_data["team_code"]
-            )
             old_team = application.team
+            team_code = form.cleaned_data["team_code"]
+
+            # JoinTeamForm checked the team before anything was locked, so another
+            # request may have filled or deleted it since. post() runs in a
+            # transaction: lock the new and old teams until it commits (in primary key
+            # order, so two requests can't deadlock) and check again.
+            locked_teams = list(
+                RegistrationTeam.objects.select_for_update()
+                .filter(Q(team_code=team_code) | Q(pk=old_team.pk))
+                .order_by("pk")
+            )
+            new_team = next(
+                (team for team in locked_teams if team.team_code == team_code), None
+            )
+            if new_team is None:
+                form.add_error("team_code", f"Team {team_code} does not exist.")
+                return self.form_invalid(form)
+
+            other_members = new_team.applications.exclude(pk=application.pk)
+            if other_members.count() >= RegistrationTeam.MAX_MEMBERS:
+                form.add_error("team_code", f"Team {team_code} is full.")
+                return self.form_invalid(form)
 
             application.team = new_team
             application.save()
@@ -203,7 +223,8 @@ class DashboardView(LoginRequiredMixin, FormView):
     def post(self, request, *args, **kwargs):
         """
         To avoid race conditions of two people joining an almost full team
-        at the same time, this method is done atomically. This will slightly
+        at the same time, this method is done atomically, and form_valid locks
+        the teams involved until the transaction commits. This will slightly
         impact performance if lots of post requests to the dashboard are made
         at once.
         """

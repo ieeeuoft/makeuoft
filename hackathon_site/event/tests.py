@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, date
 from django.core import mail
 from django.contrib.auth.models import Group
 from django.conf import settings
+from django.db.models.query import QuerySet
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
@@ -12,6 +13,7 @@ from rest_framework import status
 from event.models import Profile, User, Team as EventTeam, InterestSubmission
 from hackathon_site.tests import SetupUserMixin
 from hackathon_site.utils import local_isoformat, strftime
+from registration.forms import JoinTeamForm
 from registration.models import Team as RegistrationTeam, Application
 
 from event.serializers import (
@@ -689,6 +691,128 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             )
             self.assertContains(response, "You can apply on your own")
             self.assertNotContains(response, "up to 4 people")
+        else:
+            pass
+
+    def _make_applicant(self, email, team=None):
+        user = User.objects.create_user(
+            username=email, email=email, password="foobar123", first_name=email
+        )
+        self._apply_as_user(user, team)
+        return user
+
+    def _join_while(self, team_code, concurrent_change):
+        """
+        POST a join, running ``concurrent_change`` after JoinTeamForm has validated
+        the team code but before the join is saved, as a concurrent request could
+        """
+        real_clean_team_code = JoinTeamForm.clean_team_code
+
+        def clean_team_code(form):
+            cleaned = real_clean_team_code(form)
+            concurrent_change()
+            return cleaned
+
+        with patch.object(JoinTeamForm, "clean_team_code", clean_team_code):
+            return self.client.post(self.view, data={"team_code": team_code})
+
+    def test_join_team_rechecks_team_size_before_saving(self):
+        """
+        If another applicant takes the last spot on a team after the join form is
+        validated, the join is refused and the team does not go over MAX_MEMBERS
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            for i in range(RegistrationTeam.MAX_MEMBERS - 1):
+                self._make_applicant(f"member{i}@example.com", team)
+            late_joiner = self._make_applicant("late@example.com")
+
+            def late_joiner_takes_last_spot():
+                application = late_joiner.application
+                application.team = team
+                application.save()
+
+            response = self._join_while(team.team_code, late_joiner_takes_last_spot)
+
+            self.assertContains(response, f"Team {team.team_code} is full.")
+            self.assertEqual(team.applications.count(), RegistrationTeam.MAX_MEMBERS)
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, old_team)
+        else:
+            pass
+
+    def test_join_team_rechecks_team_exists_before_saving(self):
+        """
+        If a team is deleted after the join form is validated (its last member left
+        it), the join is refused instead of crashing
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            team_code = team.team_code
+            member = self._make_applicant("member@example.com", team)
+
+            def last_member_leaves():
+                application = member.application
+                application.team = RegistrationTeam.objects.create()
+                application.save()
+                team.delete()
+
+            response = self._join_while(team_code, last_member_leaves)
+
+            self.assertContains(response, f"Team {team_code} does not exist.")
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, old_team)
+        else:
+            pass
+
+    def test_join_team_fills_last_spot_and_deletes_empty_team(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            for i in range(RegistrationTeam.MAX_MEMBERS - 1):
+                self._make_applicant(f"member{i}@example.com", team)
+
+            response = self.client.post(self.view, data={"team_code": team.team_code})
+
+            self.assertRedirects(response, self.view)
+            self.assertEqual(team.applications.count(), RegistrationTeam.MAX_MEMBERS)
+            self.assertFalse(RegistrationTeam.objects.filter(pk=old_team.pk).exists())
+        else:
+            pass
+
+    def test_join_team_locks_teams(self):
+        """
+        SQLite ignores select_for_update, so check that the join asks to lock the
+        teams (it matters on PostgreSQL)
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            team = RegistrationTeam.objects.create()
+
+            with patch.object(
+                QuerySet,
+                "select_for_update",
+                autospec=True,
+                side_effect=QuerySet.select_for_update,
+            ) as mock_select_for_update:
+                response = self.client.post(
+                    self.view, data={"team_code": team.team_code}
+                )
+
+            self.assertRedirects(response, self.view)
+            mock_select_for_update.assert_called_once()
+            self.assertIs(
+                mock_select_for_update.call_args.args[0].model, RegistrationTeam
+            )
         else:
             pass
 

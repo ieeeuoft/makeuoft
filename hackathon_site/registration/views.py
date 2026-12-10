@@ -158,7 +158,9 @@ class LeaveTeamView(LoginRequiredMixin, View):
             )
 
         application = self.request.user.application
-        team = application.team
+        # Lock the team until this transaction commits, so it can't be deleted
+        # below while someone else is joining it (see DashboardView.form_valid)
+        team = RegistrationTeam.objects.select_for_update().get(pk=application.team_id)
 
         # Leaving a team automatically puts them on a new team
         application.team = RegistrationTeam.objects.create()
