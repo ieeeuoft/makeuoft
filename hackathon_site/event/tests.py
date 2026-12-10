@@ -7,7 +7,7 @@ from django.contrib.auth.models import Group
 from django.conf import settings
 from django.db.models.query import QuerySet
 from django.forms import CheckboxInput
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -98,6 +98,11 @@ APPLICATIONS_CLOSED_HERO = "<h5>Applications for MakeUofT 2027 have closed.</h5>
 INTEREST_SUCCESS_MESSAGE = "recorded your interest"
 INTEREST_OPEN_MESSAGE = "Applications for MakeUofT 2027 are now open!"
 INTEREST_CLOSED_MESSAGE = "Your interest registration was not saved because"
+
+# A pinned application period, so assertions on rendered dates don't depend on the
+# configured dates
+OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=settings.TZ_INFO)
+CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=settings.TZ_INFO)
 
 
 class IndexViewTestCase(SetupUserMixin, TestCase):
@@ -526,6 +531,109 @@ class InterestSubmissionViewTestCase(TestCase):
                 self.assertEqual(InterestSubmission.objects.count(), 0)
 
 
+@override_settings(REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE)
+class LandingApplicationInfoTestCase(TestCase):
+    """
+    The "Who can apply?" FAQ answer shows the minimum age and the application
+    period for the current state, both rendered from settings.
+    """
+
+    INTRO = (
+        "We're welcoming any students pursuing post-secondary education! "
+        f"You must be {settings.MINIMUM_AGE} or older to apply."
+    )
+    UPCOMING = (
+        "Applications open on December 16, 2026 and close on January 28, 2027 at "
+        "11:59 PM ET."
+    )
+    OPEN = "Applications are open until January 28, 2027 at 11:59 PM ET."
+    NOT_ANNOUNCED = "Applications will open soon."
+    CLOSED = "Applications for MakeUofT 2027 have closed."
+    ROLLING_BASIS = (
+        "Acceptances will be internally decided on a rolling basis, so apply early "
+        "to maximize your chances of getting accepted!"
+    )
+    HEAR_BACK = "Acceptances will be sent out on a rolling basis, so apply early!"
+    HEAR_BACK_CLOSED = "Acceptances will be sent out on a rolling basis."
+
+    def setUp(self):
+        self.view = reverse("event:index")
+
+    def get(self, is_open, is_upcoming):
+        with patch("event.views.is_registration_open", return_value=is_open), patch(
+            "event.views.is_registration_upcoming", return_value=is_upcoming
+        ):
+            return self.client.get(self.view)
+
+    def faq_answer(self, response):
+        """The "Who can apply?" answer, with whitespace collapsed"""
+        match = re.search(
+            r"Who can apply\? When is the deadline to apply\?\s*</div>\s*"
+            r'<div class="collapsible-body">\s*<span>(.*?)</span>',
+            response.content.decode(),
+            re.S,
+        )
+        self.assertIsNotNone(match)
+        return " ".join(match.group(1).split())
+
+    def test_applications_upcoming(self):
+        response = self.get(is_open=False, is_upcoming=True)
+        self.assertEqual(
+            self.faq_answer(response),
+            f"{self.INTRO} {self.UPCOMING} {self.ROLLING_BASIS}",
+        )
+        self.assertContains(response, self.HEAR_BACK)
+
+    def test_applications_open(self):
+        response = self.get(is_open=True, is_upcoming=False)
+        self.assertEqual(
+            self.faq_answer(response), f"{self.INTRO} {self.OPEN} {self.ROLLING_BASIS}"
+        )
+        self.assertContains(response, self.HEAR_BACK)
+        self.assertNotContains(response, "later this year")
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_opening_date_not_announced(self):
+        response = self.get(is_open=False, is_upcoming=True)
+        self.assertEqual(
+            self.faq_answer(response),
+            f"{self.INTRO} {self.NOT_ANNOUNCED} {self.ROLLING_BASIS}",
+        )
+        self.assertContains(response, self.HEAR_BACK)
+
+    def test_applications_closed(self):
+        response = self.get(is_open=False, is_upcoming=False)
+        # No "apply early" once applications have closed
+        self.assertEqual(self.faq_answer(response), f"{self.INTRO} {self.CLOSED}")
+        self.assertContains(response, self.HEAR_BACK_CLOSED)
+        self.assertNotContains(response, "apply early")
+
+    @override_settings(MINIMUM_AGE=18)
+    def test_minimum_age_from_settings(self):
+        response = self.get(is_open=True, is_upcoming=False)
+        self.assertIn("You must be 18 or older to apply.", self.faq_answer(response))
+
+    @override_settings(IN_TESTING=False)
+    @patch("hackathon_site.utils.datetime")
+    def test_answer_follows_the_clock(self, mock_datetime):
+        """
+        With the real registration state helpers, the answer changes at the exact
+        Toronto wall-clock times of the application period
+        """
+        for now, expected in [
+            (datetime(2026, 12, 15, 23, 59, 59), self.UPCOMING),
+            (datetime(2026, 12, 16, 0, 0, 0), self.OPEN),
+            (datetime(2027, 1, 28, 23, 58, 59), self.OPEN),
+            (datetime(2027, 1, 28, 23, 59, 0), self.CLOSED),
+        ]:
+            with self.subTest(now=now):
+                mock_datetime.now.return_value = now
+                answer = self.faq_answer(self.client.get(self.view))
+                self.assertIn(expected, answer)
+                for other in {self.UPCOMING, self.OPEN, self.CLOSED} - {expected}:
+                    self.assertNotIn(other, answer)
+
+
 class DashboardTestCase(SetupUserMixin, TestCase):
     def setUp(self):
         super().setUp()
@@ -885,8 +993,11 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    @patch("event.views.is_registration_upcoming", return_value=False)
     @patch("event.views.is_registration_open")
-    def test_when_not_applied_and_applications_closed(self, mock_is_registration_open):
+    def test_when_not_applied_and_applications_closed(
+        self, mock_is_registration_open, _mock_is_registration_upcoming
+    ):
         mock_is_registration_open.return_value = False
         self._login()
         response = self.client.get(self.view)
@@ -894,6 +1005,84 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, "Complete your application")
         if settings.TEAMS:
             self.assertNotContains(response, "Apply as a team")
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE
+    )
+    @patch("event.views.is_registration_upcoming", return_value=True)
+    @patch("event.views.is_registration_open", return_value=False)
+    def test_when_not_applied_and_applications_upcoming(
+        self, _mock_is_registration_open, _mock_is_registration_upcoming
+    ):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(
+            response, '<h2 class="formH2">Applications open on December 16, 2026</h2>'
+        )
+        self.assertContains(
+            response, "The deadline to apply is January 28, 2027 at 11:59 PM ET."
+        )
+        self.assertNotContains(response, "Applications have closed")
+        self.assertNotContains(response, "Complete your application")
+        self.assertNotContains(response, reverse("registration:application"))
+        if settings.TEAMS:
+            self.assertNotContains(response, "Apply as a team")
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    @patch("event.views.is_registration_upcoming", return_value=True)
+    @patch("event.views.is_registration_open", return_value=False)
+    def test_when_not_applied_and_opening_date_not_announced(
+        self, _mock_is_registration_open, _mock_is_registration_upcoming
+    ):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Applications have not opened yet")
+        self.assertContains(response, "will open soon")
+        self.assertNotContains(response, "Applications open on")
+        self.assertNotContains(response, "Applications have closed")
+        self.assertNotContains(response, "Complete your application")
+
+    @override_settings(
+        IN_TESTING=False,
+        REGISTRATION_OPEN_DATE=OPEN_DATE,
+        REGISTRATION_CLOSE_DATE=CLOSE_DATE,
+    )
+    @patch("hackathon_site.utils.datetime")
+    def test_when_not_applied_follows_the_clock(self, mock_datetime):
+        """
+        With the real registration state helpers, a user without an application
+        sees the opening date until the exact Toronto wall-clock opening time, and
+        "closed" only from the closing time
+        """
+        self._login()
+        for now, expected, absent in [
+            (
+                datetime(2026, 12, 15, 23, 59, 59),
+                "Applications open on December 16, 2026",
+                ["Complete your application", "Applications have closed"],
+            ),
+            (
+                datetime(2026, 12, 16, 0, 0, 0),
+                "Complete your application",
+                ["Applications open on", "Applications have closed"],
+            ),
+            (
+                datetime(2027, 1, 28, 23, 58, 59),
+                "Complete your application",
+                ["Applications open on", "Applications have closed"],
+            ),
+            (
+                datetime(2027, 1, 28, 23, 59, 0),
+                "Applications have closed",
+                ["Applications open on", "Complete your application"],
+            ),
+        ]:
+            with self.subTest(now=now):
+                mock_datetime.now.return_value = now
+                response = self.client.get(self.view)
+                self.assertContains(response, expected)
+                for text in absent:
+                    self.assertNotContains(response, text)
 
     @patch("event.views.is_registration_open")
     def test_shows_submitted_application_after_applications_closed(

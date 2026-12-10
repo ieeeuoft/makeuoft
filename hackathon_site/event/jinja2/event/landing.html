@@ -370,7 +370,20 @@
                             </div>
                             <div class="collapsible-body">
                                 <span>
-                                    We're welcoming any students pursuing post-secondary education! Applications will open later this year. Acceptances will be internally decided on a rolling basis, so apply early to maximize your chances of getting accepted!
+                                    We're welcoming any students pursuing post-secondary education! You must be {{ minimum_age }} or older to apply.
+                                    {% if is_registration_open() %}
+                                        Applications are open until {{ localtime(registration_close_date)|strftime("%B %-d, %Y at %-I:%M %p") }} ET.
+                                    {% elif registration_open_date is none %}
+                                        Applications will open soon.
+                                    {% elif registration_upcoming %}
+                                        Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }} and close on {{ localtime(registration_close_date)|strftime("%B %-d, %Y at %-I:%M %p") }} ET.
+                                    {% else %}
+                                        Applications for {{ hackathon_name }} 2027 have closed.
+                                    {% endif %}
+                                    {# "Apply early" makes no sense once applications have closed #}
+                                    {% if is_registration_open() or registration_upcoming %}
+                                        Acceptances will be internally decided on a rolling basis, so apply early to maximize your chances of getting accepted!
+                                    {% endif %}
                                 </span>
                             </div>
                         </li>
@@ -391,7 +404,7 @@
                             </div>
                             <div class="collapsible-body">
                                 <span>
-                                    Acceptances will be sent out on a rolling basis, so apply early!
+                                    Acceptances will be sent out on a rolling basis{% if is_registration_open() or registration_upcoming %}, so apply early!{% else %}.{% endif %}
                                 </span>
                             </div>
                         </li>

@@ -16,6 +16,7 @@ from django.utils import timezone
 from rest_framework import status
 
 from hackathon_site.tests import SetupUserMixin
+from hackathon_site.utils import strftime
 from registration.forms import ApplicationForm, SignUpForm
 from registration.models import Application, Team, User
 from registration.views import SignUpView
@@ -242,7 +243,7 @@ class SignUpClosedViewTestCase(TestCase):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have not opened yet")
         self.assertContains(
-            response, settings.REGISTRATION_OPEN_DATE.strftime("%B %-d, %Y")
+            response, strftime(settings.REGISTRATION_OPEN_DATE, "%B %-d, %Y")
         )
 
     @override_settings(
@@ -270,7 +271,7 @@ class SignUpClosedViewTestCase(TestCase):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have closed")
         self.assertContains(
-            response, settings.REGISTRATION_CLOSE_DATE.strftime("%B %-d, %Y")
+            response, strftime(settings.REGISTRATION_CLOSE_DATE, "%B %-d, %Y")
         )
 
 

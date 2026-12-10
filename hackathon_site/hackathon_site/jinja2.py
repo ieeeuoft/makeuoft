@@ -53,6 +53,7 @@ def environment(**options):
             "using_teams": settings.TEAMS,
             "using_rsvp": settings.RSVP,
             "sign_in_times": settings.SIGN_IN_TIMES,
+            "minimum_age": settings.MINIMUM_AGE,
         }
     )
     # Cross-platform date formatting filter: localtime(x)|strftime("%b %-d, %Y")

@@ -51,6 +51,11 @@ class IndexView(FormView):
         # to make sure they are reflected in templates for testing
         context["is_registration_open"] = is_registration_open
         context["is_registration_upcoming"] = is_registration_upcoming
+        # The date globals are evaluated once at import too, so pass the current
+        # settings again to keep the templates testable with @override_settings
+        context["registration_open_date"] = settings.REGISTRATION_OPEN_DATE
+        context["registration_close_date"] = settings.REGISTRATION_CLOSE_DATE
+        context["minimum_age"] = settings.MINIMUM_AGE
 
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
@@ -180,6 +185,10 @@ class DashboardView(LoginRequiredMixin, FormView):
         # to make sure they are reflected in templates for testing
         context["is_registration_open"] = is_registration_open
         context["is_registration_upcoming"] = is_registration_upcoming
+        # The date globals are evaluated once at import too, so pass the current
+        # settings again to keep the templates testable with @override_settings
+        context["registration_open_date"] = settings.REGISTRATION_OPEN_DATE
+        context["registration_close_date"] = settings.REGISTRATION_CLOSE_DATE
 
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
