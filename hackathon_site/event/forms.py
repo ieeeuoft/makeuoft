@@ -68,6 +68,10 @@ class InterestForm(forms.ModelForm):
             "school": SchoolSelect(),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
         }
+        # email_agree is BooleanField(null=True) on the model, which Django turns into
+        # a Yes/No/Unknown select that saves a ticked checkbox ("on") as NULL. As a
+        # checkbox field, ticked saves True and unticked saves False.
+        field_classes = {"email_agree": forms.BooleanField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

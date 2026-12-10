@@ -97,6 +97,9 @@
     {{ render_field(form.deadline_plan, show_help_text_as_label=True, label_above=True) }}
     {{ render_field(form.discovery_method, show_help_text_as_label=True, size="s12 select2-wrapper") }}
 
+    {# Sponsor resume sharing is not part of the MLH partnership described below #}
+    {{ render_checkbox_field(form.resume_sharing) }}
+
     <div class="col s12">
         <p>We are currently in the process of partnering with MLH. The following 3 checkboxes are for this partnership. If we do not end up partnering with MLH, your information will not be shared.</p>
         <br/>
@@ -105,7 +108,6 @@
     {{ render_checkbox_field(form.conduct_agree) }}
     {{ render_checkbox_field(form.logistics_agree) }}
     {{ render_checkbox_field(form.email_agree) }}
-    {{ render_checkbox_field(form.resume_sharing) }}
 {% endblock %}
 
 {% block form_button %}

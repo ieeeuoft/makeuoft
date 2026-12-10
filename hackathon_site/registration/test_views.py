@@ -1,3 +1,4 @@
+import re
 import unittest
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
@@ -234,6 +235,71 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         self.assertRedirects(response, reverse("event:dashboard"))
         self.assertEqual(Application.objects.count(), 1)
         self.assertEqual(Application.objects.first().user, self.user)
+
+    @staticmethod
+    def _checkbox_tag(response, name):
+        content = response.content.decode()
+        return re.search(rf'<input[^>]*name="{name}"[^>]*>', content).group(0)
+
+    def test_saves_ticked_optional_checkboxes_as_true(self):
+        """Browsers post a ticked checkbox as "on"; it used to be saved as NULL"""
+        self._login()
+        data = {**self.post_data, "email_agree": "on", "resume_sharing": "on"}
+        response = self.client.post(self.view, data=data)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        application = Application.objects.get(user=self.user)
+        self.assertIs(application.email_agree, True)
+        self.assertIs(application.resume_sharing, True)
+
+    def test_saves_unticked_optional_checkboxes_as_false(self):
+        self._login()
+        response = self.client.post(self.view, data=self.post_data)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        application = Application.objects.get(user=self.user)
+        self.assertIs(application.email_agree, False)
+        self.assertIs(application.resume_sharing, False)
+
+    def test_keeps_checkboxes_ticked_after_validation_error(self):
+        self._login()
+        data = {
+            **self.post_data,
+            "conduct_agree": "on",
+            "logistics_agree": "on",
+            "email_agree": "on",
+            "resume_sharing": "on",
+            "deadline_plan": "",
+        }
+        response = self.client.post(self.view, data=data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for name in (
+            "conduct_agree",
+            "logistics_agree",
+            "email_agree",
+            "resume_sharing",
+        ):
+            self.assertIn('checked="checked"', self._checkbox_tag(response, name))
+
+    def test_required_checkboxes_are_required_in_the_browser(self):
+        self._login()
+        response = self.client.get(self.view)
+        for name in ("conduct_agree", "logistics_agree"):
+            self.assertIn("required", self._checkbox_tag(response, name))
+        for name in ("email_agree", "resume_sharing"):
+            self.assertNotIn("required", self._checkbox_tag(response, name))
+
+    def test_resume_sharing_is_not_under_mlh_disclaimer(self):
+        """
+        The MLH disclaimer covers the 3 MLH checkboxes after it; sharing resumes with
+        sponsors is separate, so it goes before the disclaimer
+        """
+        self._login()
+        content = self.client.get(self.view).content.decode()
+        disclaimer = content.index(
+            "The following 3 checkboxes are for this partnership"
+        )
+        self.assertLess(content.index('name="resume_sharing"'), disclaimer)
+        for name in ("conduct_agree", "logistics_agree", "email_agree"):
+            self.assertGreater(content.index(f'name="{name}"'), disclaimer)
 
     def test_keeps_school_after_validation_error(self):
         """

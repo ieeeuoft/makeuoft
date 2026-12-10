@@ -5,6 +5,7 @@ from io import BytesIO
 from unittest.mock import patch
 
 from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.forms import CheckboxInput
 from django.test import TestCase
 from django_registration import validators
 from django.conf import settings
@@ -245,6 +246,29 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("resume", form.errors)
         self.assertIn("This field is required.", form.errors["resume"])
+
+    def test_optional_consent_fields_are_checkboxes(self):
+        """
+        A ticked box saves True and an unticked one False, never NULL (which a
+        Yes/No/Unknown select would save for the "on" a checkbox posts)
+        """
+        form = self._build_form()
+        for field in ("email_agree", "resume_sharing"):
+            self.assertIsInstance(form.fields[field].widget, CheckboxInput)
+            self.assertFalse(form.fields[field].required)
+            self.assertTrue(form.fields[field].help_text)
+
+        for value, expected in (("on", True), ("True", True), ("False", False)):
+            data = {**self.data, "email_agree": value, "resume_sharing": value}
+            form = self._build_form(data=data)
+            self.assertTrue(form.is_valid(), msg=form.errors)
+            self.assertIs(form.cleaned_data["email_agree"], expected)
+            self.assertIs(form.cleaned_data["resume_sharing"], expected)
+
+        form = self._build_form()
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertIs(form.cleaned_data["email_agree"], False)
+        self.assertIs(form.cleaned_data["resume_sharing"], False)
 
     def test_user_already_has_application(self):
         team = Team.objects.create()

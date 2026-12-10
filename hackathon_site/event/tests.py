@@ -6,6 +6,7 @@ from django.core import mail
 from django.contrib.auth.models import Group
 from django.conf import settings
 from django.db.models.query import QuerySet
+from django.forms import CheckboxInput
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
@@ -202,6 +203,10 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertEqual(submission.email, "foo@bar.com")
         # phone number is stripped down to digits on save
         self.assertEqual(submission.phone_number, "11234567890")
+        # A ticked box posts "on"; it used to be saved as NULL
+        self.assertIs(submission.email_agree, True)
+        self.assertIs(submission.conduct_agree, True)
+        self.assertIs(submission.logistics_agree, True)
 
     def test_missing_required_checkboxes_is_invalid(self):
         data = {**self.valid_data}
@@ -217,7 +222,30 @@ class InterestSubmissionViewTestCase(TestCase):
         response = self.client.post(self.view, data=data)
         self.assertRedirects(response, self.view)
         self.assertEqual(InterestSubmission.objects.count(), 1)
-        self.assertFalse(InterestSubmission.objects.first().email_agree)
+        self.assertIs(InterestSubmission.objects.first().email_agree, False)
+
+    def test_email_agree_is_a_checkbox(self):
+        field = InterestForm().fields["email_agree"]
+        self.assertIsInstance(field.widget, CheckboxInput)
+        self.assertFalse(field.required)
+        self.assertIn("MLH and DEV", field.help_text)
+
+    @patch("event.views.is_registration_open")
+    def test_keeps_checkboxes_ticked_after_validation_error(
+        self, mock_is_registration_open
+    ):
+        mock_is_registration_open.return_value = False
+        response = self.client.post(self.view, data={**self.valid_data, "age": ""})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        content = response.content.decode()
+        for name in ("conduct_agree", "logistics_agree", "email_agree"):
+            tag = re.search(rf'<input[^>]*name="{name}"[^>]*>', content).group(0)
+            self.assertIn('checked="checked"', tag)
+            # The required boxes are also required in the browser
+            if name == "email_agree":
+                self.assertNotIn("required", tag)
+            else:
+                self.assertIn("required", tag)
 
     def test_missing_required_field_is_invalid(self):
         data = {**self.valid_data}

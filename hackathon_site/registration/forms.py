@@ -248,14 +248,21 @@ class ApplicationForm(forms.ModelForm):
             ),
         }
         field_classes = {
-            field: NewlineNormalizedCharField
-            for field in (
-                "free_response_pronouns",
-                "free_response_gender",
-                "free_response_dietary_restrictions",
-                "free_response_sexual_identity",
-                "free_response_highest_formal_education",
-            )
+            # These are BooleanField(null=True) on the model, which Django turns into
+            # a Yes/No/Unknown select that saves a ticked checkbox ("on") as NULL.
+            # As checkbox fields, ticked saves True and unticked saves False.
+            "email_agree": forms.BooleanField,
+            "resume_sharing": forms.BooleanField,
+            **{
+                field: NewlineNormalizedCharField
+                for field in (
+                    "free_response_pronouns",
+                    "free_response_gender",
+                    "free_response_dietary_restrictions",
+                    "free_response_sexual_identity",
+                    "free_response_highest_formal_education",
+                )
+            },
         }
 
     def __init__(self, *args, **kwargs):
