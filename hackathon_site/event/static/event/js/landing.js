@@ -125,7 +125,9 @@ function setCounter(distance) {
     let unit;
 
     if (hours < 1) {
-        value = Math.floor(distance / (1000 * 60));
+        // Show "1 Minute" rather than "0 Minutes" in the last minute, as the
+        // milestone has not passed yet
+        value = Math.max(1, Math.floor(distance / (1000 * 60)));
         unit = value === 1 ? "Minute" : "Minutes";
     } else if (days < 2) {
         value = hours;
