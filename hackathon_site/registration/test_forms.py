@@ -195,10 +195,15 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         self.files = self._build_files()
 
     @staticmethod
-    def _build_files(name="my_resume.pdf", size=12, content_type="application/pdf"):
+    def _build_files(
+        name="my_resume.pdf",
+        size=12,
+        content_type="application/pdf",
+        content=b"%PDF-1.4\nsome_content",
+    ):
         return {
             "resume": InMemoryUploadedFile(
-                BytesIO(b"some_content"),
+                BytesIO(content),
                 None,
                 name,
                 content_type,
@@ -440,14 +445,62 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
                     form.errors[field],
                 )
 
-    def test_resume_wrong_type(self):
-        files = self._build_files(name="my_resume.jpg", content_type="image/jpeg")
-        form = self._build_form(files=files)
+    def _assert_resume_rejected(self, **file_kwargs):
+        form = self._build_form(files=self._build_files(**file_kwargs))
         self.assertFalse(form.is_valid())
         self.assertIn(
-            "Unsupported file type: image/jpeg. Allowed file types: application/pdf.",
-            form.errors["resume"],
+            "Unsupported file type. Allowed file types: PDF.", form.errors["resume"]
         )
+
+    def _assert_resume_accepted(self, **file_kwargs):
+        form = self._build_form(files=self._build_files(**file_kwargs))
+        self.assertTrue(form.is_valid(), msg=form.errors)
+
+    def test_resume_wrong_type(self):
+        self._assert_resume_rejected(
+            name="my_resume.jpg", content_type="image/jpeg", content=b"\xff\xd8\xff"
+        )
+
+    def test_resume_type_is_not_taken_from_the_browser(self):
+        """
+        The browser's Content-Type is chosen by the uploader. HTML or SVG "resumes"
+        would run as a page on this site when a reviewer opens them.
+        """
+        html = b"<html><body><script>alert(document.cookie)</script></body></html>"
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'
+        self._assert_resume_rejected(name="cv.html", content=html)
+        self._assert_resume_rejected(name="cv.svg", content=svg)
+        # A PDF extension alone is not enough, nor are the PDF bytes alone
+        self._assert_resume_rejected(name="cv.pdf", content=html)
+        self._assert_resume_rejected(name="cv.html", content=b"%PDF-1.4 <script>")
+        self._assert_resume_rejected(name="cv", content=b"%PDF-1.4")
+
+    def test_resume_accepts_real_pdfs(self):
+        # Browsers and operating systems report PDFs with many content types
+        for content_type in (
+            "application/pdf",
+            "application/x-pdf",
+            "application/octet-stream",
+            "binary/octet-stream",
+            "",
+        ):
+            with self.subTest(content_type=content_type):
+                self._assert_resume_accepted(content_type=content_type)
+
+        self._assert_resume_accepted(name="MY_RESUME.PDF")
+        # PDF readers allow the header anywhere in the first 1024 bytes
+        self._assert_resume_accepted(content=b"\x00" * 1019 + b"%PDF-1.7")
+        self._assert_resume_rejected(content=b"\x00" * 1020 + b"%PDF-1.7")
+
+    def test_resume_validator_skips_stored_files(self):
+        """
+        Saving an application again (e.g. in the admin) validates the stored resume.
+        It was checked when uploaded, and must not be opened: it may be missing.
+        """
+        application = self._apply()
+        field = Application._meta.get_field("resume")
+        self.assertFalse(application.resume.storage.exists(application.resume.name))
+        field.clean(application.resume, application)
 
     def test_resume_too_big(self):
         # Maximum allowed size is 20 MB

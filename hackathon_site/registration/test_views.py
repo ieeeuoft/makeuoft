@@ -6,6 +6,7 @@ from unittest.mock import patch
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models.query import QuerySet
+from django.forms.models import model_to_dict
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
@@ -209,7 +210,7 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
 
         self.post_data = self.data.copy()
         self.post_data["resume"] = SimpleUploadedFile(
-            "my_resume.pdf", b"some content", content_type="application/pdf"
+            "my_resume.pdf", b"%PDF-1.4\nsome content", content_type="application/pdf"
         )
 
     def test_requires_login(self):
@@ -301,6 +302,20 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         for name in ("conduct_agree", "logistics_agree", "email_agree"):
             self.assertGreater(content.index(f'name="{name}"'), disclaimer)
 
+    def test_rejects_html_resume_sent_as_pdf(self):
+        self._login()
+        data = {
+            **self.post_data,
+            "resume": SimpleUploadedFile(
+                "cv.html",
+                b"<html><script>alert(document.cookie)</script></html>",
+                content_type="application/pdf",
+            ),
+        }
+        response = self.client.post(self.view, data=data)
+        self.assertContains(response, "Unsupported file type. Allowed file types: PDF.")
+        self.assertEqual(Application.objects.count(), 0)
+
     def test_keeps_school_after_validation_error(self):
         """
         The school is put back into the form with JS after an error. It must not be
@@ -333,6 +348,76 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         self.assertRedirects(response, reverse("event:dashboard"))
         response = self.client.post(self.view, data=self.post_data)
         self.assertRedirects(response, reverse("event:dashboard"))
+
+
+class ApplicationAdminTestCase(SetupUserMixin, TestCase):
+    """
+    Saving an application in the admin validates its stored resume again. That used
+    to crash, because the resume validator needs a new upload.
+    """
+
+    def setUp(self):
+        super().setUp()
+        User.objects.create_superuser(
+            username="admin@example.com",
+            email="admin@example.com",
+            password="adminpass123",
+        )
+        self.client.login(username="admin@example.com", password="adminpass123")
+        self.application = self._apply_as_user(self.user, gender="man")
+        # Fill in the other required fields, as a real applicant would have
+        for field in Application._meta.concrete_fields:
+            if field.blank or not field.editable or field.is_relation:
+                continue
+            if getattr(self.application, field.attname) == "":
+                choices = field.choices or []
+                value = next((choice for choice, _ in choices if choice), "x")
+                setattr(self.application, field.attname, value)
+        self.application.save()
+
+    def _form_data(self, prefix=""):
+        """The application's current values, without uploading a new resume"""
+        return {
+            prefix + key: "" if value is None else value
+            for key, value in model_to_dict(
+                self.application, exclude=["resume"]
+            ).items()
+        }
+
+    def test_save_application_without_new_resume(self):
+        # The stored resume doesn't even exist on disk
+        self.assertFalse(
+            self.application.resume.storage.exists(self.application.resume.name)
+        )
+        url = reverse(
+            "admin:registration_application_change", args=[self.application.pk]
+        )
+        response = self.client.post(url, {**self._form_data(), "city": "Montreal"})
+        self.assertRedirects(
+            response,
+            reverse("admin:registration_application_changelist"),
+            fetch_redirect_response=False,
+        )
+        self.application.refresh_from_db()
+        self.assertEqual(self.application.city, "Montreal")
+
+    def test_save_team_with_applications(self):
+        team = self.application.team
+        url = reverse("admin:registration_team_change", args=[team.pk])
+        data = {
+            "team_code": team.team_code,
+            "applications-TOTAL_FORMS": 1,
+            "applications-INITIAL_FORMS": 1,
+            "applications-MIN_NUM_FORMS": 0,
+            "applications-MAX_NUM_FORMS": 1000,
+            **self._form_data(prefix="applications-0-"),
+        }
+        response = self.client.post(url, data)
+        self.assertRedirects(
+            response,
+            reverse("admin:registration_team_changelist"),
+            fetch_redirect_response=False,
+        )
 
 
 class MiscRegistrationViewsTestCase(TestCase):

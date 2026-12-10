@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-import mimetypes
 from pathlib import Path
 
 from django.conf import settings
@@ -203,14 +202,16 @@ class ResumeView(LoginRequiredMixin, PermissionRequiredMixin, View):
         if not filepath.is_file():
             raise Http404()
 
-        content_type, encoding = mimetypes.guess_type((str(filepath)))
-        content_type = content_type or "application/octet-stream"
-
-        response = FileResponse(filepath.open("rb"), content_type=content_type)
-        if encoding:
-            response["Content-Encoding"] = encoding
-
-        return response
+        # Resumes must be PDFs. Never let the file name pick another type (an uploaded
+        # .html or .svg file would run as a page on this site, in a reviewer's
+        # session); any other file from before uploads were checked is downloaded.
+        if filepath.suffix.lower() == ".pdf":
+            return FileResponse(filepath.open("rb"), content_type="application/pdf")
+        return FileResponse(
+            filepath.open("rb"),
+            as_attachment=True,
+            content_type="application/octet-stream",
+        )
 
 
 class RSVPView(LoginRequiredMixin, View):
