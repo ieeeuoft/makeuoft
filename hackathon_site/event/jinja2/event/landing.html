@@ -378,10 +378,8 @@
                                     {% else %}
                                         Applications for {{ hackathon_name }} 2027 have closed.
                                     {% endif %}
-                                    {# "Apply early" makes no sense once applications have closed #}
-                                    {% if is_registration_open() or registration_upcoming %}
-                                        Acceptances will be internally decided on a rolling basis, so apply early to maximize your chances of getting accepted!
-                                    {% endif %}
+                                    {# The rolling-basis sentence shows in every state, but "apply early" makes no sense once applications have closed #}
+                                    Acceptances will be internally decided on a rolling basis{% if is_registration_open() or registration_upcoming %}, so apply early to maximize your chances of getting accepted!{% else %}.{% endif %}
                                 </span>
                             </div>
                         </li>

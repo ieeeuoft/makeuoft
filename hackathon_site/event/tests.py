@@ -553,6 +553,7 @@ class LandingApplicationInfoTestCase(TestCase):
         "Acceptances will be internally decided on a rolling basis, so apply early "
         "to maximize your chances of getting accepted!"
     )
+    ROLLING_BASIS_CLOSED = "Acceptances will be internally decided on a rolling basis."
     HEAR_BACK = "Acceptances will be sent out on a rolling basis, so apply early!"
     HEAR_BACK_CLOSED = "Acceptances will be sent out on a rolling basis."
 
@@ -603,8 +604,12 @@ class LandingApplicationInfoTestCase(TestCase):
 
     def test_applications_closed(self):
         response = self.get(is_open=False, is_upcoming=False)
-        # No "apply early" once applications have closed
-        self.assertEqual(self.faq_answer(response), f"{self.INTRO} {self.CLOSED}")
+        # The rolling-basis sentence stays, without "apply early", once applications
+        # have closed
+        self.assertEqual(
+            self.faq_answer(response),
+            f"{self.INTRO} {self.CLOSED} {self.ROLLING_BASIS_CLOSED}",
+        )
         self.assertContains(response, self.HEAR_BACK_CLOSED)
         self.assertNotContains(response, "apply early")
 
@@ -630,6 +635,9 @@ class LandingApplicationInfoTestCase(TestCase):
                 mock_datetime.now.return_value = now
                 answer = self.faq_answer(self.client.get(self.view))
                 self.assertIn(expected, answer)
+                self.assertIn(
+                    "Acceptances will be internally decided on a rolling basis", answer
+                )
                 for other in {self.UPCOMING, self.OPEN, self.CLOSED} - {expected}:
                     self.assertNotIn(other, answer)
 
