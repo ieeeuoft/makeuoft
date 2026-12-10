@@ -138,8 +138,10 @@ class ApplicationView(LoginRequiredMixin, CreateView):
 
 class LeaveTeamView(LoginRequiredMixin, View):
     """
-    Visiting this page will remove a user from their team for
-    registration
+    POSTing to this page will remove a user from their team for registration.
+
+    There is deliberately no GET: changing teams needs the CSRF token of a POST,
+    so a link or redirect from another site can't take someone off their team.
     """
 
     @transaction.atomic
@@ -156,6 +158,15 @@ class LeaveTeamView(LoginRequiredMixin, View):
                 "You have not submitted an application.".encode(encoding="utf-8")
             )
 
+        # Applications are reviewed with their team, so like the dashboard's join
+        # form, leaving is closed once the application has been reviewed
+        if hasattr(request.user.application, "review"):
+            return HttpResponseBadRequest(
+                "You cannot change teams after your application has been reviewed.".encode(
+                    encoding="utf-8"
+                )
+            )
+
         application = self.request.user.application
         # Lock the team until this transaction commits, so it can't be deleted
         # below while someone else is joining it (see DashboardView.form_valid)
@@ -170,9 +181,6 @@ class LeaveTeamView(LoginRequiredMixin, View):
             team.delete()
 
         return redirect(reverse_lazy("event:dashboard"))
-
-    def get(self, request, *args, **kwargs):
-        return self.leave_team(request)
 
     def post(self, request, *args, **kwargs):
         return self.leave_team(request)

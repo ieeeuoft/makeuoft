@@ -7,7 +7,7 @@ from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from rest_framework import status
 
@@ -445,7 +445,7 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
 
     def test_bad_response_for_no_application(self):
         self._login()
-        response = self.client.get(self.view)
+        response = self.client.post(self.view)
         self.assertContains(
             response,
             "You have not submitted an application.",
@@ -457,7 +457,7 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
         self._apply()
         initial_team_id = self.user.application.team.id
 
-        response = self.client.get(self.view)
+        response = self.client.post(self.view)
         self.assertRedirects(response, reverse("event:dashboard"))
         self.user.application.refresh_from_db()
         self.assertNotEqual(self.user.application.team.id, initial_team_id)
@@ -473,7 +473,7 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
 
         initial_team_id = self.user.application.team.id
 
-        response = self.client.get(self.view)
+        response = self.client.post(self.view)
         self.assertRedirects(response, reverse("event:dashboard"))
         self.user.application.refresh_from_db()
         self.assertNotEqual(self.user.application.team.id, initial_team_id)
@@ -493,7 +493,7 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
             autospec=True,
             side_effect=QuerySet.select_for_update,
         ) as mock_select_for_update:
-            response = self.client.get(self.view)
+            response = self.client.post(self.view)
 
         self.assertRedirects(response, reverse("event:dashboard"))
         mock_select_for_update.assert_called_once()
@@ -503,12 +503,47 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
     def test_registration_has_closed(self, mock_is_registration_open):
         mock_is_registration_open.return_value = False
         self._login()
-        response = self.client.get(self.view)
+        response = self.client.post(self.view)
         self.assertContains(
             response,
             "You cannot change teams after registration has closed.",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
+
+    def test_get_does_not_leave_team(self):
+        """
+        Leaving needs a POST, so a link or redirect from another site can't take
+        someone off their team
+        """
+        self._login()
+        team = self._apply().team
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+        self.user.application.refresh_from_db()
+        self.assertEqual(self.user.application.team, team)
+
+    def test_requires_csrf_token(self):
+        client = Client(enforce_csrf_checks=True)
+        client.login(username=self.user.username, password=self.password)
+        team = self._apply().team
+        response = client.post(self.view)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.user.application.refresh_from_db()
+        self.assertEqual(self.user.application.team, team)
+
+    def test_cannot_leave_after_review(self):
+        """Like the dashboard, teams are fixed once the application is reviewed"""
+        self._login()
+        team = self._apply().team
+        self._review(status="Accepted")
+        response = self.client.post(self.view)
+        self.assertContains(
+            response,
+            "You cannot change teams after your application has been reviewed.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+        self.user.application.refresh_from_db()
+        self.assertEqual(self.user.application.team, team)
 
 
 @unittest.skipIf(not settings.RSVP, "Not using RSVP")

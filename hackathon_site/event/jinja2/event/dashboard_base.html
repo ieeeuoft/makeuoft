@@ -169,13 +169,17 @@
                         {% endfor %}
                     </ul>
                     {% if join_team_form %}
-                        <a
-                            href="{{ url("registration:leave-team") }}"
-                            class="btn-small waves-effect waves-light colorBtn"
+                        {# A POST with a CSRF token, so another site can't make you leave #}
+                        <form
+                            method="post"
+                            action="{{ url("registration:leave-team") }}"
                             style="margin-right: auto; margin-top: 15px;"
                         >
-                            Leave team
-                        </a>
+                            {{ csrf_input }}
+                            <button type="submit" class="btn-small waves-effect waves-light colorBtn">
+                                Leave team
+                            </button>
+                        </form>
                         <br />
                         <br />
                         <h3 class="formH3">Join a different team</h3>

@@ -12,7 +12,13 @@ from django.urls import reverse
 from rest_framework import status
 
 from event.forms import InterestForm
-from event.models import Profile, User, Team as EventTeam, InterestSubmission
+from event.models import (
+    Profile,
+    User,
+    Team as EventTeam,
+    InterestSubmission,
+    UserActivity,
+)
 from hackathon_site.tests import SetupUserMixin
 from hackathon_site.utils import local_isoformat, strftime
 from registration.forms import JoinTeamForm
@@ -706,6 +712,72 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    def test_join_team_ignores_case_and_spaces(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            team = RegistrationTeam.objects.create(team_code="A7C51")
+
+            response = self.client.post(self.view, data={"team_code": " a7c 51 "})
+
+            self.assertRedirects(response, self.view)
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, team)
+        else:
+            pass
+
+    def test_leave_team_is_a_post_form(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            response = self.client.get(self.view)
+            content = response.content.decode()
+            form = re.search(
+                r'<form\s+method="post"\s+action="'
+                + re.escape(reverse("registration:leave-team"))
+                + r'"[^>]*>(.*?)</form>',
+                content,
+                re.S,
+            )
+            self.assertIsNotNone(form)
+            self.assertIn('name="csrfmiddlewaretoken"', form.group(1))
+            self.assertIn("Leave team", form.group(1))
+            self.assertNotIn(f'href="{reverse("registration:leave-team")}"', content)
+        else:
+            pass
+
+    def _assert_post_redirects_without_changes(self):
+        teams = {a.pk: a.team_id for a in Application.objects.all()}
+        new_team = RegistrationTeam.objects.create()
+        response = self.client.post(self.view, data={"team_code": new_team.team_code})
+        self.assertRedirects(response, self.view)
+        self.assertEqual({a.pk: a.team_id for a in Application.objects.all()}, teams)
+
+    def test_post_without_application_redirects(self):
+        """The dashboard has no form to submit; this used to be a 500 error"""
+        self._login()
+        self._assert_post_redirects_without_changes()
+
+    @patch("event.views.is_registration_open")
+    def test_post_after_registration_closed_redirects(self, mock_is_registration_open):
+        """e.g. a join form left open in another tab until after the deadline"""
+        self._login()
+        self._apply()
+        mock_is_registration_open.return_value = False
+        self._assert_post_redirects_without_changes()
+
+    def test_post_after_review_redirects(self):
+        self._login()
+        self._apply()
+        self._review()
+        self._assert_post_redirects_without_changes()
+
+    def test_staff_post_redirects(self):
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+        self._assert_post_redirects_without_changes()
+
     def test_renders_all_team_members(self):
         if settings.TEAMS:
             self._login()
@@ -912,6 +984,62 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, "February 10th")
         # The "read the FAQ" links must land on the FAQ, not on this section
         self.assertContains(response, 'id="faq"', count=1)
+
+
+class QRScannerViewTestCase(SetupUserMixin, TestCase):
+    """The sign-in QR scanner records attendance and meals, so it is staff only"""
+
+    def setUp(self):
+        super().setUp()
+        self.view = reverse("event:qr-scanner")
+        self.participant = User.objects.create_user(
+            username="participant@example.com",
+            email="participant@example.com",
+            password="foobar123",
+        )
+        application = self._apply_as_user(self.participant, rsvp=True)
+        self._review(application=application)
+
+    def test_requires_login(self):
+        response = self.client.get(self.view)
+        self.assertRedirects(response, f"{reverse('event:login')}?next={self.view}")
+
+    def test_forbidden_for_participants(self):
+        self._login()
+        self.assertEqual(
+            self.client.get(self.view).status_code, status.HTTP_403_FORBIDDEN
+        )
+
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(UserActivity.objects.count(), 0)
+
+    @patch("event.views.get_curr_sign_in_time")
+    def test_staff_can_sign_participants_in(self, mock_get_curr_sign_in_time):
+        mock_get_curr_sign_in_time.return_value = "sign_in"
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # The scanner reads the email from the end of the QR code
+        self.assertContains(response, "data[data.length - 1]")
+
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertRedirects(response, self.view)
+        self.assertIsNotNone(UserActivity.objects.get(user=self.participant).sign_in)
+
+    @patch("event.views.is_hackathon_happening")
+    def test_staff_post_outside_the_event_redirects(self, mock_is_hackathon_happening):
+        """The scanner has no form outside the event; this used to be a 500 error"""
+        mock_is_hackathon_happening.return_value = False
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertRedirects(response, self.view)
+        self.assertEqual(UserActivity.objects.count(), 0)
 
 
 class LogInViewTestCase(SetupUserMixin, TestCase):

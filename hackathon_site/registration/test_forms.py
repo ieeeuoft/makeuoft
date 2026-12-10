@@ -543,6 +543,15 @@ class JoinTeamFormTestCase(SetupUserMixin, TestCase):
         form = JoinTeamForm(data={"team_code": self.team.team_code})
         self.assertTrue(form.is_valid())
 
+    def test_team_code_ignores_case_and_spaces(self):
+        form = JoinTeamForm(data={"team_code": " aa aAa "})
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertEqual(form.cleaned_data["team_code"], "AAAAA")
+
+        form = JoinTeamForm(data={"team_code": "bb bbb"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("Team BBBBB does not exist.", form.errors["team_code"])
+
     @patch("registration.forms.is_registration_open")
     def test_registration_has_closed(self, mock_is_registration_open):
         mock_is_registration_open.return_value = False

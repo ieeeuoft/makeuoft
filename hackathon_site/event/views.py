@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import redirect
@@ -228,16 +228,29 @@ class DashboardView(LoginRequiredMixin, FormView):
         impact performance if lots of post requests to the dashboard are made
         at once.
         """
-        return super().post(request, *args, **kwargs)
+        form = self.get_form()
+        if form is None:
+            # Nothing to submit right now, e.g. a join form left open in another tab
+            # after registration closed or the application was reviewed. The
+            # dashboard shows the current state.
+            return redirect(self.get_success_url())
+
+        if form.is_valid():
+            return self.form_valid(form)
+        return self.form_invalid(form)
 
 
-class QRScannerView(LoginRequiredMixin, FormView):
+class QRScannerView(LoginRequiredMixin, UserPassesTestMixin, FormView):
+    """
+    Staff only. Participants who aren't logged in are sent to the login page, and
+    logged-in participants get a 403 before anything is read or written.
+    """
+
     success_url = reverse_lazy("event:qr-scanner")
+    template_name = "event/admin_qr_scanner.html"
 
-    def get_template_names(self):
-        if self.request.user.is_staff:
-            return "event/admin_qr_scanner.html"
-        return Exception("You do not have permission to view this page.")
+    def test_func(self):
+        return self.request.user.is_staff
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -311,7 +324,14 @@ class QRScannerView(LoginRequiredMixin, FormView):
 
     @transaction.atomic
     def post(self, request, *args, **kwargs):
-        return super().post(request, *args, **kwargs)
+        form = self.get_form()
+        if form is None:
+            # Sign-in is closed outside the hackathon (e.g. a scanner tab left open)
+            return redirect(self.get_success_url())
+
+        if form.is_valid():
+            return self.form_valid(form)
+        return self.form_invalid(form)
 
 
 class TeamListView(mixins.ListModelMixin, generics.GenericAPIView):

@@ -407,7 +407,9 @@ class JoinTeamForm(forms.Form):
         return super().clean()
 
     def clean_team_code(self):
-        team_code = self.cleaned_data["team_code"]
+        # Codes are generated in upper case, but people share them by word of mouth
+        # or retype them on a phone, so ignore case and spaces
+        team_code = "".join(self.cleaned_data["team_code"].split()).upper()
 
         try:
             team = Team.objects.get(team_code=team_code)
