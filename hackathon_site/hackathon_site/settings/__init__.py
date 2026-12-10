@@ -342,7 +342,10 @@ ACCOUNT_ACTIVATION_DAYS = 7
 RSVP_DAYS = 3
 
 # Team requirements
-MIN_MEMBERS = 2
+# Teams need 3 to 4 members to order hardware and compete. Individuals can still
+# apply on their own and form a team later, so applications don't enforce the minimum.
+# Keep in sync with minTeamSize/maxTeamSize in dashboard/frontend/src/constants.js
+MIN_MEMBERS = 3
 MAX_MEMBERS = 4
 DEFAULT_CREDITS_AT_START = 300
 

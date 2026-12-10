@@ -13,7 +13,7 @@ import styles from "./EditTeam.module.scss";
 import { isTeamModalVisibleSelector, closeTeamModalItem } from "slices/ui/uiSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { Grid } from "@material-ui/core";
-import { maxTeamSize } from "constants.js";
+import { maxTeamSize, minTeamSize } from "constants.js";
 import {
     isJoinLoadingSelector,
     isLeaveTeamLoadingSelector,
@@ -125,8 +125,8 @@ export const EditTeam = ({ teamCode, canChangeTeam, teamSize }: TeamModalProps) 
             <div className={styles.editTeamModal}>
                 <div className={styles.editTeamModalDiv}>
                     <Typography variant="body1">
-                        Create a team with up to 4 people. Share your code with others
-                        or join another team.
+                        Teams need {minTeamSize} to {maxTeamSize} members to order
+                        hardware. Share your code with others or join another team.
                     </Typography>
                     <Typography variant="body2" className={styles.heading}>
                         Note: You do not have to stay in the same team you applied with.
@@ -137,9 +137,9 @@ export const EditTeam = ({ teamCode, canChangeTeam, teamSize }: TeamModalProps) 
                         teamSize={teamSize}
                     />
                     <Typography variant="body1" className={styles.heading}>
-                        Your team will be locked after you make your first order on the
-                        day of the event. After that, in order to leave the team or add
-                        new members, please speak to the tech team at the tech station.
+                        Your team will be locked after you make your first order. After
+                        that, in order to leave the team or add new members, please
+                        speak to the tech team at the tech station.
                     </Typography>
 
                     <TeamChangeForm

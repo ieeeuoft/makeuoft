@@ -359,3 +359,21 @@ class EventDateSettingsTestCase(TestCase):
             )
             self.assertIsNotNone(match, f"{js_name} must be an ISO 8601 string")
             self.assertEqual(datetime.fromisoformat(match.group(1)), expected)
+
+
+class TeamSizeSettingsTestCase(TestCase):
+    def test_teams_need_3_to_4_members(self):
+        self.assertEqual(settings.MIN_MEMBERS, 3)
+        self.assertEqual(settings.MAX_MEMBERS, 4)
+
+    def test_hss_team_size_matches_settings(self):
+        constants = Path(
+            settings.BASE_DIR, "dashboard", "frontend", "src", "constants.js"
+        ).read_text(encoding="utf-8")
+        for js_name, expected in [
+            ("minTeamSize", settings.MIN_MEMBERS),
+            ("maxTeamSize", settings.MAX_MEMBERS),
+        ]:
+            match = re.search(rf"export const {js_name} = (\d+);", constants)
+            self.assertIsNotNone(match, f"{js_name} must be a number")
+            self.assertEqual(int(match.group(1)), expected)

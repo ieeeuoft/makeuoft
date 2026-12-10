@@ -46,7 +46,7 @@ jest.mock("constants.js", () => ({
         return mockHardwareSignOutEndDate();
     },
     get minTeamSize() {
-        return 2;
+        return 3;
     },
     get maxTeamSize() {
         return 4;

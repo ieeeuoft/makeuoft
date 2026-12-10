@@ -1095,8 +1095,10 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
         self.view = reverse("api:hardware:order-list")
 
     def create_min_number_of_profiles(self):
+        # settings.MIN_MEMBERS is 3
         Profile.objects.create(user=self.user, team=self.team)
         Profile.objects.create(user=self.user2, team=self.team)
+        Profile.objects.create(user=self.user3, team=self.team)
 
     def create_order(self):
         self.hardware1 = Hardware.objects.create(
@@ -1954,8 +1956,8 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
         self._login()
         self.create_order()
 
+        # 3 members from the helper plus 2 more makes a team of 5
         self.create_min_number_of_profiles()
-        Profile.objects.create(user=self.user3, team=self.team)
         Profile.objects.create(user=self.user4, team=self.team)
         Profile.objects.create(user=self.user5, team=self.team)
 
@@ -1965,6 +1967,45 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
             response.json(),
             {"non_field_errors": ["User's team does not meet team size criteria"]},
         )
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_two_cannot_order(self):
+        self._login()
+        self.create_order()
+        Profile.objects.create(user=self.user, team=self.team)
+        Profile.objects.create(user=self.user2, team=self.team)
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json(),
+            {"non_field_errors": ["User's team does not meet team size criteria"]},
+        )
+        self.assertFalse(Order.objects.exclude(status="Cart").exists())
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_three_can_order(self):
+        self._login()
+        self.create_order()
+        self.create_min_number_of_profiles()
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.json()["errors"], [])
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_four_can_order(self):
+        self._login()
+        self.create_order()
+        self.create_min_number_of_profiles()
+        Profile.objects.create(user=self.user4, team=self.team)
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.json()["errors"], [])
 
 
 class OrderListPatchTestCase(SetupUserMixin, APITestCase):
@@ -2217,6 +2258,13 @@ class OrderSubmissionWithLockTestCase(SetupUserMixin, APITestCase):
             first_name="Frank",
             last_name="Johnston",
         )
+        self.user3 = User.objects.create_user(
+            username="franklin@carmichael.com",
+            password="supersecret456",
+            email="franklin@carmichael.com",
+            first_name="Franklin",
+            last_name="Carmichael",
+        )
         self.hardware = Hardware.objects.create(
             name="Test Hardware",
             model_number="model",
@@ -2232,8 +2280,10 @@ class OrderSubmissionWithLockTestCase(SetupUserMixin, APITestCase):
         lock_config.save()
 
     def create_min_number_of_profiles(self):
+        # settings.MIN_MEMBERS is 3
         Profile.objects.create(user=self.user, team=self.team)
         Profile.objects.create(user=self.user2, team=self.team)
+        Profile.objects.create(user=self.user3, team=self.team)
 
     def test_order_submission_when_locked(self):
         """Test that regular users cannot submit orders when locked"""

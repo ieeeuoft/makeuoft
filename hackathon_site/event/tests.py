@@ -673,6 +673,25 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    def test_team_section_shows_team_size_requirement(self):
+        """
+        Teams competing must have 3 to 4 members, but individuals can still apply
+        on their own
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+
+            response = self.client.get(self.view)
+            self.assertContains(
+                response,
+                f"Teams competing at {settings.HACKATHON_NAME} must have 3 to 4 members",
+            )
+            self.assertContains(response, "You can apply on your own")
+            self.assertNotContains(response, "up to 4 people")
+        else:
+            pass
+
     def test_hardware_section_shows_sign_out_window_from_settings(self):
         self._login()
         response = self.client.get(self.view)

@@ -1,6 +1,7 @@
 export const hackathonName = "MakeUofT 2027";
 export const adminGroup = "Hardware Site Admins";
-export const minTeamSize = 2;
+// Must match MIN_MEMBERS / MAX_MEMBERS in the Django settings
+export const minTeamSize = 3;
 export const maxTeamSize = 4;
 // Must match HARDWARE_SIGN_OUT_START_DATE / HARDWARE_SIGN_OUT_END_DATE in the Django
 // settings. The explicit UTC offset (Toronto time) keeps the window correct for

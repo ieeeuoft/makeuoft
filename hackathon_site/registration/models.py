@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.core import validators
 from django.contrib.auth import get_user_model
@@ -21,7 +22,7 @@ class Team(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, null=False)
     updated_at = models.DateTimeField(auto_now=True, null=False)
 
-    MAX_MEMBERS = 4
+    MAX_MEMBERS = settings.MAX_MEMBERS
 
     def __str__(self):
         return self.team_code

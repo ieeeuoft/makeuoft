@@ -84,7 +84,7 @@ describe("Selectors", () => {
                 team: mockValidTeam,
             },
         };
-        expect(teamSizeSelector(teamState)).toEqual(2);
+        expect(teamSizeSelector(teamState)).toEqual(3);
     });
 
     test("teamSizeSelector returns 0 for no team", () => {

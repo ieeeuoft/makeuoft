@@ -47,8 +47,8 @@ const CartErrorBox = () => {
                         body={
                             <>
                                 {`There are too ${errorMessage} people on your team to place an
-                            order. We only allow teams between ${minTeamSize} to ${maxTeamSize} 
-                            people to checkout items. To join or leave a team please
+                            order. Teams must have ${minTeamSize} to ${maxTeamSize} people
+                            to check out items. To join or leave a team please
                             go to your `}
                                 <Link href="/" underline="always">
                                     {"Dashboard"}
