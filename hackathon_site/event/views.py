@@ -38,6 +38,21 @@ def _now():
     return datetime.now().replace(tzinfo=settings.TZ_INFO)
 
 
+def _registration_context():
+    """
+    The registration state and dates for templates. The jinja2 globals with the same
+    names are set once at import, so pass them again for each request: that way
+    @patch and @override_settings in tests are reflected in the templates.
+    """
+    return {
+        "is_registration_open": is_registration_open,
+        "is_registration_upcoming": is_registration_upcoming,
+        "registration_open_date": settings.REGISTRATION_OPEN_DATE,
+        "registration_close_date": settings.REGISTRATION_CLOSE_DATE,
+        "minimum_age": settings.MINIMUM_AGE,
+    }
+
+
 class IndexView(FormView):
     template_name = "event/landing.html"
     form_class = InterestForm
@@ -45,18 +60,7 @@ class IndexView(FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the registration state functions in the context here again
-        # to make sure they are reflected in templates for testing
-        context["is_registration_open"] = is_registration_open
-        context["is_registration_upcoming"] = is_registration_upcoming
-        # The date globals are evaluated once at import too, so pass the current
-        # settings again to keep the templates testable with @override_settings
-        context["registration_open_date"] = settings.REGISTRATION_OPEN_DATE
-        context["registration_close_date"] = settings.REGISTRATION_CLOSE_DATE
-        context["minimum_age"] = settings.MINIMUM_AGE
-
+        context.update(_registration_context())
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
         return context
@@ -69,7 +73,7 @@ class IndexView(FormView):
             if is_registration_open():
                 messages.info(
                     request,
-                    "Applications for MakeUofT 2027 are now open! "
+                    f"Applications for {settings.HACKATHON_NAME} 2027 are now open! "
                     "Please apply instead of registering your interest.",
                 )
                 # Signed-in users are sent back to the landing page, since the
@@ -81,7 +85,7 @@ class IndexView(FormView):
             messages.info(
                 request,
                 "Your interest registration was not saved because applications "
-                "for MakeUofT 2027 have closed.",
+                f"for {settings.HACKATHON_NAME} 2027 have closed.",
             )
             return redirect("event:index")
 
@@ -179,17 +183,7 @@ class DashboardView(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the registration state functions in the context here again
-        # to make sure they are reflected in templates for testing
-        context["is_registration_open"] = is_registration_open
-        context["is_registration_upcoming"] = is_registration_upcoming
-        # The date globals are evaluated once at import too, so pass the current
-        # settings again to keep the templates testable with @override_settings
-        context["registration_open_date"] = settings.REGISTRATION_OPEN_DATE
-        context["registration_close_date"] = settings.REGISTRATION_CLOSE_DATE
-
+        context.update(_registration_context())
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
 

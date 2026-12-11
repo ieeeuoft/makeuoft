@@ -24,19 +24,17 @@
                         >
                             Get started
                         </a>
-                    {% elif registration_open_date is none %}
-                        <h2 class="formH2">Applications have not opened yet</h2>
-                        <p>Applications for {{ hackathon_name }} will open soon. Come back here once they open to complete your application.</p>
-                        <br />
-                        <p>If you have any questions or concerns, please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a>.</p>
-                    {% elif is_registration_upcoming() %}
-                        <h2 class="formH2">Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}</h2>
-                        <p>Come back here once applications open to complete your application. The deadline to apply is {{ localtime(registration_close_date)|strftime("%B %-d, %Y at %-I:%M %p") }} ET.</p>
-                        <br />
-                        <p>If you have any questions or concerns, please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a>.</p>
                     {% else %}
-                        <h2 class="formH2">Applications have closed</h2>
-                        <p>Unfortunately, the deadline to apply for {{ hackathon_name }} was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}.</p>
+                        {% if registration_open_date is none %}
+                            <h2 class="formH2">Applications have not opened yet</h2>
+                            <p>Applications for {{ hackathon_name }} will open soon. Come back here once they open to complete your application.</p>
+                        {% elif is_registration_upcoming() %}
+                            <h2 class="formH2">Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}</h2>
+                            <p>Come back here once applications open to complete your application. The deadline to apply is {{ localtime(registration_close_date)|strftime("%B %-d, %Y at %-I:%M %p") }} ET.</p>
+                        {% else %}
+                            <h2 class="formH2">Applications have closed</h2>
+                            <p>Unfortunately, the deadline to apply for {{ hackathon_name }} was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}.</p>
+                        {% endif %}
                         <br />
                         <p>If you have any questions or concerns, please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a>.</p>
                     {% endif %}

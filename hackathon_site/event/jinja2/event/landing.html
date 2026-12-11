@@ -108,7 +108,7 @@
                         {% elif registration_upcoming %}
                             <a href="#interest" class="btn-large waves-effect waves-light colorBtn">Register Your Interest</a>
                         {% else %}
-                            <h5>Applications for MakeUofT 2027 have closed.</h5>
+                            <h5>Applications for {{ hackathon_name }} 2027 have closed.</h5>
                         {% endif %}
                     </div>
                 </div>
@@ -584,20 +584,9 @@
             width: "100%",
         });
 
-        {% if form.school.value() is not none and form.school.value() %}
-            // tojson (not HTML escaping) keeps characters like ' and & intact
-            const selectedSchool = {{ form.school.value()|tojson }};
-            const existingOption = select2Elem.find("option").filter(function () {
-                return this.value === selectedSchool;
-            });
-
-            if (existingOption.length) {
-                select2Elem.val(selectedSchool).trigger("change");
-            } else {
-                const newOption = new Option(selectedSchool, selectedSchool, true, true);
-                select2Elem.append(newOption).trigger("change");
-            }
-
+        {% if form.school.value() %}
+            // A previously submitted school is already the selected option (see
+            // SchoolSelect), and Select2 keeps it; just keep its label out of the way
             select2Elem.siblings("label").addClass("label-active");
         {% endif %}
     });

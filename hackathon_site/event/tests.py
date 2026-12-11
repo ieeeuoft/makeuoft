@@ -21,7 +21,7 @@ from event.models import (
     UserActivity,
 )
 from hackathon_site.tests import SetupUserMixin
-from hackathon_site.utils import local_isoformat, strftime
+from hackathon_site.utils import strftime
 from registration.forms import JoinTeamForm
 from registration.models import Team as RegistrationTeam, Application
 
@@ -280,16 +280,6 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
             self.assertContains(response, strftime(value, "%B %-d at %-I:%M %p"))
         self.assertNotContains(response, "first day of the hackathon")
 
-    def test_countdown_dates_include_utc_offset(self):
-        response = self.client.get(self.view)
-        for value in [
-            settings.REGISTRATION_OPEN_DATE,
-            settings.REGISTRATION_CLOSE_DATE,
-            settings.EVENT_START_DATE,
-        ]:
-            if value is not None:
-                self.assertContains(response, f'new Date("{local_isoformat(value)}")')
-
 
 class NavbarTestCase(TestCase):
     def test_mobile_menu_shows_login_link_on_pages_without_nav_links(self):
@@ -395,12 +385,10 @@ class InterestSubmissionViewTestCase(TestCase):
         data = {**self.valid_data, "school": "Queen's A&M \\", "age": ""}
         response = self.client.post(self.view, data=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Rendered as the selected option, which Select2 keeps. The browser decodes
+        # the attribute, so "Queen's" isn't saved as "Queen&#39;s" on resubmit.
         self.assertContains(
-            response, 'const selectedSchool = "Queen\\u0027s A\\u0026M \\\\";'
-        )
-        self.assertNotContains(response, 'const selectedSchool = "Queen&#39;s')
-        self.assertContains(
-            response, '<option value="Queen&#39;s A&amp;M \\" selected>'
+            response, '<option value="Queen&#39;s A&amp;M \\" selected>', count=1
         )
 
     def test_phone_number_matches_application_rules(self):
@@ -683,7 +671,9 @@ class LandingContentTestCase(TestCase):
         self.assertNotContains(response, "www.ieee.utoronto.ca")
 
     @override_settings(
-        REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE
+        REGISTRATION_OPEN_DATE=OPEN_DATE,
+        REGISTRATION_CLOSE_DATE=CLOSE_DATE,
+        EVENT_START_DATE=datetime(2027, 2, 13, 8, 0, 0, tzinfo=settings.TZ_INFO),
     )
     def test_countdown_dates_use_toronto_offset(self):
         """
@@ -698,6 +688,9 @@ class LandingContentTestCase(TestCase):
         self.assertContains(
             response,
             'const registrationCloseDate = new Date("2027-01-28T23:59:00-05:00");',
+        )
+        self.assertContains(
+            response, 'const eventStartDate = new Date("2027-02-13T08:00:00-05:00");'
         )
 
     @override_settings(REGISTRATION_OPEN_DATE=None)

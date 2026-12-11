@@ -502,19 +502,17 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
 
     def test_keeps_school_after_validation_error(self):
         """
-        The school is put back into the form with JS after an error. It must not be
-        HTML-escaped there, or "Queen's" comes back (and is saved) as "Queen&#39;s".
+        The school is put back into the form as the selected option after an error,
+        and Select2 keeps it. The browser decodes the attribute, so "Queen's" isn't
+        saved as "Queen&#39;s" on resubmit.
         """
         self._login()
         data = {**self.post_data, "school": "Queen's A&M", "deadline_plan": ""}
         response = self.client.post(self.view, data=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertContains(
-            response, 'const selectedSchool = "Queen\\u0027s A\\u0026M";'
+            response, '<option value="Queen&#39;s A&amp;M" selected>', count=1
         )
-        self.assertNotContains(response, 'const selectedSchool = "Queen&#39;s')
-        # Also rendered as the selected option, in case the school list can't load
-        self.assertContains(response, '<option value="Queen&#39;s A&amp;M" selected>')
 
     def test_creates_application_for_first_time_hacker(self):
         self._login()

@@ -192,24 +192,9 @@
                 tags: true,
             });
 
-            {% if form.school.value() is not none and form.school.value() %}
-                /* Since school is actually a text field rendered with a select
-                *  widget, we can't easily set previously selected values from the widget.
-                *  Instead, we can force the option to be selected via JS, adding it if
-                *  necessary. tojson (not HTML escaping) keeps characters like ' and &
-                *  intact inside the script. */
-                const selectedSchool = {{ form.school.value()|tojson }};
-                const existingOption = select2Elem.find("option").filter(function () {
-                    return this.value === selectedSchool;
-                });
-
-                if (existingOption.length) {
-                    select2Elem.val(selectedSchool).trigger("change");
-                } else {
-                    const newOption = new Option(selectedSchool, selectedSchool, true, true);
-                    select2Elem.append(newOption).trigger("change");
-                }
-
+            {% if form.school.value() %}
+                // A previously submitted school is already the selected option (see
+                // SchoolSelect), and Select2 keeps it; just keep its label out of the way
                 select2Elem.siblings("label").addClass("label-active");
             {% endif %}
         });
