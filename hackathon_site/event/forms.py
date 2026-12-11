@@ -11,6 +11,7 @@ from django.contrib.auth.forms import (
 from django.utils.translation import gettext_lazy as _
 
 from event.models import InterestSubmission
+from hackathon_site.utils import is_registration_open
 from registration.widgets import SchoolSelect
 
 User = get_user_model()
@@ -42,8 +43,10 @@ class AuthenticationForm(_AuthenticationForm):
         **_AuthenticationForm.error_messages,
         "inactive": _(
             "Your account hasn't been activated yet. Please click the link in the "
-            "activation email we sent you (check your junk folder). If the link has "
-            "expired, you can sign up again with the same email."
+            "activation email we sent you (check your junk folder)."
+        ),
+        "inactive_sign_up_again": _(
+            "If the link has expired, you can sign up again with the same email."
         ),
     }
 
@@ -55,9 +58,11 @@ class AuthenticationForm(_AuthenticationForm):
             return super().clean()
         except forms.ValidationError as error:
             if error.code == "invalid_login" and self._is_unactivated_signup():
-                raise forms.ValidationError(
-                    self.error_messages["inactive"], code="inactive"
-                )
+                message = str(self.error_messages["inactive"])
+                # Signing up again only works while applications are open
+                if is_registration_open():
+                    message += " " + str(self.error_messages["inactive_sign_up_again"])
+                raise forms.ValidationError(message, code="inactive")
             raise
 
     def _is_unactivated_signup(self):

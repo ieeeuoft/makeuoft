@@ -1584,8 +1584,20 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
             {"username": self.user.username.upper(), "password": self.password},
         )
         self.assertContains(response, "Your account hasn&#39;t been activated yet.")
+        self.assertContains(response, "you can sign up again with the same email")
         self.assertNotContains(response, "Please enter a correct username")
         self.assertNotIn("_auth_user_id", self.client.session)
+
+    @patch("event.forms.is_registration_open", return_value=False)
+    def test_account_not_activated_when_applications_are_not_open(self, _):
+        """Signing up again is only suggested while it is possible"""
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": self.password}
+        )
+        self.assertContains(response, "Your account hasn&#39;t been activated yet.")
+        self.assertNotContains(response, "sign up again")
 
     def test_account_not_activated_needs_right_password(self):
         self.user.is_active = False

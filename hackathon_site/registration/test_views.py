@@ -170,8 +170,13 @@ class SignUpAgainTestCase(TestCase):
         self.assertContains(response, "This email is unavailable")
         self.assertTrue(User.objects.filter(pk=old_user.pk).exists())
 
-    def test_email_unavailable_for_activated_or_used_accounts(self):
-        for kwargs in ({"is_active": True}, {"last_login": timezone.now()}):
+    def test_email_unavailable_for_activated_used_or_staff_accounts(self):
+        for kwargs in (
+            {"is_active": True},
+            {"last_login": timezone.now()},
+            {"is_staff": True},
+            {"is_superuser": True},
+        ):
             with self.subTest(**kwargs):
                 user = self._make_signup(days_ago=30)
                 for key, value in kwargs.items():
@@ -309,6 +314,16 @@ class ActivationViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, settings.CONTACT_EMAIL)
         # Signing up again with the same email sends a new link
         self.assertContains(response, f'href="{reverse("registration:signup")}"')
+
+    @override_settings(
+        ACCOUNT_ACTIVATION_DAYS=0, IN_TESTING=False, REGISTRATION_OPEN_DATE=None
+    )
+    def test_activation_link_expired_while_applications_are_not_open(self):
+        response = self.client.get(self._build_view(self.activation_key))
+        self.assertContains(response, "Activation link has expired")
+        self.assertContains(response, settings.CONTACT_EMAIL)
+        # Signing up is closed, so don't suggest it
+        self.assertNotContains(response, "sign up again")
 
     def test_successful_activation(self):
         self.user.is_active = False

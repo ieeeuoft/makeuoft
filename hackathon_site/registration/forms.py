@@ -52,7 +52,8 @@ def expired_signups(email):
     """
     Accounts for this email that were never activated and whose activation link has
     expired. They no longer hold the email: signing up again replaces them, so someone
-    who missed the activation email isn't locked out.
+    who missed the activation email isn't locked out. Staff accounts are never
+    sign-ups, so they are never replaced.
     """
     cutoff = (
         timezone.now()
@@ -62,6 +63,8 @@ def expired_signups(email):
     return User.objects.filter(
         Q(email__iexact=email) | Q(username__iexact=email),
         is_active=False,
+        is_staff=False,
+        is_superuser=False,
         last_login__isnull=True,
         date_joined__lt=cutoff,
     )
