@@ -3,6 +3,21 @@
 
 {% block nav_background_color %}{% endblock %}
 
+{% block body_class %}landing-page-loading{% endblock %}
+
+{% block page_loader %}
+<div class="landingPageLoader" role="status" aria-label="Loading MakeUofT 2027">
+    <span class="landingPageLoader-icon" aria-hidden="true"></span>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        window.setTimeout(function () {
+            document.body.classList.remove("landing-page-loading");
+        }, 0);
+    });
+</script>
+{% endblock %}
+
 {% block head_extends %}
 {% include "event/lcd_styles.html" %}
 <script defer src="{{ static('event/scripts/lcd-typewriter.js') }}"></script>
@@ -487,7 +502,7 @@
 </script>
 <script src="{{ static('event/js/sponsors-data.js') }}"></script>
 <script src="{{ static('event/js/sponsors-component.js') }}"></script>
-<script src="{{ static('event/js/landing.js') }}"></script>
+<script src="{{ static('event/js/landing.js') }}?v=20261213"></script>
 <script src="{{ static('event/js/stats-component.js') }}"></script>
 
 <!-- Select2 JS for the MLH interest form -->

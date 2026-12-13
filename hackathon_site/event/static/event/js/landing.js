@@ -83,8 +83,9 @@ $(document).ready(function () {
         $("#countdown").remove();
         $("#aboutText").removeClass("l7");
     } else {
-        // Update the countdown every ten minute
-        setInterval(setCounter(countDownDate), 600000);
+        setCounter(countDownDate);
+        $("#countdown").addClass("is-ready");
+        setInterval(() => setCounter(countDownDate), 600000);
     }
 });
 
