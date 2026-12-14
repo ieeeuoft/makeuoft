@@ -140,6 +140,15 @@ strong {
     }
 }
 
+.mlhCodeOfConductBtn {
+    color: color(white) !important;
+    background-color: #1f3a2d !important;
+
+    &:hover {
+        background-color: #1f3a2d !important;
+    }
+}
+
 .redBtn {
     font-weight: bold !important;
     text-align: center;
