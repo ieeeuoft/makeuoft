@@ -163,6 +163,10 @@ strong {
 .active {
     color: color(secondary);
 }
+
+.navbar .active {
+    color: color(success);
+}
 // End of colors
 
 // Formatting stuff
