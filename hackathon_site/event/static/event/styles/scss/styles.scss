@@ -264,10 +264,21 @@ nav ul a {
 }
 
 .landingBackground {
-    background-image: url("../../images/landing-background.svg?v=20261214-1");
+    background-image: linear-gradient(
+            to bottom,
+            rgba(242, 244, 241, 0) 91.7%,
+            rgba(142, 146, 147, 0.12) 93.8%,
+            rgba(170, 174, 174, 0.3) 95.9%,
+            rgba(202, 206, 205, 0.58) 97.9%,
+            rgba(228, 231, 229, 0.82) 99.2%,
+            #f2f4f1 99.8%,
+            #f2f4f1 100%
+        ),
+        url("../../images/hero-background.png?v=20261214-1");
     background-repeat: no-repeat;
-    background-size: 100% auto;
-    background-position: center bottom;
+    background-size: 100% 100%, cover;
+    background-position: center center, center center;
+    border-bottom: 1px solid #f2f4f1;
     padding: 100px 0;
     margin-top: -64px;
     color: color(white);
@@ -285,7 +296,17 @@ nav ul a {
 
     @include responsive(md-down) {
         padding: 60px 0 30px;
-        background-image: url("../../images/landing-background-mobile.svg?v=20261214-1");
+        background-image: linear-gradient(
+                to bottom,
+                rgba(242, 244, 241, 0) 91.7%,
+                rgba(142, 146, 147, 0.12) 93.8%,
+                rgba(170, 174, 174, 0.3) 95.9%,
+                rgba(202, 206, 205, 0.58) 97.9%,
+                rgba(228, 231, 229, 0.82) 99.2%,
+                #f2f4f1 99.8%,
+                #f2f4f1 100%
+            ),
+            url("../../images/hero-background.png?v=20261214-1");
         h1 {
             font-size: 50px;
         }
