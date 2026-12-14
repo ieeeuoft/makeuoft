@@ -193,6 +193,10 @@ class SetupUserMixin:
 
 @override_settings(IN_TESTING=False)
 class IsRegistrationOpenTestCase(TestCase):
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_no_opening_date(self):
+        self.assertFalse(is_registration_open())
+
     @override_settings(
         REGISTRATION_OPEN_DATE=datetime(2020, 1, 2, tzinfo=settings.TZ_INFO)
     )

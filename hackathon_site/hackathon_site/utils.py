@@ -34,6 +34,9 @@ def is_registration_open():
         # So tests don't rely on the date, default to true
         return True
 
+    if settings.REGISTRATION_OPEN_DATE is None:
+        return False
+
     # datetime.now() returns the system native time, so this assumes that the system timezone
     # is configured to match TIME_ZONE. We then make the datetime object timezone-aware.
     now = datetime.now().replace(tzinfo=settings.TZ_INFO)

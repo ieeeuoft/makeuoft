@@ -2,23 +2,19 @@
 
 A comprehensive, customizable website template for hackathons run by [IEEE University of Toronto Student Branch](https://ieee.utoronto.ca/). This template provides a complete solution for hackathon management, including registration, hardware sign-out systems, and administrative dashboards.
 
-## IEEE Web Team 2025-2026
+## IEEE Web Team 2026-2027
 
 #### Directors
 
-- Aaron Gu
-- Ashwin Santhosh
-
-#### Advisors
-
-- Mustafa Abdulrahman
-- Carmen Chau
+- Aidan Tran
+- Annie Wang
 
 #### Associates
 
-- Wahib Barqawi
-- Aidan Tran
-- Warrick Tsui
+- Derek Lau
+- Georgia Wu
+- Bianca Zhao
+- Sansita Malhotra
 
 ## 🚀 Quick Start
 
@@ -76,7 +72,7 @@ This project uses a modern full-stack architecture:
 
 Before setting up the project, ensure you have the following installed:
 
-- **Python 3.9** (required - specified in environment.yml)
+- **Python 3.10** (required - specified in environment.yml)
 - **Docker** & **Docker Compose** - [Installation Guide](https://docs.docker.com/get-docker/)
 - **Node.js v16** - Required for the React frontend
 - **Conda** (recommended) or **Miniconda** - [Installation Guide](https://docs.conda.io/en/latest/miniconda.html)
@@ -212,6 +208,7 @@ yarn test
 ```
 makeuoft/
 ├── hackathon_site/                 # Main Django project
+│   ├── api/                       # API URL routing for the other apps
 │   ├── dashboard/                  # React frontend app
 │   │   └── frontend/              # React application
 │   ├── event/                     # Public landing page templates
@@ -226,6 +223,7 @@ makeuoft/
 
 ### Key Components
 
+- **`api/`**: Coordinates the REST API endpoints that each app defines
 - **`dashboard/`**: React-based hardware sign-out system with Material-UI
 - **`event/`**: Public-facing templates using Jinja2 and Materialize CSS
 - **`registration/`**: User registration, application forms, and email templates

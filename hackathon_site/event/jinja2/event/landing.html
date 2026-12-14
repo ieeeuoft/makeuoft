@@ -3,9 +3,27 @@
 
 {% block nav_background_color %}{% endblock %}
 
-{% block head_extends %}
+{% block body_class %}landing-page-loading{% endblock %}
+
+{% block page_loader %}
+<div class="landingPageLoader" role="status" aria-label="Loading MakeUofT 2027">
+    <span class="landingPageLoader-icon" aria-hidden="true"></span>
+</div>
 <script>
-    const registrationOpenDate = new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
+    document.addEventListener("DOMContentLoaded", function () {
+        window.setTimeout(function () {
+            document.body.classList.remove("landing-page-loading");
+        }, 0);
+    });
+</script>
+{% endblock %}
+
+{% block head_extends %}
+{% include "event/lcd_styles.html" %}
+<script defer src="{{ static('event/scripts/lcd-typewriter.js') }}"></script>
+<script defer src="{{ static('event/scripts/lcd-glow.js') }}"></script>
+<script>
+    const registrationOpenDate = {% if registration_open_date is not none %}new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}"){% else %}null{% endif %};
     const registrationCloseDate = new Date("{{ localtime(registration_close_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
     const eventStartDate = new Date("{{ localtime(event_start_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
 </script>
@@ -59,23 +77,18 @@
 <a id="mlh-trust-badge" style="display:block;max-width:100px;min-width:60px;position:fixed;right:50px;top:0;width:10%;z-index:10000" href="https://mlh.io/seasons/2027/events" target="_blank"><img src="https://s3.amazonaws.com/logged-assets/trust-badge/2027/mlh-trust-badge-2027-white.svg" alt="Major League Hacking 2027 Hackathon Season" style="width:100%"></a>
 <div class="wrapper">
     <div class="landingBackground">
+        <img class="hero-chip" src="{{ static('event/images/hero-chip.svg') }}" alt="" aria-hidden="true" />
         <div class="container">
             <div class="section row" id="landing">
                 <div class="col container s12 m12 l7">
-                    <h1 class="row header">MakeUofT 2027</h1>
+                    <h1 class="row header">MakeUofT <span class="secondaryText">2027</span></h1>
                     <div class="row">
                         <h4 class="header s12">Canada's Largest Makeathon</h4>
-                        <div class="definition">
-                            <div class="definition-shape">
-                                <p>Make·a·thon</p>
-                            </div>
-                            <p>a hackathon where hardware-based projects are manifested </p>
-                        </div>
                     </div>
                     <div class="row">
                         <h5>University of Toronto</h5>
                         <h5>
-                            TBD, 2027
+                            February 13 - 14, 2027
                         </h5>
                         <button
                             class="btn-small waves-effect waves-light colorBtn"
@@ -95,14 +108,27 @@
                         {% endif %}
                     </div>
                 </div>
-                <div class="col s12 m12 l5 landingImg">
-                    <img src="{{ static('event/images/landing.svg') }}" alt="landing"/>
-                </div>
+            </div>
+        </div>
+        <div class="lcd-definition" role="group" aria-label="Makeathon definition">
+            <div class="lcd-glow" aria-hidden="true"></div>
+            <svg class="lcd-wires" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke="#c5b94d" stroke-width="2">
+                    <path d="M0 109 H170 L300 20" />
+                    <path d="M0 174 H300" />
+                    <path d="M0 237 H300" />
+                    <path d="M0 301 H170 L300 390" />
+                </g>
+            </svg>
+            <div class="lcd-board">
+                <img class="lcd-art" src="{{ static('event/images/lcd.png') }}" alt="MAKE A THON" />
+                <p class="lcd-text" data-lcd-typewriter>a hackathon where hardware-based projects are manifested.</p>
             </div>
         </div>
     </div>
     <br />
 
+    {% if not is_registration_open() %}
     <div class="container colorScroll" data-background-color="#fff">
         <div class="section scrollspy" id="interest">
             {% set msgs = get_messages(request) %}
@@ -170,6 +196,7 @@
             </div>
         </div>
     </div>
+    {% endif %}
 
     <div class="container colorScroll" data-background-color="#fff">
         <div class="section scrollspy" id="about">
@@ -178,7 +205,7 @@
                     <h3 class="center">About us</h3>
 
                     <p class="center">
-                        Join us at MakeUofT to transform your ideas into reality! This year (2026), the themes for MakeUofT are: Valentines Day, Audio/Music, and Survival (D-day)!
+                        Join us at MakeUofT to transform your ideas into reality! This year (2027), the themes for MakeUofT are: TBD!
                     </p>
                     <p class="center">
                         Our in-person makeathon is designed for everyone to participate, from beginners to experts. To help facilitate your learning experience, we will have mentors available throughout the event to assist you! You will also be able to interact with some of the top companies in the industry through our networking booths.
@@ -211,9 +238,13 @@
         <div class="section scrollspy" id="schedule">
             <div class="row schedule">
                 <div class="m12 center">
-                    <h3 class="center">Schedule (2026)</h3>
+                    <h3 class="center">Schedule (2027)</h3>
                 </div>
-                <div class="col s12 m6 l6">
+
+                <div class="m12 center">
+                    <h4 class="center">TBD</h4>
+                </div>
+                <!-- <div class="col s12 m6 l6">
                     <h4 class="white-text" style="text-align:center; flex-grow:1;">
                             Saturday
                     </h4>
@@ -246,9 +277,9 @@
                         <p class="scheduleTime">8PM</p>
                         <p>Hardware room closes for Saturday (Orders after 8 PM can be picked up 7 AM on Sunday)</p>
                     </div>
-                </div>
+                </div> -->
 
-            <div class="col s12 m6 l6">
+                <!-- <div class="col s12 m6 l6">
                     <h4 class="white-text" style="text-align:center; flex-grow:1;">
                             Sunday
                     </h4>
@@ -280,13 +311,13 @@
                         <p class="scheduleTime">3PM</p>
                         <p>Closing Ceremony</p>
                     </div>
-                </div>
+                </div> -->
 
 
             </div>
-            <div class="m12 center">
+            <!-- <div class="m12 center">
                 <a href="https://docs.google.com/document/d/1Ui_ymFZ0fvkTWReaLKW9xdoBdV8rvJ56uL9ls9XOkmk/edit?usp=sharing" class="btn-large waves-effect waves-light colorBtn" rel="noopener" target="_blank">Full schedule</a>
-            </div>
+            </div> -->
         </div>
     </div>
     <br /><br /><br />
@@ -337,29 +368,7 @@
     </div>
     <br /><br /><br />
 
-    <div class="container colorScroll" data-background-color="#F0AB3A">
-        <div class="section" >
-            <div class="row">
-                <div class="col m12">
-                    <h3 class="center">2026 Hackathon Stats</h3>
-                </div>
-            </div>
-            <div class="row" >
-                <div class="stat col m4 s6">
-                    <h4 class="stat-number">317</h4>
-                    <h6 class="stat-type">Hackers</h6>
-                </div>
-                <div class="stat col m4 s6">
-                    <h4 class="stat-number">92</h4>
-                    <h6 class="stat-type">Projects</h6>
-                </div>
-                <div class="stat col m4 s12">
-                    <h4 class="stat-number">7</h4>
-                    <h6 class="stat-type">Sponsors</h6>
-                </div>
-            </div>
-        </div>
-    </div>
+    {% include "event/stats-component.html" %}
     <br /><br /><br />
 
     <div class="container section colorScroll" data-background-color="#EFCF5D">
@@ -438,6 +447,7 @@
 <script src="{{ static('event/js/sponsors-data.js') }}"></script>
 <script src="{{ static('event/js/sponsors-component.js') }}"></script>
 <script src="{{ static('event/js/landing.js') }}?v=faq-slide-9"></script>
+<script src="{{ static('event/js/stats-component.js') }}"></script>
 
 <!-- Select2 JS for the MLH interest form -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>

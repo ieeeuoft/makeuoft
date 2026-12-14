@@ -79,12 +79,13 @@ $(document).ready(function () {
     }
 
     // Delete the entire countdown if event start date has passed
-    if (eventStartDate < now) {
+    if (registrationOpenDate === null || eventStartDate < now) {
         $("#countdown").remove();
         $("#aboutText").removeClass("l7");
     } else {
-        // Update the countdown every ten minute
-        setInterval(setCounter(countDownDate), 600000);
+        setCounter(countDownDate);
+        $("#countdown").addClass("is-ready");
+        setInterval(() => setCounter(countDownDate), 600000);
     }
 });
 

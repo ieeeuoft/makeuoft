@@ -16,7 +16,7 @@
         <link href="https://fonts.googleapis.com/css?family=Nunito:400,600,700&amp;display=swap" rel="stylesheet">
         
         <title>{% block title %}{{ hackathon_name }} 2027{% endblock %}</title>
-        <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/styles.css') }}" />
+        <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/styles.css') }}?v=20261213-3" />
 
         <!-- Favicon -->
         <link rel="icon" type="image/png" sizes="32x32" href="{{ static('event/images/favicon/favicon-32x32.png') }}">
@@ -35,7 +35,8 @@
         {% block head_extends %}{% endblock %}
         {% endblock %}
     </head>
-    <body>
+    <body class="{% block body_class %}{% endblock %}">
+        {% block page_loader %}{% endblock %}
         <nav class="navbar {% block nav_background_color %}scrolled{% endblock %}" role="navigation">
             <div class="nav-wrapper container">
                 <a href="{{ url("event:index") }}"><img src="{{ static('event/images/logo.svg') }}" class="logoNav" alt="logo" /></a>
@@ -50,9 +51,11 @@
                                     <a href="{{ url("event:logout") }}" class="btn-small waves-effect waves-light colorBtn">Logout</a>
                                 </li>
                             {% else %}
-                                <li>
-                                    <a href="#interest" class="btn-small waves-effect waves-light colorBtn">Register Your Interest</a>
-                                </li>
+                                {% if is_registration_open() %}
+                                    <li>
+                                        <a href="{{ url('registration:signup') }}" class="btn-small waves-effect waves-light colorBtn">Apply</a>
+                                    </li>
+                                {% endif %}
                             {% endif %}
                         {% endblock %}
                     </ul>
