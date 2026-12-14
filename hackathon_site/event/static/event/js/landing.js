@@ -176,38 +176,16 @@ function setCounter(countDownDate) {
     }
     box.appendChild(fragment);
 })();
-// Animate answer slideout cards while preserving keyboard and no-JS support.
+// Keep native details behavior, and avoid running expensive background
+// animations while an answer is open.
 (function () {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    document.querySelectorAll("#faq .faq-card").forEach(function (card) {
-        const summary = card.querySelector("summary");
-        let animation = null;
-        let expanded = card.open;
-        summary.addEventListener("click", function (event) {
-            if (reducedMotion.matches || !card.animate) return;
-            event.preventDefault();
-            // Native toggles can change the open state while reduced motion is enabled.
-            if (!animation) expanded = card.open;
-            const startHeight = card.getBoundingClientRect().height;
-            if (animation) {
-                animation.cancel();
-                animation = null;
-            }
-            expanded = !expanded;
-            // Measure both natural states, keeping the answer rendered to slide closed.
-            card.open = expanded;
-            const endHeight = card.getBoundingClientRect().height;
-            card.open = true;
-            summary.setAttribute("aria-expanded", String(expanded));
-            animation = card.animate(
-                { height: [startHeight + "px", endHeight + "px"] },
-                { duration: 300, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-            );
-            animation.onfinish = function () {
-                card.open = expanded;
-                animation = null;
-                summary.removeAttribute("aria-expanded");
-            };
+    const panel = document.querySelector("#faq.faq-panel");
+    if (!panel) return;
+
+    panel.querySelectorAll(".faq-card").forEach(function (card) {
+        card.addEventListener("toggle", function () {
+            const hasOpenCard = panel.querySelector(".faq-card[open]") !== null;
+            panel.classList.toggle("faq-card-open", hasOpenCard);
         });
     });
 })();
