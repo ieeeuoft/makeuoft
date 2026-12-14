@@ -46,6 +46,53 @@ strong {
     transition: color 0.3s ease-out;
 }
 
+.colorScroll {
+    color: #333;
+}
+
+.landingPageLoader {
+    display: none;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    background: color(white);
+    color: #333;
+}
+
+.landingPageLoader-icon {
+    width: 48px;
+    height: 48px;
+    border: 4px solid #dce8ed;
+    border-top-color: color(primary);
+    border-radius: 50%;
+    animation: landingPageLoaderSpin 0.8s linear infinite;
+}
+
+@keyframes landingPageLoaderSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landingPageLoader-icon {
+        animation: none;
+    }
+}
+
+.landing-page-loading {
+    .landingPageLoader {
+        display: flex;
+    }
+
+    .wrapper,
+    .colorScroll {
+        transition: none !important;
+    }
+}
+
 .ombreBackground {
     background: linear-gradient(180deg, #48a0af 60%, #3386ba 120%);
     min-height: 100vh;
@@ -266,6 +313,14 @@ nav ul a {
 // End of landing section
 
 // "About" section
+#countdown {
+    visibility: hidden;
+
+    &.is-ready {
+        visibility: visible;
+    }
+}
+
 #aboutText {
     p {
         margin: 20px 0;
