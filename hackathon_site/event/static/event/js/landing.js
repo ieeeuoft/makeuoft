@@ -35,7 +35,7 @@ $(window)
         // Change 40% earlier than scroll position so colour is there when you arrive.
         let scroll = $window.scrollTop() + $window.height() * 0.4;
         if ($window.scrollTop() < 300) {
-            $wrapper.css("background-color", "#fff");
+            $wrapper.css("background-color", "#f2f4f1");
         }
         $backgroundPanels.each(function () {
             let $this = $(this);
