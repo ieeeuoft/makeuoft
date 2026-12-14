@@ -29,14 +29,15 @@ $(window)
     .scroll(function () {
         let $window = $(window),
             $wrapper = $(".wrapper"),
-            $colorScrollPanel = $(".colorScroll");
+            $colorScrollPanel = $(".colorScroll"),
+            $backgroundPanels = $(".colorScroll[data-background-color]");
 
         // Change 40% earlier than scroll position so colour is there when you arrive.
         let scroll = $window.scrollTop() + $window.height() * 0.4;
         if ($window.scrollTop() < 300) {
             $wrapper.css("background-color", "#fff");
         }
-        $colorScrollPanel.each(function () {
+        $backgroundPanels.each(function () {
             let $this = $(this);
 
             if (
