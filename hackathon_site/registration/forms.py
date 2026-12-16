@@ -36,10 +36,54 @@ WRITTEN_RESPONSE_FIELDS = (
 )
 
 
+# 250 words is about 1,500 characters. Leaves room for links and long words, but
+# stops a single huge "word" from getting past the word limit.
+MAX_WRITTEN_RESPONSE_CHARACTERS = 3000
+
+# Each follow-up question: the question it follows, the answers that need it, and
+# the error when it's missing. application.js shows the same follow-ups.
+FOLLOW_UP_QUESTIONS = {
+    "free_response_pronouns": (
+        "pronouns",
+        ("other",),
+        "Since you've selected 'Other' for pronouns, please state what pronouns "
+        "you go by.",
+    ),
+    "free_response_gender": (
+        "gender",
+        ("prefer-to-self-describe",),
+        "Since you've selected 'Prefer to Self Describe' for gender, please state "
+        "how you would like to be addressed",
+    ),
+    "free_response_sexual_identity": (
+        "sexual_identity",
+        ("different-identity",),
+        "You've selected 'Different Identity', please state how you would like to "
+        "identify yourself",
+    ),
+    "free_response_dietary_restrictions": (
+        "dietary_restrictions",
+        ("allergies", "other"),
+        "Please provide more information about your dietary restrictions.",
+    ),
+    "free_response_highest_formal_education": (
+        "highest_formal_education",
+        ("other",),
+        "You've selected 'Other' for highest formal education, please elaborate in "
+        "the corresponding field.",
+    ),
+}
+
+
 def validate_written_response_length(value):
     if len(value.split()) > MAX_WRITTEN_RESPONSE_WORDS:
         raise forms.ValidationError(
             _("Please use no more than 250 words."), code="too_many_words"
+        )
+    if len(value) > MAX_WRITTEN_RESPONSE_CHARACTERS:
+        raise forms.ValidationError(
+            _("Please use no more than 3,000 characters."),
+            code="too_many_characters",
         )
 
 
@@ -314,13 +358,7 @@ class ApplicationForm(forms.ModelForm):
             "resume_sharing": forms.BooleanField,
             **{
                 field: NewlineNormalizedCharField
-                for field in (
-                    "free_response_pronouns",
-                    "free_response_gender",
-                    "free_response_dietary_restrictions",
-                    "free_response_sexual_identity",
-                    "free_response_highest_formal_education",
-                )
+                for field in (*FOLLOW_UP_QUESTIONS, *WRITTEN_RESPONSE_FIELDS)
             },
         }
 
@@ -336,7 +374,9 @@ class ApplicationForm(forms.ModelForm):
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
         for field_name in WRITTEN_RESPONSE_FIELDS:
-            self.fields[field_name].validators.append(validate_written_response_length)
+            field = self.fields[field_name]
+            field.validators.append(validate_written_response_length)
+            field.widget.attrs["maxlength"] = str(MAX_WRITTEN_RESPONSE_CHARACTERS)
 
     def clean(self):
         if not is_registration_open():
@@ -349,15 +389,10 @@ class ApplicationForm(forms.ModelForm):
             raise forms.ValidationError(
                 _("User has already submitted an application."), code="invalid"
             )
-        # Adds a field error instead of raising, so it goes before the checks
-        # below that raise: the applicant then sees every problem at once
+        # These add field errors instead of raising, so the applicant sees every
+        # problem at once
         self.handle_past_hackathon_info()
-        self.clean_age()
-        self.handle_free_response_pronouns()
-        self.handle_free_response_gender()
-        self.handle_free_response_sexual_identity()
-        self.handle_free_response_dietary_restrictions()
-        self.handle_highest_formal_education()
+        self.handle_follow_up_questions()
         return cleaned_data
 
     def clean_age(self):
@@ -396,75 +431,22 @@ class ApplicationForm(forms.ModelForm):
                 ),
             )
 
-    def handle_free_response_pronouns(self):
-        user_pronouns = self.cleaned_data.get("pronouns")
-        user_free_response_pronouns = self.cleaned_data.get("free_response_pronouns")
-        if user_pronouns == "other" and not user_free_response_pronouns:
-            raise forms.ValidationError(
-                _(
-                    "Since you've selected 'Other' for pronouns, please state what pronouns you go by."
-                ),
-                code="free_response_pronouns",
-            )
-
-    def handle_free_response_gender(self):
-        user_gender = self.cleaned_data.get("gender")
-        user_free_response_gender = self.cleaned_data.get("free_response_gender")
-        if user_gender == "prefer-to-self-describe" and not user_free_response_gender:
-            raise forms.ValidationError(
-                _(
-                    "Since you've selected 'Prefer to Self Describe' for gender, please state how you would like to be addressed"
-                ),
-                code="free_response_gender",
-            )
-
-    def handle_free_response_dietary_restrictions(self):
-        user_dietary_restrictions = self.cleaned_data.get("dietary_restrictions")
-        user_free_response_dietary_restrictions = self.cleaned_data.get(
-            "free_response_dietary_restrictions"
-        )
-        if (
-            user_dietary_restrictions == "allergies"
-            or user_dietary_restrictions == "other"
-        ) and not user_free_response_dietary_restrictions:
-            raise forms.ValidationError(
-                _("Please provide more information about your dietary restrictions."),
-                code="free_response_dietary_restrictions",
-            )
-
-    def handle_free_response_sexual_identity(self):
-        user_sexual_identity = self.cleaned_data.get("sexual_identity")
-        user_free_response_sexual_identity = self.cleaned_data.get(
-            "free_response_sexual_identity"
-        )
-        if (
-            user_sexual_identity == "different-identity"
-            and not user_free_response_sexual_identity
-        ):
-            raise forms.ValidationError(
-                _(
-                    "You've selected 'Different Identity', please state how you would like to identify yourself"
-                ),
-                code="free_response_sexual_identity",
-            )
-
-    def handle_highest_formal_education(self):
-        user_highest_formal_education = self.cleaned_data.get(
-            "highest_formal_education"
-        )
-        user_free_response_highest_formal_education = self.cleaned_data.get(
-            "free_response_highest_formal_education"
-        )
-        if (
-            user_highest_formal_education == "other"
-            and not user_free_response_highest_formal_education
-        ):
-            raise forms.ValidationError(
-                _(
-                    "You've selected 'Other' for highest formal education, please elaborate in the corresponding field."
-                ),
-                code="free_response_highest_formal_education",
-            )
+    def handle_follow_up_questions(self):
+        """
+        A follow-up is required when its question has an answer that needs it,
+        and is ignored otherwise, so it isn't stored next to an answer it doesn't
+        belong to (e.g. after changing "Other" back to another answer).
+        """
+        for follow_up, (question, answers, message) in FOLLOW_UP_QUESTIONS.items():
+            if follow_up not in self.cleaned_data:
+                # The follow-up already failed its own validation (e.g. too long)
+                continue
+            if self.cleaned_data.get(question) not in answers:
+                self.cleaned_data[follow_up] = ""
+            elif not self.cleaned_data[follow_up]:
+                self.add_error(
+                    follow_up, forms.ValidationError(message, code=follow_up)
+                )
 
     def save(self, commit=True):
         self.instance = super().save(commit=False)

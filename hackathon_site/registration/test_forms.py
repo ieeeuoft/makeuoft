@@ -13,7 +13,12 @@ from django.conf import settings
 
 from hackathon_site.tests import SetupUserMixin
 from registration.models import User, Team, Application
-from registration.forms import SignUpForm, ApplicationForm, JoinTeamForm
+from registration.forms import (
+    ApplicationForm,
+    FOLLOW_UP_QUESTIONS,
+    JoinTeamForm,
+    SignUpForm,
+)
 
 
 class SignUpFormTestCase(TestCase):
@@ -457,7 +462,9 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         self.assertTrue(
             form.has_error("past_hackathon_info", code="past_hackathon_info_required")
         )
-        self.assertTrue(form.has_error("__all__", code="free_response_pronouns"))
+        self.assertTrue(
+            form.has_error("free_response_pronouns", code="free_response_pronouns")
+        )
 
     def test_past_hackathon_info_not_required_if_how_many_hackathons_missing(self):
         """
@@ -549,15 +556,9 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         Browsers count a line break as one character for maxlength but submit it as
         CRLF, so 200 characters with line breaks must still be accepted
         """
-        for field in (
-            "free_response_pronouns",
-            "free_response_gender",
-            "free_response_dietary_restrictions",
-            "free_response_sexual_identity",
-            "free_response_highest_formal_education",
-        ):
+        for field, (question, answers, _) in FOLLOW_UP_QUESTIONS.items():
             with self.subTest(field=field):
-                data = self.data.copy()
+                data = {**self.data, question: answers[0]}
                 # 200 characters as the browser counts them, 202 as submitted
                 data[field] = "a" * 98 + "\r\n" + "b" * 99 + "\r\nc"
                 form = self._build_form(data=data)
@@ -573,6 +574,48 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
                     "Ensure this value has at most 200 characters (it has 201).",
                     form.errors[field],
                 )
+
+    def test_every_missing_follow_up_is_reported_on_its_field(self):
+        data = self.data.copy()
+        for field, (question, answers, message) in FOLLOW_UP_QUESTIONS.items():
+            data[question] = answers[-1]
+            data[field] = ""
+        form = self._build_form(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(form.non_field_errors(), [])
+        for field, (question, answers, message) in FOLLOW_UP_QUESTIONS.items():
+            with self.subTest(field=field):
+                self.assertEqual(form.errors[field], [message])
+
+    def test_follow_up_ignored_for_other_answers(self):
+        """
+        A follow-up sent with an answer that doesn't need it (e.g. after changing
+        "Other" back) isn't stored
+        """
+        data = self.data.copy()
+        for field in FOLLOW_UP_QUESTIONS:
+            data[field] = "Left over"
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        application = form.save()
+        for field in FOLLOW_UP_QUESTIONS:
+            with self.subTest(field=field):
+                self.assertEqual(getattr(application, field), "")
+
+    def test_written_response_character_limit(self):
+        data = self.data.copy()
+        data["community_problem"] = "a" * 3001
+        form = self._build_form(data=data)
+        self.assertFalse(form.is_valid())
+        self.assertEqual(
+            form.errors["community_problem"],
+            ["Please use no more than 3,000 characters."],
+        )
+
+        data["community_problem"] = ("word " * 100 + "\r\n") * 2
+        form = self._build_form(data=data)
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertNotIn("\r", form.cleaned_data["community_problem"])
 
     def _assert_resume_rejected(self, **file_kwargs):
         form = self._build_form(files=self._build_files(**file_kwargs))
