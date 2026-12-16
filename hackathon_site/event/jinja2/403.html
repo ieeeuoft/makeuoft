@@ -1,0 +1,13 @@
+{% extends "event/status_base.html" %}
+
+{% block title %}Access denied · MakeUofT 2027{% endblock %}
+
+{% block status_title %}Access denied{% endblock %}
+
+{% block status_content %}
+    <p>You don’t have permission to view this page. If you think you should, check that you’re logged in to the right account.</p>
+{% endblock %}
+
+{% block status_actions %}
+    <a class="colorBtn" href="{{ url('event:index') }}">Back to home</a>
+{% endblock %}

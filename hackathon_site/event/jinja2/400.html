@@ -1,0 +1,10 @@
+{# Rendered by django.views.defaults.bad_request with no context and no request #}
+{% extends "event/error_base.html" %}
+
+{% block title %}Bad request{% endblock %}
+
+{% block error_title %}Bad request{% endblock %}
+
+{% block error_content %}
+    <p>We couldn’t understand that request. Please go back, refresh the page and try again. If it keeps happening, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+{% endblock %}

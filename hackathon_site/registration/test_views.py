@@ -798,12 +798,9 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
 
     def test_bad_response_for_no_application(self):
         self._login()
-        response = self.client.post(self.view)
-        self.assertContains(
-            response,
-            "You have not submitted an application.",
-            status_code=status.HTTP_400_BAD_REQUEST,
-        )
+        response = self.client.post(self.view, follow=True)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        self.assertContains(response, "You have not submitted an application.")
 
     def test_leaves_and_deletes_empty_team(self):
         self._login()
@@ -857,10 +854,12 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
         mock_is_registration_open.return_value = False
         self._login()
         response = self.client.post(self.view)
-        self.assertContains(
-            response,
-            "You cannot change teams after registration has closed.",
-            status_code=status.HTTP_400_BAD_REQUEST,
+        self.assertRedirects(
+            response, reverse("event:dashboard"), fetch_redirect_response=False
+        )
+        message = list(response.wsgi_request._messages)[0]
+        self.assertEqual(
+            str(message), "You cannot change teams after registration has closed."
         )
 
     def test_get_does_not_leave_team(self):
@@ -889,11 +888,11 @@ class LeaveTeamViewTestCase(SetupUserMixin, TestCase):
         self._login()
         team = self._apply().team
         self._review(status="Accepted")
-        response = self.client.post(self.view)
+        response = self.client.post(self.view, follow=True)
+        self.assertRedirects(response, reverse("event:dashboard"))
         self.assertContains(
             response,
             "You cannot change teams after your application has been reviewed.",
-            status_code=status.HTTP_400_BAD_REQUEST,
         )
         self.user.application.refresh_from_db()
         self.assertEqual(self.user.application.team, team)

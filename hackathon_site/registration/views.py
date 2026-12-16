@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.db import IntegrityError, transaction
 from django.http import HttpResponseBadRequest, FileResponse, Http404
@@ -178,27 +179,27 @@ class LeaveTeamView(LoginRequiredMixin, View):
     so a link or redirect from another site can't take someone off their team.
     """
 
+    def _refuse(self, request, message):
+        # Back to the dashboard, which shows the message and the current team
+        messages.error(request, message)
+        return redirect(reverse_lazy("event:dashboard"))
+
     @transaction.atomic
     def leave_team(self, request):
         if not is_registration_open():
-            return HttpResponseBadRequest(
-                "You cannot change teams after registration has closed.".encode(
-                    encoding="utf-8"
-                )
+            return self._refuse(
+                request, "You cannot change teams after registration has closed."
             )
 
         if not hasattr(request.user, "application"):
-            return HttpResponseBadRequest(
-                "You have not submitted an application.".encode(encoding="utf-8")
-            )
+            return self._refuse(request, "You have not submitted an application.")
 
         # Applications are reviewed with their team, so like the dashboard's join
         # form, leaving is closed once the application has been reviewed
         if hasattr(request.user.application, "review"):
-            return HttpResponseBadRequest(
-                "You cannot change teams after your application has been reviewed.".encode(
-                    encoding="utf-8"
-                )
+            return self._refuse(
+                request,
+                "You cannot change teams after your application has been reviewed.",
             )
 
         application = self.request.user.application

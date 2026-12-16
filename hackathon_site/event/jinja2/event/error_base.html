@@ -1,0 +1,39 @@
+{#
+    For the error pages Django renders without a request: 500, 400 and CSRF
+    failures. They stand alone, so they can't extend event/base.html or use the
+    request.
+#}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>{% block title %}{% endblock %} · MakeUofT 2027</title>
+        <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/styles.css') }}?v=2027-consistency" />
+        <link rel="icon" type="image/png" sizes="32x32" href="{{ static('event/images/favicon/favicon-32x32.png') }}">
+    </head>
+    <body>
+        <header class="masthead">
+            <nav class="wrap navigation" aria-label="Main">
+                <a class="brand" href="/">
+                    <img width="41" height="41" src="{{ static('event/images/logo.svg') }}" alt="">MakeUofT
+                </a>
+            </nav>
+        </header>
+        <main id="main">
+            <div class="wrap form-shell">
+                <div class="loginDiv">
+                    <p class="eyebrow">MakeUofT 2027</p>
+                    <h1 class="formH1">{% block error_title %}{% endblock %}</h1>
+                    <div class="status-content">
+                        {% block error_content %}{% endblock %}
+                    </div>
+                    <div class="button-row">
+                        <a class="colorBtn" href="/">Back to home</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+        {% include "event/footer.html" %}
+    </body>
+</html>

@@ -1,7 +1,10 @@
 from django.conf import settings
-from django.test import RequestFactory, TestCase
+from django.contrib.auth import get_user_model
+from django.test import Client, RequestFactory, TestCase
 from django.urls import reverse
-from django.views.defaults import server_error
+from django.views.defaults import bad_request, server_error
+
+User = get_user_model()
 
 
 class ErrorPageTestCase(TestCase):
@@ -20,6 +23,35 @@ class ErrorPageTestCase(TestCase):
         content = response.content.decode()
         self.assertIn("Something went wrong", content)
         self.assertIn(settings.CONTACT_EMAIL, content)
+        self.assertIn('class="site-footer"', content)
+
+    def test_400_renders_without_a_request(self):
+        response = bad_request(RequestFactory().get("/"), Exception())
+        self.assertEqual(response.status_code, 400)
+        content = response.content.decode()
+        self.assertIn("<title>Bad request · MakeUofT 2027</title>", content)
+        self.assertIn(settings.CONTACT_EMAIL, content)
+
+    def test_403_uses_the_site_layout(self):
+        """e.g. an applicant opening a resume link"""
+        user = User.objects.create_user(
+            username="foo@bar.com", email="foo@bar.com", password="foobar123"
+        )
+        self.client.force_login(user)
+        response = self.client.get(
+            reverse("resume", kwargs={"filename": "someone.pdf"})
+        )
+        self.assertContains(response, "Access denied", status_code=403)
+        self.assertContains(response, 'class="site-footer"', status_code=403)
+
+    def test_csrf_failure_explains_what_to_do(self):
+        client = Client(enforce_csrf_checks=True)
+        response = client.post(
+            reverse("event:login"), {"username": "foo@bar.com", "password": "x"}
+        )
+        self.assertContains(response, "This page expired", status_code=403)
+        self.assertContains(response, "refresh the page", status_code=403)
+        self.assertContains(response, settings.CONTACT_EMAIL, status_code=403)
 
 
 class StatusPageTestCase(TestCase):
