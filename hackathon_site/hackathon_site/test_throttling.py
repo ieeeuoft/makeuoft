@@ -1,3 +1,4 @@
+import re
 import time
 from unittest.mock import MagicMock, patch
 
@@ -168,6 +169,39 @@ class FailedLoginLimitTestCase(SetupUserMixin, APITestCase):
         )
         response = self._site_login()
         self.assertContains(response, TOO_MANY_LOGINS_MESSAGE)
+
+
+class PasswordResetEndsLoginBlockTestCase(SetupUserMixin, TestCase):
+    def test_reset_password_ends_login_block(self):
+        for _ in range(FAILED_LOGINS.limit):
+            self.client.post(
+                reverse("event:login"),
+                {"username": self.user.username, "password": "wrong"},
+            )
+        response = self.client.post(
+            reverse("event:login"),
+            {"username": self.user.username, "password": self.password},
+        )
+        self.assertContains(response, TOO_MANY_LOGINS_MESSAGE)
+
+        self.client.post(reverse("event:reset_password"), {"email": self.user.email})
+        reset_link = re.search(
+            r"http://testserver(/accounts/reset_password_confirm/[^/]+/[^/]+/)",
+            mail.outbox[0].body,
+        ).group(1)
+        response = self.client.get(reset_link)
+        self.client.post(
+            response.url,
+            {"new_password1": "N3w!Passw0rdXyz", "new_password2": "N3w!Passw0rdXyz"},
+        )
+
+        response = self.client.post(
+            reverse("event:login"),
+            {"username": self.user.username, "password": "N3w!Passw0rdXyz"},
+        )
+        self.assertRedirects(
+            response, reverse("event:dashboard"), fetch_redirect_response=False
+        )
 
 
 class PasswordResetLimitTestCase(SetupUserMixin, TestCase):

@@ -14,7 +14,11 @@ from django.contrib.auth.forms import (
 from django.utils.translation import gettext_lazy as _
 
 from event.models import InterestSubmission
-from hackathon_site.throttling import LimitFailedLoginsMixin, PASSWORD_RESET_EMAILS
+from hackathon_site.throttling import (
+    FAILED_LOGINS,
+    LimitFailedLoginsMixin,
+    PASSWORD_RESET_EMAILS,
+)
 from hackathon_site.utils import is_registration_open
 from registration.validators import is_valid_person_name, normalize_person_name
 
@@ -50,6 +54,14 @@ class SetPasswordForm(_SetPasswordForm):
         super().__init__(*args, **kwargs)
         self.error_css_class = "invalid"
         self.label_suffix = ""
+
+    def save(self, *args, **kwargs):
+        user = super().save(*args, **kwargs)
+        # Resetting the password proves the account is theirs, so someone blocked
+        # by failed logins (maybe someone else's) can log in straight away
+        FAILED_LOGINS.clear(user.get_username())
+        FAILED_LOGINS.clear(user.email)
+        return user
 
 
 class AuthenticationForm(LimitFailedLoginsMixin, _AuthenticationForm):
