@@ -177,6 +177,9 @@ const landingMotion = (() => {
         const player = document.createElement("iframe");
         player.title = "MakeUofT highlights";
         player.allow = "autoplay; fullscreen";
+        // YouTube won't play an embed without knowing which site it's on (error
+        // 153), and the site's own referrer policy (same-origin) hides that
+        player.referrerPolicy = "strict-origin-when-cross-origin";
         player.src = "https://www.youtube-nocookie.com/embed/KPeTfGlh9DE?autoplay=1";
         video.replaceWith(player);
         player.focus();
