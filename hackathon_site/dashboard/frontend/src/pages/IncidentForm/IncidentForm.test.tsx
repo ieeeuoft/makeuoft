@@ -36,7 +36,7 @@ describe("IncidentForm", () => {
         });
 
         // Assert that the component renders IncidentFormRender
-        expect(screen.queryByText("Item Incident Form")).toBeInTheDocument(); // Update the text according to your component's content
+        expect(screen.queryByText("Item incident form")).toBeInTheDocument(); // Update the text according to your component's content
 
         // Renders all form components
         const radios = screen.getAllByRole("radio");

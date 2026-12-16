@@ -3,16 +3,15 @@ import { useDispatch, useSelector } from "react-redux";
 import Typography from "@material-ui/core/Typography";
 import Divider from "@material-ui/core/Divider";
 import IconButton from "@material-ui/core/IconButton";
-import Hidden from "@material-ui/core/Hidden";
 import Button from "@material-ui/core/Button";
 import RefreshIcon from "@material-ui/icons/Refresh";
-import FilterListIcon from "@material-ui/icons/FilterList";
 import AlertBox from "components/general/AlertBox/AlertBox";
 import InventorySearch3D from "components/inventory/InventorySearch3D/InventorySearch3D";
 
 import CircularProgress from "@material-ui/core/CircularProgress";
 
 import styles from "./Threedprinting.module.scss";
+import PageTitle from "components/general/PageTitle/PageTitle";
 import Header from "components/general/Header/Header";
 import InventoryGrid3D from "components/inventory/InventoryGrid3D/InventoryGrid3D";
 
@@ -43,11 +42,6 @@ const Threedprinting = () => {
     const isLoading = useSelector(is3dLoadingSelector);
     const userType = useSelector(userTypeSelector);
 
-    const [mobileOpen, setMobileOpen] = React.useState(false);
-    const toggleFilter = () => {
-        setMobileOpen(!mobileOpen);
-    };
-
     const getMoreHardware = () => {
         dispatch(getHardware3dNextPage());
     };
@@ -59,27 +53,11 @@ const Threedprinting = () => {
         dispatch(getHardware3dWithFilters());
     };
 
-    // When the page is loaded, clear filters and fetch fresh inventory data
-    // useEffect(() => {
-    //     dispatch(clearFilters());
-    //     if(threeDPrintingId != undefined){
-    //         dispatch(set3dFilters({ category_ids: [threeDPrintingId] }));
-    //     }
-    //     dispatch(getHardware3dWithFilters());
-    //     dispatch(getCategories());
-    //     // Reload team-related data for participants on page reload for accurate credit usage
-    //     if (userType === "participant") {
-    //         dispatch(getCurrentTeam());
-    //         dispatch(getTeamOrders());
-    //     }
-    // }, [dispatch, userType]);
-
     useEffect(() => {
         dispatch(getCategories());
     }, [dispatch]);
 
     const threeDPrintingId = useSelector(selectThreeDPrintingId);
-    console.log("ThreeDprinting ID is ", threeDPrintingId);
 
     useEffect(() => {
         if (threeDPrintingId) {
@@ -96,28 +74,9 @@ const Threedprinting = () => {
     return (
         <>
             <Header />
-            {/* <ProductOverview showAddToCartButton={userType === "participant"} /> */}
             <ProductOverview3D showAddToCartButton={userType === "participant"} />
             <div className={styles.threedprinting}>
-                {/* <Drawer
-                    className={styles.threedprintingFilterDrawer}
-                    open={mobileOpen}
-                    onClose={toggleFilter}
-                >
-                    <div className={styles.threedprintingFilterDrawerTop}>
-                        <Typography variant="h2">Filters</Typography>
-                        <IconButton
-                            color="inherit"
-                            aria-label="CloseFilter"
-                            onClick={toggleFilter}
-                        >
-                            <CloseIcon />
-                        </IconButton>
-                    </div>
-                    <InventoryFilter />
-                </Drawer> */}
-
-                <Typography variant="h1">3D Printing Services</Typography>
+                <PageTitle title="3D printing services" />
                 <AlertBox
                     type="warning"
                     title="Cart Checking"
@@ -126,13 +85,7 @@ const Threedprinting = () => {
 
                 {userType === "participant" && <DateRestrictionAlert />}
 
-                <Grid container spacing={2} className={styles.threedprintingBody}>
-                    {/* <Grid item md={3} xl={2}>
-                        <Hidden implementation="css" smDown>
-                            <threedprintingFilter />
-                        </Hidden>
-                    </Grid> */}
-
+                <Grid container spacing={3} className={styles.threedprintingBody}>
                     <Grid item xs={12} md={12} xl={12}>
                         <div className={styles.threedprintingBodyToolbar}>
                             <div className={styles.threedprintingBodyToolbarDiv}>
@@ -146,16 +99,6 @@ const Threedprinting = () => {
                             />
 
                             <div className={styles.threedprintingBodyToolbarDiv}>
-                                <Hidden implementation="css" mdUp>
-                                    <Button
-                                        aria-label="Filter"
-                                        startIcon={<FilterListIcon color="primary" />}
-                                        onClick={toggleFilter}
-                                    >
-                                        Filter
-                                    </Button>
-                                </Hidden>
-
                                 <div
                                     className={styles.threedprintingBodyToolbarRefresh}
                                 >
@@ -184,13 +127,14 @@ const Threedprinting = () => {
                             variant="subtitle2"
                             align="center"
                             paragraph
+                            className={styles.threedprintingCount}
                             style={{ marginTop: count <= 0 ? "30px" : 0 }}
                         >
                             {count > 0
-                                ? `SHOWING ${itemsInStore} OF ${count} ITEMS`
+                                ? `Showing ${itemsInStore} of ${count} items`
                                 : isLoading
-                                ? "LOADING"
-                                : "NO ITEMS FOUND"}
+                                ? "Loading…"
+                                : "No items found"}
                         </Typography>
                         {count !== itemsInStore && (
                             <Button

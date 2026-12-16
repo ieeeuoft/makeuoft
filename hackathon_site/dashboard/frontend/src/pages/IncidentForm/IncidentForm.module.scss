@@ -1,30 +1,20 @@
 @import "assets/abstracts/mixins.scss";
 @import "assets/abstracts/variables.scss";
 
-.arrowIcon {
-    width: 50px;
-    height: 50px;
-    padding: 10px;
+.backButton {
     align-self: flex-start;
+    margin: 0 0 12px -14px;
+}
 
-    transform: translateX(0px), scale(1);
-    transition: transform ease-in-out 300ms;
-
-    &:hover {
-        transform: translateX(-10px);
-        transition: transform ease-in-out 300ms;
-    }
-
-    &:active {
-        transform: scale(0.8);
-        transition: transform 300ms;
-    }
+.eyebrow {
+    @include eyebrow;
+    margin-bottom: 10px;
 }
 
 .formContainer {
     display: flex;
     flex-direction: column;
-    width: max(40vw, 640px);
+    width: min(max(40vw, 640px), 100%);
 
     @include responsive(md-down) {
         width: 100%;
@@ -38,6 +28,8 @@
 
 .card {
     align-self: center;
+    max-width: 100%;
+    border-radius: radius(shell) !important;
 }
 
 .cardContent {

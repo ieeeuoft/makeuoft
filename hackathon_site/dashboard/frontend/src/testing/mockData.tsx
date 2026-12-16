@@ -23,7 +23,7 @@ import { ReturnOrderResponse } from "slices/order/teamOrderSlice";
 // For DashCard on Dashboard
 export const cardItems = [
     {
-        title: "Important Links",
+        title: "Important links",
         content: [
             {
                 name: "MakeUofT Main Site",
@@ -33,7 +33,7 @@ export const cardItems = [
         ],
     },
     {
-        title: "General Electronics aid",
+        title: "General electronics aid",
         content: [
             {
                 name: "Circuit Design App - Circuit.io",

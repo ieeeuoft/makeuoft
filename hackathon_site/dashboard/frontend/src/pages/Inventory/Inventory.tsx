@@ -18,6 +18,7 @@ import InventoryFilter from "components/inventory/InventoryFilter/InventoryFilte
 import InventoryGrid from "components/inventory/InventoryGrid/InventoryGrid";
 import ProductOverview from "components/inventory/ProductOverview/ProductOverview";
 import styles from "./Inventory.module.scss";
+import PageTitle from "components/general/PageTitle/PageTitle";
 
 import { Grid } from "@material-ui/core";
 import DateRestrictionAlert from "components/general/DateRestrictionAlert/DateRestrictionAlert";
@@ -96,7 +97,7 @@ const Inventory = () => {
             <ProductOverview showAddToCartButton={userType === "participant"} />
             <div className={styles.inventory}>
                 <Drawer
-                    className={styles.inventoryFilterDrawer}
+                    classes={{ paper: styles.inventoryFilterDrawer }}
                     open={mobileOpen}
                     onClose={toggleFilter}
                 >
@@ -104,7 +105,7 @@ const Inventory = () => {
                         <Typography variant="h2">Filters</Typography>
                         <IconButton
                             color="inherit"
-                            aria-label="CloseFilter"
+                            aria-label="Close filters"
                             onClick={toggleFilter}
                         >
                             <CloseIcon />
@@ -113,7 +114,7 @@ const Inventory = () => {
                     <InventoryFilter />
                 </Drawer>
 
-                <Typography variant="h1">Hardware Inventory</Typography>
+                <PageTitle title="Hardware inventory" />
                 <AlertBox
                     type="warning"
                     title="Cart Checking"
@@ -136,14 +137,12 @@ const Inventory = () => {
 
                 {userType === "participant" && <DateRestrictionAlert />}
 
-                <Grid container spacing={2} className={styles.inventoryBody}>
-                    <Grid item md={3} xl={2}>
-                        <Hidden implementation="css" smDown>
-                            <InventoryFilter />
-                        </Hidden>
+                <Grid container spacing={3} className={styles.inventoryBody}>
+                    <Grid item md={3} xl={2} className={styles.inventorySidebar}>
+                        <InventoryFilter />
                     </Grid>
 
-                    <Grid item md={9} xl={10}>
+                    <Grid item xs={12} md={9} xl={10}>
                         <div className={styles.inventoryBodyToolbar}>
                             <div className={styles.inventoryBodyToolbarDiv}>
                                 <InventorySearch />
@@ -159,7 +158,9 @@ const Inventory = () => {
                                 <Hidden implementation="css" mdUp>
                                     <Button
                                         aria-label="Filter"
-                                        startIcon={<FilterListIcon color="primary" />}
+                                        variant="outlined"
+                                        color="primary"
+                                        startIcon={<FilterListIcon />}
                                         onClick={toggleFilter}
                                     >
                                         Filter
@@ -192,13 +193,14 @@ const Inventory = () => {
                             variant="subtitle2"
                             align="center"
                             paragraph
+                            className={styles.inventoryCount}
                             style={{ marginTop: count <= 0 ? "30px" : 0 }}
                         >
                             {count > 0
-                                ? `SHOWING ${itemsInStore} OF ${count} ITEMS`
+                                ? `Showing ${itemsInStore} of ${count} items`
                                 : isLoading
-                                ? "LOADING"
-                                : "NO ITEMS FOUND"}
+                                ? "Loading…"
+                                : "No items found"}
                         </Typography>
                         {count !== itemsInStore && (
                             <Button

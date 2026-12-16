@@ -2,10 +2,10 @@
 @import "./../../../assets/abstracts/variables";
 
 .name {
-    padding: 12px 20px;
+    padding: 10px 20px;
 }
 
 .lastRow {
-    @include flexPosition($jusCon: flex-end);
-    padding-top: 6px;
+    @include flexPosition($jusCon: flex-start);
+    padding: 6px 8px 4px;
 }

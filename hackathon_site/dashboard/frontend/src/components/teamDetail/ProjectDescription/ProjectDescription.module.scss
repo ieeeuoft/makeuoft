@@ -1,20 +1,32 @@
+@import "./../../../assets/abstracts/variables";
+
+.title {
+    margin-top: 40px;
+}
+
+.heading {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color(line);
+}
+
 .formTextField {
-    margin: 10px 5px 0 0;
+    margin: 4px 0 0;
+
+    :global(.Mui-disabled) {
+        color: color(ink);
+    }
 }
 
-.actionBtn {
-    width: 120px;
+.hint {
+    margin-top: 6px;
+    color: color(muted);
 }
 
-.submitBtn {
-    width: 120px;
-    margin-right: 10px;
+.actions {
+    gap: 10px;
 }
 
 .projectDescriptionDetail {
-    padding: 10px;
-}
-
-.title {
-    margin-top: 30px;
+    padding: 16px 20px;
 }

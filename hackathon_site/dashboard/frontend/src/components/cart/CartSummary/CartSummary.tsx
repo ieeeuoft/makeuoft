@@ -71,7 +71,7 @@ const CartSummary = () => {
         currentDateTime > hardwareSignOutEndDate;
 
     return (
-        <TitledPaper title="Cart Summary">
+        <TitledPaper title="Cart summary">
             <Container className={styles.qty}>
                 <Typography variant="body2">Quantity</Typography>
                 <Typography variant="body2" data-testid="cart-quantity-total">
@@ -84,8 +84,8 @@ const CartSummary = () => {
                     {subtotalCredits}
                 </Typography>
             </Container>
-            <Container className={styles.qty}>
-                <Typography variant="body2">Remaining Credits</Typography>
+            <Container className={`${styles.qty} ${styles.total}`}>
+                <Typography variant="body2">Remaining credits</Typography>
                 <Typography variant="body2" data-testid="subtotal-credits">
                     {projectedCredits}
                 </Typography>

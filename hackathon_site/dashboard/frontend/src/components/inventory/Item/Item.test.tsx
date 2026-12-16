@@ -32,7 +32,7 @@ describe("InventoryItem", () => {
         );
 
         expect(getByAltText(title)).toBeInTheDocument();
-        expect(getByText(`${currentStock} OF ${total} IN STOCK`)).toBeInTheDocument();
+        expect(getByText(`${currentStock} of ${total} in stock`)).toBeInTheDocument();
         expect(getByText(title)).toBeInTheDocument();
     });
 
@@ -57,7 +57,7 @@ describe("InventoryItem", () => {
         );
 
         expect(getByAltText(title)).toBeInTheDocument();
-        expect(getByText(`${currentStock} IN STOCK`)).toBeInTheDocument();
+        expect(getByText(`${currentStock} in stock`)).toBeInTheDocument();
         expect(getByText(title)).toBeInTheDocument();
     });
 
@@ -84,7 +84,7 @@ describe("InventoryItem", () => {
         );
 
         expect(getByAltText(title)).toBeInTheDocument();
-        expect(getByText("OUT OF STOCK")).toBeInTheDocument();
+        expect(getByText("Out of stock")).toBeInTheDocument();
         expect(getByText(title)).toBeInTheDocument();
     });
 });

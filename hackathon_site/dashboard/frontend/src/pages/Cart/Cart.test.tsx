@@ -59,7 +59,7 @@ describe("Cart Page", () => {
             }
         });
 
-        expect(getByText("Cart Summary")).toBeInTheDocument();
+        expect(getByText("Cart summary")).toBeInTheDocument();
         const expectedQuantity = mockCartItems.reduce(
             (sum, item) => sum + item.quantity,
             0

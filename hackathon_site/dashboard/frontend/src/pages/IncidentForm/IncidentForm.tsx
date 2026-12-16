@@ -20,7 +20,8 @@ import { useHistory, useLocation } from "react-router-dom";
 import { Formik, Field, FormikValues } from "formik";
 import * as Yup from "yup";
 import Header from "components/general/Header/Header";
-import ArrowLeft from "../../assets/images/icons/arrow-left-solid.svg";
+import ArrowBackIcon from "@material-ui/icons/ArrowBack";
+import { hackathonName } from "constants.js";
 import { displaySnackbar } from "slices/ui/uiSlice";
 import { useDispatch } from "react-redux";
 
@@ -157,17 +158,21 @@ const IncidentFormRender = ({ hardwareQuantity }: { hardwareQuantity: number }) 
         <>
             <Header />
             <div className={styles.pageContent}>
-                <img
-                    src={ArrowLeft}
+                <Button
                     onClick={() => history.goBack()}
-                    alt="back arrow"
-                    className={styles.arrowIcon}
-                />
+                    startIcon={<ArrowBackIcon />}
+                    className={styles.backButton}
+                >
+                    Back
+                </Button>
                 <Card className={styles.card}>
                     <CardContent>
                         <div className={styles.cardContent}>
                             <div className={styles.titleMargin}>
-                                <Typography variant="h1">Item Incident Form</Typography>
+                                <p className={styles.eyebrow}>
+                                    {hackathonName} · Hardware
+                                </p>
+                                <Typography variant="h1">Item incident form</Typography>
                             </div>
 
                             <Formik
@@ -437,6 +442,7 @@ const IncidentFormRender = ({ hardwareQuantity }: { hardwareQuantity: number }) 
                                                     <Button
                                                         type="submit"
                                                         variant="contained"
+                                                        color="primary"
                                                     >
                                                         Submit
                                                     </Button>

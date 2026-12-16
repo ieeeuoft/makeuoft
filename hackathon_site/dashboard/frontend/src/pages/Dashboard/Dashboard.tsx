@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import styles from "./Dashboard.module.scss";
 import Grid from "@material-ui/core/Grid";
-import Typography from "@material-ui/core/Typography";
 import DashCard from "components/dashboard/DashCard/DashCard";
 import TeamCard from "components/dashboard/TeamCard/TeamCard";
 import {
@@ -12,7 +11,6 @@ import {
 import ProductOverview from "components/inventory/ProductOverview/ProductOverview";
 import Header from "components/general/Header/Header";
 import { cardItems } from "testing/mockData";
-import { hackathonName } from "constants.js";
 import { useDispatch, useSelector } from "react-redux";
 import {
     getCurrentTeam,
@@ -35,6 +33,7 @@ import { openTeamModalItem } from "slices/ui/uiSlice";
 import EditTeam from "components/dashboard/EditTeam/EditTeam";
 import DateRestrictionAlert from "components/general/DateRestrictionAlert/DateRestrictionAlert";
 import ProjectDescription from "components/teamDetail/ProjectDescription/ProjectDescription";
+import PageTitle from "components/general/PageTitle/PageTitle";
 
 const Dashboard = () => {
     const dispatch = useDispatch();
@@ -71,8 +70,7 @@ const Dashboard = () => {
                 teamSize={team_size}
             />
             <div className={styles.dashboard}>
-                {/* TODO: MOVE CREDIT TO NAVBAR */}
-                <Typography variant="h1">{hackathonName} Hardware Dashboard</Typography>
+                <PageTitle title="Hardware dashboard" />
                 <AlertBox
                     type="warning"
                     title="Cart Checking"
@@ -81,7 +79,7 @@ const Dashboard = () => {
                 <DateRestrictionAlert />
                 {isTeamLoading || areOrdersLoading ? (
                     <LinearProgress
-                        style={{ width: "100%", marginTop: 25 }}
+                        className={styles.dashboardProgress}
                         data-testid="team-linear-progress"
                     />
                 ) : (
@@ -90,15 +88,15 @@ const Dashboard = () => {
                             container
                             direction="row"
                             justifyContent="flex-start"
-                            alignItems="flex-start"
+                            alignItems="stretch"
                             spacing={2}
                             className={styles.dashboardGrid}
                         >
                             <Grid
                                 item
-                                md={3}
-                                sm={4}
-                                xs={6}
+                                lg={3}
+                                sm={6}
+                                xs={12}
                                 className={styles.dashboardGridItem}
                                 key={0}
                                 data-testid="team"
@@ -108,9 +106,9 @@ const Dashboard = () => {
                             {cardItems.map(({ title, content }, i) => (
                                 <Grid
                                     item
-                                    md={3}
-                                    sm={4}
-                                    xs={6}
+                                    lg={3}
+                                    sm={6}
+                                    xs={12}
                                     className={styles.dashboardGridItem}
                                     key={i + 1}
                                 >

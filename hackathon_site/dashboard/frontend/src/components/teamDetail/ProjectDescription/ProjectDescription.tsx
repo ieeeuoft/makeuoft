@@ -3,6 +3,7 @@ import styles from "./ProjectDescription.module.scss";
 import { Formik, Form, Field, FormikValues } from "formik";
 import * as Yup from "yup";
 import { TextField, Button, Box, Grid, Typography } from "@material-ui/core";
+import EditIcon from "@material-ui/icons/EditOutlined";
 import { useDispatch, useSelector } from "react-redux";
 import { updateProjectDescription } from "slices/event/teamDetailSlice";
 import { minProjectDescriptionLength } from "constants.js";
@@ -42,8 +43,8 @@ const ProjectDescription = ({ teamCode }: ProjectDescriptionProps) => {
                 ""
             ) : (
                 <div className={styles.title}>
-                    <Typography variant="h2" gutterBottom>
-                        Project Description
+                    <Typography variant="h2" className={styles.heading}>
+                        Project description
                     </Typography>
                     <Formik
                         initialValues={{
@@ -70,7 +71,7 @@ const ProjectDescription = ({ teamCode }: ProjectDescriptionProps) => {
                                     <Typography
                                         variant="caption"
                                         display="block"
-                                        gutterBottom
+                                        className={styles.hint}
                                     >
                                         Minimum{" "}
                                         {minProjectDescriptionLength -
@@ -79,37 +80,37 @@ const ProjectDescription = ({ teamCode }: ProjectDescriptionProps) => {
                                     </Typography>
                                 )}
                                 <Box mt={2}>
-                                    <Grid container justifyContent="flex-end">
+                                    <Grid
+                                        container
+                                        justifyContent="flex-end"
+                                        className={styles.actions}
+                                    >
                                         {isEditing ? (
                                             <>
                                                 <Button
-                                                    type="submit"
-                                                    variant="contained"
-                                                    disabled={!isValid || isSubmitting}
-                                                    className={styles.submitBtn}
-                                                >
-                                                    SUBMIT
-                                                </Button>
-                                                <Button
                                                     type="button"
-                                                    variant="contained"
-                                                    color="secondary"
-                                                    className={styles.actionBtn}
                                                     onClick={() => setIsEditing(false)}
                                                 >
-                                                    CANCEL
+                                                    Cancel
+                                                </Button>
+                                                <Button
+                                                    type="submit"
+                                                    variant="contained"
+                                                    color="primary"
+                                                    disabled={!isValid || isSubmitting}
+                                                >
+                                                    Save
                                                 </Button>
                                             </>
-                                        ) : null}
-                                        {!isEditing && (
+                                        ) : (
                                             <Button
                                                 type="button"
-                                                variant="contained"
+                                                variant="outlined"
                                                 color="primary"
-                                                className={styles.actionBtn}
+                                                startIcon={<EditIcon />}
                                                 onClick={() => setIsEditing(true)}
                                             >
-                                                EDIT
+                                                Edit description
                                             </Button>
                                         )}
                                     </Grid>

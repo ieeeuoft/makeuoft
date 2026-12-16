@@ -46,7 +46,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("SUBMIT").closest("button");
+        const button_submit = getByText("Join team").closest("button");
         expect(button_submit).toBeDisabled();
     });
 
@@ -68,7 +68,7 @@ describe("<EditTeam />", () => {
         const input_field = document.querySelectorAll("[name=teamCode]")[0];
         fireEvent.change(input_field, { target: { value: "ABCDE" } });
 
-        const button_submit = getByText("SUBMIT").closest("button");
+        const button_submit = getByText("Join team").closest("button");
         expect(button_submit).toBeDisabled();
     });
 
@@ -90,7 +90,7 @@ describe("<EditTeam />", () => {
         const input_field = document.querySelectorAll("[name=teamCode]")[0];
         fireEvent.change(input_field, { target: { value: "noutfound" } });
 
-        const button_submit = getByText("SUBMIT");
+        const button_submit = getByText("Join team");
         fireEvent.click(button_submit);
 
         waitFor(() => {
@@ -113,7 +113,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("LEAVE TEAM");
+        const button_submit = getByText("Leave team");
         fireEvent.click(button_submit);
 
         waitFor(() => {
@@ -138,7 +138,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("LEAVE TEAM");
+        const button_submit = getByText("Leave team");
         fireEvent.click(button_submit);
 
         waitFor(() => {

@@ -12,7 +12,7 @@ import {
     TableHead,
     TableRow,
 } from "@material-ui/core";
-import Info from "@material-ui/icons/Info";
+import Info from "@material-ui/icons/InfoOutlined";
 import { useDispatch, useSelector } from "react-redux";
 import {
     isCheckedOutTableVisibleSelector,
@@ -81,7 +81,7 @@ export const CheckedOutTables = () =>
 
                 {isVisible &&
                     (!orders.length || fetchOrdersError ? (
-                        <Paper elevation={2} className={styles.empty} square={true}>
+                        <Paper elevation={2} className={styles.empty}>
                             {fetchOrdersError
                                 ? `Unable to view checked out items.`
                                 : "You have no items checked out yet. View our inventory."}
@@ -98,13 +98,8 @@ export const CheckedOutTables = () =>
                                     orderId={checkedOutOrder.id}
                                     createdTime={checkedOutOrder.createdTime}
                                     updatedTime={checkedOutOrder.updatedTime}
-                                    additionalChipFormatting={true}
                                 />
-                                <TableContainer
-                                    component={Paper}
-                                    elevation={2}
-                                    square={true}
-                                >
+                                <TableContainer component={Paper} elevation={2}>
                                     <Table
                                         className={styles.table}
                                         size="small"
@@ -169,7 +164,7 @@ export const CheckedOutTables = () =>
                                                         </TableCell>
                                                         <TableCell align="left">
                                                             <IconButton
-                                                                color="inherit"
+                                                                color="primary"
                                                                 aria-label="Info"
                                                                 data-testid="info-button"
                                                                 onClick={() =>
@@ -287,7 +282,7 @@ export const PendingTables = () => {
             {orders.length > 0 && (
                 <GeneralOrderTitle
                     {...{
-                        title: "Pending Orders",
+                        title: "Pending orders",
                         isVisible,
                         toggleVisibility,
                     }}
@@ -320,23 +315,22 @@ export const PendingTables = () => {
                                 >
                                     Cancel order
                                 </Button>
-                                <PopupModal
-                                    description={
-                                        "Are you sure you want to cancel this order? The team will be notified."
-                                    }
-                                    isVisible={showCancelOrderModal}
-                                    submitHandler={() =>
-                                        submitCancelOrderModal(orderId)
-                                    }
-                                    cancelText={"Go Back"}
-                                    submitText={"Delete Order"}
-                                    cancelHandler={closeModal}
-                                    title={"Careful!"}
-                                />
                             </div>
                         )}
                     </div>
                 ))}
+            <PopupModal
+                description={
+                    "Are you sure you want to cancel this order? The team will be notified."
+                }
+                isVisible={showCancelOrderModal}
+                submitHandler={() => submitCancelOrderModal(orderId)}
+                cancelText={"Keep order"}
+                submitText={"Yes, cancel order"}
+                cancelHandler={closeModal}
+                title={orderId ? `Cancel order #${orderId}?` : "Cancel this order?"}
+                destructive
+            />
         </Container>
     );
 };

@@ -64,7 +64,7 @@ describe("Dashboard Page", () => {
                 expect(queryByText(e.title)).toBeTruthy();
             }
             expect(getByText("Checked out items")).toBeInTheDocument();
-            expect(getByText("Pending Orders")).toBeInTheDocument();
+            expect(getByText("Pending orders")).toBeInTheDocument();
             expect(getByText("Returned items")).toBeInTheDocument();
         });
         // TODO: add check for returned items and broken items when those are ready
@@ -126,7 +126,7 @@ describe("Dashboard Page", () => {
             });
             await waitFor(() => {
                 expect(get).toHaveBeenNthCalledWith(5, hardwareDetailUri);
-                expect(getByText("Product Overview")).toBeVisible();
+                expect(getByText("Product overview")).toBeVisible();
                 expect(getByText(newHardwareData.model_number)).toBeInTheDocument();
                 expect(getByText(newHardwareData.manufacturer)).toBeInTheDocument();
                 if (newHardwareData.notes)
@@ -178,7 +178,7 @@ describe("Dashboard Page", () => {
         fireEvent.click(cancelOrderBtn);
 
         // Make sure cancel order button on modal is called
-        const confirmCancelOrderBtn = getByText(/Delete Order/i);
+        const confirmCancelOrderBtn = getByText(/Yes, cancel order/i);
         fireEvent.click(confirmCancelOrderBtn);
 
         await waitFor(() => {

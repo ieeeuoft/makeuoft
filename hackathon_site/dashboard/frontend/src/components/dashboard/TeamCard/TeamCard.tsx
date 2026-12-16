@@ -4,6 +4,7 @@ import Container from "@material-ui/core/Container";
 import Typography from "@material-ui/core/Typography";
 import TitledPaper from "components/general/TitledPaper/TitledPaper";
 import Button from "@material-ui/core/Button";
+import EditIcon from "@material-ui/icons/EditOutlined";
 import { useSelector } from "react-redux";
 import { teamCodeSelector, teamMemberNamesSelector } from "slices/event/teamSlice";
 
@@ -33,8 +34,9 @@ export const TeamCard = ({ handleEditTeam }: TeamProps) => {
                     color="primary"
                     onClick={handleEditTeam}
                     data-testid="teamCardBtn"
+                    startIcon={<EditIcon />}
                 >
-                    Edit
+                    Edit team
                 </Button>
             </Container>
         </TitledPaper>

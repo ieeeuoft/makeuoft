@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, makeStoreWithEntities, render } from "testing/utils";
+import { fireEvent, makeStoreWithEntities, render, waitFor } from "testing/utils";
 import {
     PendingTables,
     CheckedOutTables,
@@ -95,7 +95,7 @@ describe("<PendingTables />", () => {
         expect(cancelOrderModalMessage[0]).toBeInTheDocument();
     });
 
-    it("cancel order modal disappears when modal is dismissed", () => {
+    it("cancel order modal disappears when modal is dismissed", async () => {
         const store = makeStoreWithEntities({
             pendingOrders: mockPendingOrdersInTable,
         });
@@ -110,13 +110,15 @@ describe("<PendingTables />", () => {
         );
         expect(cancelOrderModalMessage[0]).toBeInTheDocument();
 
-        const dismiss_button = getByText(/Go Back/i);
+        const dismiss_button = getByText(/Keep order/i);
         fireEvent.click(dismiss_button);
 
-        expect(cancelOrderModalMessage[0]).not.toBeInTheDocument();
+        await waitFor(() => {
+            expect(cancelOrderModalMessage[0]).not.toBeInTheDocument();
+        });
     });
 
-    it("cancel order modal disappears when modal is submitted", () => {
+    it("cancel order modal disappears when modal is submitted", async () => {
         const store = makeStoreWithEntities({
             pendingOrders: mockPendingOrdersInTable,
         });
@@ -131,10 +133,12 @@ describe("<PendingTables />", () => {
         );
         expect(cancelOrderModalMessage[0]).toBeInTheDocument();
 
-        const submit_button = getByText(/Delete Order/i);
+        const submit_button = getByText(/Yes, cancel order/i);
         fireEvent.click(submit_button);
 
-        expect(cancelOrderModalMessage[0]).not.toBeInTheDocument();
+        await waitFor(() => {
+            expect(cancelOrderModalMessage[0]).not.toBeInTheDocument();
+        });
     });
 
     it("Displays pending orders from oldest to newest", () => {
