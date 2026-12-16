@@ -1419,6 +1419,32 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    def test_join_team_rechecks_review_before_saving(self):
+        """
+        If a member of the team is reviewed after the join form is validated, the
+        join is refused
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            member = self._make_applicant("member@example.com", team)
+
+            def member_is_reviewed():
+                self._review(application=member.application, decision_sent_date=None)
+
+            response = self._join_while(team.team_code, member_is_reviewed)
+
+            self.assertContains(
+                response, f"Team {team.team_code} is no longer taking new members."
+            )
+            self.assertEqual(team.applications.count(), 1)
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, old_team)
+        else:
+            pass
+
     def test_join_team_rechecks_team_exists_before_saving(self):
         """
         If a team is deleted after the join form is validated (its last member left

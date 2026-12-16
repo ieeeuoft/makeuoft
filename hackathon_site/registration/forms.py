@@ -465,6 +465,18 @@ class ApplicationForm(forms.ModelForm):
         return self.instance
 
 
+def team_is_reviewed(team):
+    """
+    Teams are reviewed together. Once any member's application has been reviewed,
+    nobody new may join, or they would get the team's decision without review.
+    """
+    return team.applications.filter(review__isnull=False).exists()
+
+
+def team_closed_message(team_code):
+    return f"Team {team_code} is no longer taking new members."
+
+
 class JoinTeamForm(forms.Form):
     team_code = forms.CharField()
 
@@ -504,6 +516,10 @@ class JoinTeamForm(forms.Form):
         if team.applications.count() >= Team.MAX_MEMBERS:
             self._add_failed_attempt()
             raise forms.ValidationError(_(f"Team {team_code} is full."))
+
+        if team_is_reviewed(team):
+            self._add_failed_attempt()
+            raise forms.ValidationError(team_closed_message(team_code))
 
         return team_code
 

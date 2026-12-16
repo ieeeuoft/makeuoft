@@ -680,6 +680,20 @@ class JoinTeamFormTestCase(SetupUserMixin, TestCase):
         form = JoinTeamForm(data={"team_code": self.team.team_code})
         self.assertTrue(form.is_valid())
 
+    def test_team_already_reviewed(self):
+        """
+        Teams are reviewed together, so nobody can join once a member's application
+        has been reviewed, even before decisions are sent
+        """
+        application = self._apply_as_user(self.user, self.team)
+        self._review(application=application, decision_sent_date=None)
+
+        form = JoinTeamForm(data={"team_code": self.team.team_code})
+        self.assertFalse(form.is_valid())
+        self.assertIn(
+            "Team AAAAA is no longer taking new members.", form.errors["team_code"]
+        )
+
     def test_team_code_ignores_case_and_spaces(self):
         form = JoinTeamForm(data={"team_code": " aa aAa "})
         self.assertTrue(form.is_valid(), msg=form.errors)

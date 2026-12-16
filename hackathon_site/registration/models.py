@@ -30,7 +30,9 @@ def resume_upload_path(instance, filename):
 
 
 class Team(models.Model):
-    team_code = models.CharField(max_length=5, default=_generate_team_code, null=False)
+    team_code = models.CharField(
+        max_length=5, default=_generate_team_code, null=False, unique=True
+    )
 
     created_at = models.DateTimeField(auto_now_add=True, null=False)
     updated_at = models.DateTimeField(auto_now=True, null=False)

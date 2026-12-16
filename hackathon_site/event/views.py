@@ -25,7 +25,12 @@ from hackathon_site.utils import (
     strftime,
 )
 from event.forms import InterestForm
-from registration.forms import JoinTeamForm, SignInForm
+from registration.forms import (
+    JoinTeamForm,
+    SignInForm,
+    team_closed_message,
+    team_is_reviewed,
+)
 from registration.models import Team as RegistrationTeam, User, Application
 
 from event.models import Team as EventTeam, InterestSubmission, UserActivity
@@ -170,6 +175,10 @@ class DashboardView(LoginRequiredMixin, FormView):
             other_members = new_team.applications.exclude(pk=application.pk)
             if other_members.count() >= RegistrationTeam.MAX_MEMBERS:
                 form.add_error("team_code", f"Team {team_code} is full.")
+                return self.form_invalid(form)
+
+            if team_is_reviewed(new_team):
+                form.add_error("team_code", team_closed_message(team_code))
                 return self.form_invalid(form)
 
             application.team = new_team
