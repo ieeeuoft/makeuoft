@@ -1,0 +1,12 @@
+{# Inline icons in the site's 2px-stroke style: {{ icon("arrow-right") }} #}
+{% macro icon(name, class="icon") -%}
+<svg class="{{ class }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+{%- if name == "arrow-right" %}<path d="M3 12h17m-7-7 7 7-7 7"/>
+{%- elif name == "arrow-left" %}<path d="M21 12H4m7-7-7 7 7 7"/>
+{%- elif name == "arrow-down" %}<path d="M12 3v17m-7-7 7 7 7-7"/>
+{%- elif name == "external" %}<path d="M7 17 17 7M8 7h9v9"/>
+{%- elif name == "chevron-down" %}<path d="m6 9 6 6 6-6"/>
+{%- elif name == "play" %}<path d="M7 4.5v15L19.5 12z"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}

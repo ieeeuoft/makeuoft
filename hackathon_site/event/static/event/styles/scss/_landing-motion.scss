@@ -4,7 +4,7 @@
         .overview,
         .weekend,
         .showcase {
-            transition: background-color 0.65s ease-in-out;
+            transition: background-color $slow ease-in-out;
         }
         &[data-section="about"] .overview {
             background-color: #d4f2fc;
@@ -27,21 +27,6 @@
     bottom: calc(var(--skyline) * 0.72);
     right: 0;
     z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid #a7cbe6;
-    border-radius: 50%;
-    background: #ffffffbb;
-    color: $blue;
-    svg {
-        width: 18px;
-        fill: currentColor;
-    }
-    &:hover {
-        background: white;
-    }
     .play {
         display: none;
     }
@@ -162,7 +147,7 @@
 }
 .intro h1 path {
     stroke-dasharray: 260;
-    animation: draw-accent 0.65s 0.2s ease-out backwards;
+    animation: draw-accent $slow 0.2s ease-out backwards;
 }
 @keyframes draw-accent {
     from {
@@ -188,7 +173,7 @@
     width: 13%;
     height: 80%;
     fill: none;
-    stroke: #85c2ef;
+    stroke: $trace;
     stroke-width: 5;
     use {
         stroke: $gold;
@@ -216,7 +201,7 @@
     overflow: hidden;
 }
 .lcd-board.typing {
-    animation: lcd-start 0.65s ease-out;
+    animation: lcd-start $slow ease-out;
 }
 @keyframes lcd-start {
     from {
@@ -245,7 +230,7 @@
     width: 0.55em;
     height: 1em;
     background: currentColor;
-    animation: caret 0.65s steps(2) infinite;
+    animation: caret $slow steps(2) infinite;
 }
 @keyframes caret {
     50% {
@@ -337,7 +322,7 @@
 }
 .faq-card[open] .faq-answer,
 .gallery img:not([hidden]) {
-    animation: fade-in 0.28s ease-out;
+    animation: fade-in $base ease-out;
 }
 @keyframes fade-in {
     from {

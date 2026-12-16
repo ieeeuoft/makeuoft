@@ -1,25 +1,11 @@
-$lake: #e2f7fc;
-$deep-blue: #035e8a;
-$midnight: #003650;
-$sunlight: #ffdf83;
-$workbench: #fff1c6;
-$amber: #f0ab3a;
-
 .home {
     background: $lake;
-
-    // Shared with the masthead as the illustrated edges pass under it.
+    // landing.js switches the bar between scene colours as the edges pass under it.
     .masthead {
-        --harbour: #{$harbour};
-        --lake: #{$lake};
-        --blue: #{$deep-blue};
-        --midnight: #{$midnight};
-        --sunlight: #{$sunlight};
-        --workbench: #{$workbench};
-        --amber: #{$amber};
+        transition: background-color $base $ease;
     }
     :is(.hero, .weekend) :focus-visible {
-        outline-color: #ffda78;
+        outline-color: $gold-200;
     }
 }
 
@@ -44,40 +30,46 @@ $amber: #f0ab3a;
             #3196b9 53%,
             transparent 100%
         ),
-        linear-gradient(112deg, #093f77 5%, #075e8a 48%, #48a0af);
-    &::before,
+        $hero-gradient;
     &::after {
         content: "";
         pointer-events: none;
         position: absolute;
-        inset: 0;
+        inset: auto 0 -1px;
         z-index: -1;
-    }
-    &::before {
-        background: radial-gradient(circle at 12px 36px, #fff9 1px, transparent 1.6px)
-                center / 181px 243px,
-            radial-gradient(circle at 20px 56px, #ffecab 1px, transparent 1.5px) center /
-                317px 189px,
-            linear-gradient(#b5edff12 1px, transparent 1px) center top/44px 44px,
-            linear-gradient(90deg, #b5edff12 1px, transparent 1px) center top/44px 44px;
-        mask-image: linear-gradient(transparent, black 24%, black 78%, transparent);
-    }
-    &::after {
-        background: url("../../images/toronto.svg") center bottom / 100% 100% no-repeat;
-        top: auto;
         height: var(--skyline);
-        bottom: -1px;
+        background: url("../../images/toronto.svg") center bottom / 100% 100% no-repeat;
     }
     .eyebrow,
     .event-info svg {
-        color: #ffda78;
+        color: $gold-200;
     }
     .learn {
         color: white;
         &:hover {
-            color: #ffda78;
+            color: $gold-200;
         }
     }
+}
+// Stars and a faint grid over the harbour gradient, shared with the sign-in art.
+.hero::before,
+.harbour-art::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 12px 36px, #fff9 1px, transparent 1.6px)
+            center / 181px 243px,
+        radial-gradient(circle at 20px 56px, #ffecab 1px, transparent 1.5px) center /
+            317px 189px,
+        linear-gradient(#b5edff12 1px, transparent 1px) center top/44px 44px,
+        linear-gradient(90deg, #b5edff12 1px, transparent 1px) center top/44px 44px;
+    mask-image: linear-gradient(transparent, black 24%, black 78%, transparent);
+}
+// The maker board on the dark harbour scenes.
+.hero,
+.harbour-art {
     .board {
         .stars-cool {
             color: #dcfcff;
@@ -115,7 +107,7 @@ $amber: #f0ab3a;
     span {
         position: relative;
         display: table;
-        color: #ffcf5c;
+        color: $gold-300;
         letter-spacing: -0.065em;
     }
     svg {
@@ -130,15 +122,16 @@ $amber: #f0ab3a;
 .tagline {
     font-size: clamp(23px, 2.18vw, 32px);
     font-weight: 800;
-    letter-spacing: -0.035em;
+    line-height: $leading-display;
+    letter-spacing: $tracking-heading;
 }
 .event-info {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 21px;
     font-size: clamp(15px, 1.23vw, 18px);
-    font-weight: 650;
-    color: #e1f6ff;
+    font-weight: 700;
+    color: $on-dark;
     margin: clamp(8px, 3vh - 10px, 16px) 0 clamp(14px, 8vh - 36px, 34px);
     span {
         display: flex;
@@ -153,25 +146,19 @@ $amber: #f0ab3a;
     flex-wrap: wrap;
     .colorBtn {
         min-height: 56px;
-        background: $gold;
-        color: $ink;
-        font-size: 18px;
+        font-size: $text-lg;
         padding: 0 28px;
         gap: 24px;
-        box-shadow: 0 4px 0 #dc9016, 0 8px 15px #58390013;
-        &::after {
-            content: "→";
-            font: normal 25px/1 Arial;
-        }
-        &:hover {
-            background: #ffcd5c;
+        .icon {
+            width: 24px;
+            height: 24px;
         }
     }
 }
 .availability {
-    font-weight: 600;
-    font-size: 14px;
-    color: #f0faff;
+    font-weight: 700;
+    font-size: $text-sm;
+    color: $on-dark;
     margin-top: clamp(9px, 3vh - 9px, 17px);
 }
 .board {
@@ -182,7 +169,7 @@ $amber: #f0ab3a;
     margin-left: -6%;
 }
 .block {
-    padding-block: clamp(54px, 6vw, 90px);
+    padding-block: $section-pad;
 }
 
 // Each scene shares its edge colours with the neighbouring illustration.
@@ -218,20 +205,18 @@ $amber: #f0ab3a;
     }
     .eyebrow,
     a {
-        color: #ffda78;
+        color: $gold-200;
     }
-    a:hover,
-    .learn:focus-visible {
-        background: transparent;
+    a:hover {
         color: white;
     }
     .duo p:not(.eyebrow) {
-        color: #e1f6ff;
+        color: $on-dark;
     }
     .countdown {
         color: $ink;
-        background: #e1f6ff;
-        box-shadow: 0 7px 0 #67b8d7, 0 18px 36px #00274350;
+        background: $on-dark;
+        @include ledge(#67b8d7, 7px, 0 18px 36px #00274350);
         p:last-child {
             color: $ink;
         }
@@ -239,8 +224,9 @@ $amber: #f0ab3a;
 }
 .showcase {
     background: linear-gradient($sunlight, transparent 46%, $workbench) #ffe7a2;
+    // $blue falls under 4.5:1 on the sunlight, so the eyebrow darkens here.
     .eyebrow {
-        color: #114f79;
+        color: $blue-700;
     }
     .block {
         padding-block: clamp(16px, 2.5vw, 46px) clamp(30px, 4vw, 66px);
@@ -253,90 +239,58 @@ $amber: #f0ab3a;
     align-items: center;
 }
 .duo p:not(.eyebrow) {
-    font-size: 18px;
-    color: #38526e;
+    font-size: $text-lg;
+    color: $muted-strong;
 }
 .duo .learn {
     margin-top: 15px;
-    padding: 0;
 }
 .signup-panel {
     background: white;
     position: relative;
     border: 1px solid $line;
-    border-radius: 17px;
-    box-shadow: 0 8px 28px #1a508712;
+    border-radius: $radius-panel;
+    box-shadow: $shadow-md;
     margin-top: 18px;
-    max-width: 850px;
     summary {
         padding: 19px 30px;
-        font-size: 19px;
+        border-radius: $radius-panel;
+    }
+    // Styled like the countdown heading.
+    .panel-title {
+        font-size: $text-2xl;
+        line-height: $leading-display;
+        letter-spacing: $tracking-heading;
     }
     .enhanced &:not([open]):not(:target) {
         display: none;
     }
+    .colorBtn {
+        margin-top: 4px;
+    }
 }
 .interest-body {
     padding: 0 30px 30px;
-}
-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    list-style: none;
-    font-weight: 800;
-    gap: 20px;
-}
-summary::-webkit-details-marker {
-    display: none;
-}
-.faq-arrow {
-    height: 12px;
-    width: 12px;
-    border-right: 2px solid $blue;
-    border-bottom: 2px solid $blue;
-    transform: rotate(45deg);
-    flex-shrink: 0;
-    margin: 0 4px;
-    transition: transform 0.2s;
-}
-[open] > summary .faq-arrow {
-    transform: rotate(225deg);
 }
 .lcd-definition {
     padding: 24px 0;
     position: relative;
 }
 .lcd-board {
-    border-radius: 16px;
+    border-radius: $radius-card;
     position: relative;
     padding: 7%;
     background: radial-gradient(
             circle at 4% 8%,
             #30466a 1%,
-            #ffbf41 1.15% 1.9%,
+            $gold 1.15% 1.9%,
             transparent 2%
         ),
-        radial-gradient(
-            circle at 96% 8%,
-            #30466a 1%,
-            #ffbf41 1.15% 1.9%,
-            transparent 2%
-        ),
-        radial-gradient(
-            circle at 4% 92%,
-            #30466a 1%,
-            #ffbf41 1.15% 1.9%,
-            transparent 2%
-        ),
-        radial-gradient(
-            circle at 96% 92%,
-            #30466a 1%,
-            #ffbf41 1.15% 1.9%,
-            transparent 2%
-        ),
+        radial-gradient(circle at 96% 8%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
+        radial-gradient(circle at 4% 92%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
+        radial-gradient(circle at 96% 92%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
         linear-gradient(140deg, #399ada, #1467ae);
-    box-shadow: 0 7px 0 #0c4f8c, 0 20px 30px #13457c26;
+    @include ledge(#0c4f8c, 7px, 0 20px 30px #13457c26);
     transform: rotate(2deg);
     &::before {
         content: "";
@@ -352,7 +306,7 @@ summary::-webkit-details-marker {
     font: clamp(15px, 1.55vw, 21px) / 1.3 $mono;
     background: radial-gradient(#6fcaff21 1px, transparent 1px) center/4px 4px, #0a294b;
     border: 8px solid #11203b;
-    border-radius: 10px;
+    border-radius: $radius-control;
     padding: 6%;
     color: #b2ecff;
     strong {
@@ -365,50 +319,24 @@ summary::-webkit-details-marker {
     }
     p[data-lcd-typewriter] {
         margin-top: 1em;
-        color: #ffcf65;
+        color: $gold-300;
         font-size: 1em;
         min-height: 2.6em;
-    }
-}
-.sr-only {
-    position: absolute;
-    clip-path: inset(50%);
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-}
-.hackathonStats {
-    padding: 8px 0 clamp(42px, 5vw, 82px);
-    .section {
-        margin: auto;
-    }
-    h3 {
-        letter-spacing: -0.035em;
-        font-size: clamp(24px, 2.5vw, 35px);
-    }
-    &-stat dd {
-        border-color: $ink;
-        background: linear-gradient(#0a1c37, #112e53);
-        border-radius: 9px;
-        box-shadow: 0 4px 0 #99b8d4;
-    }
-    dt {
-        font-weight: 700;
     }
 }
 .countdown {
     padding: 38px clamp(10px, 2vw, 20px);
     text-align: center;
-    border-radius: 22px;
+    border-radius: $radius-panel;
     h3 {
-        font-size: 23px;
+        font-size: $text-2xl;
     }
     .timer {
         display: flex;
         justify-content: center;
         gap: 3%;
         margin: 24px auto;
-        color: #3d5a7b;
+        color: $muted-strong;
         font-weight: 700;
         font-size: clamp(12px, 1.3vw, 15px);
         container-type: inline-size;
@@ -417,7 +345,7 @@ summary::-webkit-details-marker {
         display: none;
     }
     p:last-child {
-        font-size: 15px;
+        font-size: $text-ui;
     }
 }
 .faq-panel {
@@ -434,9 +362,6 @@ summary::-webkit-details-marker {
         opacity: 0.19;
         z-index: -1;
     }
-    h2 {
-        margin-bottom: 42px;
-    }
 }
 .faq-grid,
 .faq-column,
@@ -450,26 +375,29 @@ summary::-webkit-details-marker {
     grid-template-columns: 1fr 1fr;
 }
 .faq-card {
-    border-radius: 13px;
+    border-radius: $radius-card;
     background: #0c4b6b;
     border: 1px solid #4384a2;
+    transition: border-color $fast $ease;
     summary {
         min-height: 76px;
         padding: 15px 23px;
+        // Concentric with the card, so the focus ring follows its corners.
+        border-radius: $radius-card - 1px;
     }
     summary:hover {
-        color: #ffda85;
+        color: $gold-200;
     }
     .faq-arrow {
-        border-color: #ffcc64;
+        color: $gold-300;
     }
     &[open] {
-        border-color: #ffc256;
+        border-color: $gold;
     }
 }
 .faq-answer {
     padding: 0 23px 23px;
-    color: #e1efff;
+    color: $on-dark;
 }
 .media-grid {
     iframe,
@@ -477,7 +405,7 @@ summary::-webkit-details-marker {
     .video-cover {
         width: 100%;
         aspect-ratio: 16/10;
-        border-radius: 18px;
+        border-radius: $radius-card;
         border: 0;
         background: $paper;
         overflow: hidden;
@@ -489,71 +417,37 @@ summary::-webkit-details-marker {
         height: 100%;
         object-fit: cover;
     }
-    button {
+    .gallery .icon-btn {
         position: absolute;
         bottom: 18px;
         right: 18px;
-        width: 44px;
-        height: 44px;
-        font: 24px Arial;
-        border: none;
-        border-radius: 50%;
-        background: white;
         &:first-of-type {
             right: 70px;
         }
-        &:hover {
-            background: $gold;
-        }
     }
 }
-footer {
-    padding-bottom: 28px;
-    background: $amber;
-    .eyebrow,
-    a {
-        color: $ink;
+.video-cover {
+    display: grid;
+    place-items: center;
+    color: $ink;
+    text-decoration: none;
+    img {
+        filter: brightness(0.72);
     }
-    a:hover {
-        text-decoration-thickness: 2px;
-    }
-    &::before {
-        content: "";
-        display: block;
-        height: clamp(44px, 6vw, 110px);
-        margin-top: -1px;
-        margin-bottom: 28px;
-        background: $workbench;
-        clip-path: ellipse(65% 96% at 37% 0%);
-    }
-}
-.footer-main,
-.credits,
-.socials {
-    display: flex;
-    gap: 18px 32px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-.footer-main {
-    justify-content: space-between;
-    padding-bottom: 36px;
-    div:first-child a {
-        font-size: clamp(23px, 3vw, 42px);
-        letter-spacing: -0.04em;
-        color: $ink;
-        text-decoration: none;
-        &:hover {
-            text-decoration: underline;
-        }
-    }
-}
-.credits {
-    border-top: 1px solid #0d285137;
-    padding-top: 24px;
-    font-size: 14px;
     span {
-        margin-right: auto;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        color: $ink;
+        border-radius: $radius-control;
+        padding: 13px 21px;
+        transition: background-color $fast $ease, transform $fast $ease;
+    }
+    &:hover span {
+        background: $gold;
+        transform: $lift;
     }
 }
 @media (max-width: 990px) {
@@ -579,14 +473,14 @@ footer {
         --top-gap: clamp(5px, 10vh - 49px, 24px);
     }
     .tagline {
-        font-size: 23px;
+        font-size: $text-2xl;
     }
     .actions .colorBtn {
         min-height: 48px;
     }
     .event-info {
         gap: 4px 15px;
-        font-size: 15px;
+        font-size: $text-ui;
     }
 }
 @media (max-width: 659px), (max-width: 780px) and (min-height: 760px) {
@@ -624,8 +518,8 @@ footer {
         justify-content: center;
         align-items: center;
     }
-    .eyebrow {
-        font-size: 12px;
+    .intro .eyebrow {
+        font-size: $text-xs;
     }
     .event-info {
         margin: clamp(6px, 2vh - 5px, 12px) 0 clamp(10px, 5vh - 20px, 23px);
@@ -633,12 +527,12 @@ footer {
     }
     .actions .colorBtn {
         min-height: 49px;
-        font-size: 16px;
+        font-size: $text-md;
         padding: 0 19px;
         gap: 12px;
     }
     .actions .learn {
-        font-size: 15px;
+        font-size: $text-ui;
         gap: 5px;
     }
     .board {
@@ -657,7 +551,7 @@ footer {
         gap: 28px;
     }
     .duo p:not(.eyebrow) {
-        font-size: 16px;
+        font-size: $text-md;
     }
     .lcd-definition {
         max-width: 440px;
@@ -666,6 +560,9 @@ footer {
     }
     .signup-panel summary {
         padding: 18px;
+    }
+    .signup-panel .panel-title {
+        font-size: $text-xl;
     }
     .interest-body {
         padding: 0 18px 20px;
@@ -677,14 +574,11 @@ footer {
     .faq-card summary {
         min-height: 64px;
     }
-    .hackathonStats-stat dt {
-        top: 145%;
-    }
     .tagline {
         font-size: clamp(19px, 5.6vw, 23px);
     }
     .countdown h3 {
-        font-size: 20px;
+        font-size: $text-xl;
     }
 }
 @media (max-width: 410px) {
@@ -697,9 +591,6 @@ footer {
     }
     .actions .colorBtn {
         padding-inline: 14px;
-    }
-    .actions .learn {
-        padding: 0;
     }
 }
 
@@ -726,13 +617,13 @@ footer {
         font-size: clamp(34px, min(6.1vw, 10vh - 3px), 56px);
     }
     .intro .eyebrow {
-        font-size: 12px;
+        font-size: $text-xs;
     }
     .event-info {
         flex-direction: row;
         margin: 5px 0 10px;
         gap: 2px 12px;
-        font-size: 14px;
+        font-size: $text-sm;
     }
     .availability {
         margin-top: 6px;
@@ -744,28 +635,11 @@ footer {
         .colorBtn,
         .learn {
             min-height: 44px;
-            font-size: 15px;
+            font-size: $text-ui;
             gap: 6px;
         }
         .colorBtn {
             padding-inline: 14px;
         }
-    }
-}
-.video-cover {
-    display: grid;
-    place-items: center;
-    img {
-        filter: brightness(0.72);
-    }
-    span {
-        position: relative;
-        background: white;
-        color: $ink;
-        border-radius: 12px;
-        padding: 13px 21px;
-    }
-    &:hover span {
-        background: $gold;
     }
 }

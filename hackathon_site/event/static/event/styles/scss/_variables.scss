@@ -1,46 +1,167 @@
-$colors: (
-    font: #333,
-    white: #fff,
-    primary: #2b7bbc,
-    secondary: #f0ab3a,
-    light: #f6b94a,
-    dark: #333,
-    error: #b00020,
-    success: #0b890b,
-    primaryOnHover: #08529c,
-    secondaryOnHover: #d2a300,
-    errorOnHover: #870000,
-    successOnHover: #1d7521,
-    backgroundColor: #ddeeff,
-    errorBackground: #eed6da,
-    successBackground: #e4f1e4,
-    info: #044f9b,
-    infoBackground: #cfe1f1,
-    warning: #af5e00,
-    warningBackground: #e7d2b9,
-);
+// Design tokens: the one source of truth for colour, type, shape, depth and motion.
+// Imported first by styles.scss. Keep colours as 6-digit hex.
 
-$fonts: (
-    body: "Nunito",
-    header: "Montserrat",
-);
+// ---------- Colour: brand ----------
+$ink: #0d2851;
+$ink-deep: #061933;
+$blue: #106cb5;
+$blue-600: #085694; // filled hover
+$blue-700: #064477; // link hover, dark blue text
+$gold: #ffbf3e;
+$gold-300: #ffcf5c; // gold hover and highlights
+$gold-200: #ffda78; // accent text and focus on dark backgrounds
+$gold-ledge: #dc9016;
 
-$font-sizes: (
-    xl: 20px,
-    lg: 18px,
-    md: 16px,
-    sm: 14px,
-    xs: 12px,
-);
+// ---------- Colour: surfaces, lines and text ----------
+$line: #c4ddef;
+$line-strong: #9bb6ce; // control borders
+$paper: #eef8ff;
+$page: #e4f5fc;
+$page-grid: #4696ce10;
+$tint: #e2f3ff;
+$muted: #48617d;
+$muted-strong: #375471;
+$subtle: #60748b;
+$on-dark: #e1f6ff;
+$trace: #85c2ef; // circuit wires
 
-@function color($color-name) {
-    @return map-get($colors, $color-name); //(name of map, key)
+// ---------- Colour: feedback ----------
+$focus: #0274cd;
+$danger: #ad1537;
+$danger-600: #8b1934;
+$danger-bg: #f7e3e7;
+$success: #155840;
+$success-bg: #e0f6ee;
+$warning: #614103;
+$warning-bg: #fff4d6;
+$info: $ink;
+$info-bg: $paper;
+
+// ---------- Colour: landing scenes ----------
+// landing.js reads these runtime properties to blend the masthead, and the
+// illustrations share the same edge colours.
+$harbour: #07537d;
+$lake: #e2f7fc;
+$deep-blue: #035e8a;
+$midnight: #003650;
+$sunlight: #ffdf83;
+$workbench: #fff1c6;
+$amber: #f0ab3a;
+$hero-gradient: linear-gradient(112deg, #093f77 5%, #075e8a 48%, #48a0af);
+
+// ---------- Type ----------
+$font: Manrope, Arial, sans-serif;
+$mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+$text-xs: 12px;
+$text-sm: 14px;
+$text-ui: 15px;
+$text-md: 16px;
+$text-lg: 18px;
+$text-xl: 20px;
+$text-2xl: 23px;
+$h2-section: clamp(32px, 3.5vw, 48px);
+$h2-inner: clamp(23px, 2.3vw, 30px);
+$tracking-heading: -0.045em;
+$tracking-mono: 0.11em;
+$leading-display: 1.14;
+
+// ---------- Shape ----------
+$radius-chip: 8px;
+$radius-control: 10px;
+$radius-card: 16px;
+$radius-panel: 22px;
+
+// ---------- Depth ----------
+$shadow-sm: 0 4px 16px #14487a19;
+$shadow-md: 0 8px 26px #14487a10;
+$shadow-lg: 0 16px 46px #14487a10;
+
+// ---------- Motion ----------
+$fast: 0.18s;
+$base: 0.28s;
+$slow: 0.65s;
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+$lift: translateY(-2px);
+
+// ---------- Space ----------
+$wrap: min(86%, 1190px);
+$wrap-narrow: 90%;
+$section-pad: clamp(54px, 6vw, 90px);
+$heading-gap: 25px;
+
+:root {
+    --ink: #{$ink};
+    --blue: #{$blue};
+    --gold: #{$gold};
+    --line: #{$line};
+    --paper: #{$paper};
+    --focus: #{$focus};
+    --danger: #{$danger};
+    --harbour: #{$harbour};
+    --lake: #{$lake};
+    --deep-blue: #{$deep-blue};
+    --midnight: #{$midnight};
+    --sunlight: #{$sunlight};
+    --workbench: #{$workbench};
+    --amber: #{$amber};
+    --font: #{$font};
+    --mono: #{inspect($mono)};
+    --radius-control: #{$radius-control};
+    --radius-card: #{$radius-card};
+    --ease: #{$ease};
 }
 
-@function font($fonts-name) {
-    @return map-get($fonts, $fonts-name); //(name of map, key)
+// ---------- Mixins ----------
+@mixin grid-paper {
+    background-color: $page;
+    background-image: linear-gradient($page-grid 1px, transparent 1px),
+        linear-gradient(90deg, $page-grid 1px, transparent 1px);
+    background-size: 36px 36px;
+    background-position: center top;
 }
 
-@function size($size) {
-    @return map-get($font-sizes, $size); //(name of map, key)
+// The lead and pad that mark an eyebrow; $side is the side the lead runs from.
+@mixin eyebrow-mark($side: left) {
+    content: "";
+    flex-shrink: 0;
+    width: 38px;
+    height: 10px;
+    @if $side == left {
+        background: linear-gradient(currentColor, currentColor)
+                left
+                center /
+                90%
+                2px
+                no-repeat,
+            radial-gradient(circle at 33px 50%, currentColor 4px, transparent 5px);
+    } @else {
+        background: linear-gradient(currentColor, currentColor)
+                right
+                center /
+                90%
+                2px
+                no-repeat,
+            radial-gradient(circle at 5px 50%, currentColor 4px, transparent 5px);
+    }
+}
+
+@mixin visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+// The design's signature hard offset shadow, with an optional soft shadow below it.
+@mixin ledge($colour, $depth: 4px, $soft: null) {
+    @if $soft {
+        box-shadow: 0 $depth 0 $colour, $soft;
+    } @else {
+        box-shadow: 0 $depth 0 $colour;
+    }
 }

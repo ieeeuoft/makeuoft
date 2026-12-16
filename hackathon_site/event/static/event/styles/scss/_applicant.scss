@@ -1,12 +1,18 @@
+// Inner pages: form and status shells, dashboards and staff tools.
 .form-shell,
-.ombreBackground,
-.backgroundColorDashboard {
-    padding-block: clamp(40px, 6vw, 90px);
+.page-shell {
+    padding-block: $section-pad;
 }
-.ombreBackground > .container,
-.backgroundColorDashboard > .container {
-    width: min(91%, 900px);
-    margin: auto;
+.page-shell {
+    max-width: 1080px;
+    .borderTopDiv {
+        max-width: none;
+        margin: 0;
+        padding: clamp(22px, 3vw, 36px);
+    }
+    > .borderTopDiv + .borderTopDiv {
+        margin-top: 24px;
+    }
 }
 .loginDiv,
 .borderTopDiv {
@@ -15,35 +21,31 @@
     padding: clamp(23px, 4vw, 56px);
     background: white;
     border: 1px solid $line;
-    border-radius: 22px;
-    box-shadow: 0 16px 46px #14487a10;
-    overflow-wrap: anywhere;
-    & + .borderTopDiv {
-        margin-top: 24px;
-    }
+    border-radius: $radius-panel;
+    box-shadow: $shadow-lg;
+    overflow-wrap: break-word;
 }
 .formH1 {
-    font-size: clamp(32px, 3.5vw, 48px);
-    margin: 10px 0 24px;
+    font-size: $h2-section;
+    margin: 12px 0 $heading-gap;
 }
 .formH2,
 .application h2 {
-    font-size: clamp(23px, 2.3vw, 30px);
+    font-size: $h2-inner;
     margin: 0 0 14px;
 }
 .formH3 {
-    font-size: 20px;
+    font-size: $text-xl;
     margin: 0 0 12px;
 }
-.ombreBackground .formH1:first-child:before {
-    content: "MakeUofT 2027";
-    display: block;
-    font: 700 14px/1 $mono;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: $blue;
-    margin-bottom: 14px;
+.flash {
+    margin-top: 24px;
+    .banner {
+        margin: 0 0 10px;
+    }
 }
+
+// The sign-in pages share the hero's harbour art.
 .split {
     display: grid;
     grid-template-columns: 1.16fr 1fr;
@@ -55,12 +57,34 @@
         min-width: 0;
     }
     .landingImg {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
         display: grid;
         place-items: center;
-        background: radial-gradient(#f2fbff, #cfebff);
-        padding: 12%;
-        img {
-            width: 100%;
+        padding: 10% 5% 32%;
+        background: radial-gradient(
+                ellipse 70% 50% at 55% 42%,
+                #60c5dc,
+                #3196b9 53%,
+                transparent 100%
+            ),
+            $hero-gradient;
+        &::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            aspect-ratio: 5.76;
+            background: url("../../images/toronto.svg") center bottom / 100% 100%
+                no-repeat;
+        }
+        .board {
+            width: 108%;
+            max-width: none;
+            margin: 0 -4%;
         }
     }
     button[type="submit"] {
@@ -74,16 +98,21 @@
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px 24px;
+    gap: 4px 24px;
 }
 .loginLink {
-    margin: 18px auto 0;
+    margin: 14px auto 0;
 }
 .form-content .center {
-    font-size: 14px;
+    font-size: $text-sm;
     text-align: center;
     margin-top: 14px;
 }
+.status-content {
+    color: $muted-strong;
+}
+
+// ---------- Fields ----------
 .fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -96,30 +125,23 @@
     > .m6 {
         grid-column: span 1;
     }
-    .input-field {
-        display: flex;
-        flex-direction: column;
+    > .input-field {
         align-self: end;
-        gap: 7px;
-        margin: 0;
-    }
-    label {
-        font-weight: 700;
-        line-height: 1.45;
-        font-size: 15px;
-    }
-    label:has(input[type="checkbox"]) {
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
-        font-weight: 500;
-        cursor: pointer;
     }
     .input-field:has(:required) > label::after,
     label:has(input[type="checkbox"]:required) > span::after {
         content: " *";
-        color: #ab2346;
+        color: $danger;
     }
+}
+.check-field label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-weight: 500;
+    line-height: 1.45;
+    font-size: $text-ui;
+    cursor: pointer;
     input[type="checkbox"] {
         accent-color: $blue;
         min-width: 20px;
@@ -128,31 +150,38 @@
     }
 }
 .input-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin: 0;
     label {
         order: -1;
+        font-weight: 700;
+        line-height: 1.45;
+        font-size: $text-ui;
     }
     input:not([type="hidden"]),
     textarea,
     select {
         width: 100%;
         max-width: 100%;
-        border: 1px solid #9bb6ce;
+        border: 1px solid $line-strong;
         color: $ink;
         min-height: 49px;
         background: #fbfdff;
-        border-radius: 9px;
+        border-radius: $radius-control;
         padding: 10px 13px;
         line-height: 1.45;
+        transition: border-color $fast $ease;
         &:focus {
-            outline: 3px solid #a3d9ff;
             border-color: $blue;
         }
         &[aria-invalid="true"] {
-            border-color: #b21c3b;
+            border-color: $danger;
             background: #fff9fa;
         }
         &::placeholder {
-            color: #60748b;
+            color: $subtle;
         }
     }
     textarea {
@@ -172,30 +201,35 @@
         padding: 8px 12px;
         background: $blue;
         color: white;
-        font-weight: bold;
-        border-radius: 7px;
+        font-weight: 700;
+        border-radius: $radius-chip;
         border: none;
         margin-right: 14px;
+        transition: background-color $fast $ease;
+    }
+    ::file-selector-button:hover {
+        background: $blue-600;
     }
 }
 .helper-text,
 .formFieldError,
 .formError {
-    font-size: 14px;
-    color: #48617d;
+    font-size: $text-sm;
+    color: $muted;
     line-height: 1.5;
 }
+// Password rules line up with the help text above them.
+.helper-text ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
 .formFieldError,
-.formError,
-.errorText {
-    color: #ad1537;
+.formError {
+    color: $danger;
     font-weight: 700;
 }
 .formError {
     margin-block: 12px;
-}
-.successText {
-    color: color(success);
 }
 .application {
     .loginDiv {
@@ -208,7 +242,7 @@
         padding: 18px 0;
     }
     .steps a {
-        font-size: 14px;
+        font-size: $text-sm;
     }
     h2 {
         border-top: 1px solid $line;
@@ -221,31 +255,32 @@
     .form-content form > .center {
         background: $paper;
         padding: 20px;
-        border-radius: 14px;
+        border-radius: $radius-card;
+        text-align: center;
         button {
             margin-top: 16px;
         }
     }
 }
 .banner {
-    border-radius: 10px;
+    border-radius: $radius-control;
     padding: 14px 18px;
     margin: 15px 0;
     &success {
-        background: #e0f6ee;
-        color: #155840;
+        background: $success-bg;
+        color: $success;
     }
     &error {
-        background: color(errorBackground);
-        color: color(error);
+        background: $danger-bg;
+        color: $danger;
     }
     &warning {
-        background: #fff4d6;
-        color: #614103;
+        background: $warning-bg;
+        color: $warning;
     }
     &info {
-        background: $paper;
-        color: $ink;
+        background: $info-bg;
+        color: $info;
     }
 }
 @media (max-width: 820px) {
@@ -277,56 +312,47 @@
         transform-origin: top left;
     }
 }
-@media (max-width: 400px) {
+@media (max-width: 360px) {
     .g-recaptcha {
         transform: scale(0.84);
     }
 }
-@media (max-width: 345px) {
-    .g-recaptcha {
-        transform: scale(0.72);
-    }
-}
 
+// ---------- Applicant dashboard ----------
 .applicant-dashboard {
-    max-width: 1080px;
-    padding-block: clamp(40px, 5vw, 72px);
-    .borderTopDiv {
-        max-width: none;
-        margin: 0;
-        padding: clamp(22px, 3vw, 36px);
-    }
-    .decision {
-        border-top: 5px solid $gold;
-    }
-    .decision .colorBtn,
-    .rsvp-actions {
+    .decision .colorBtn {
         margin-top: 22px;
     }
-    .rsvp-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 14px;
-        .colorBtn {
-            margin: 0;
-        }
+    .decision .button-row .colorBtn {
+        margin: 0;
     }
     .status {
         display: table;
         margin-bottom: 18px;
-        font-size: 14px;
-        color: #115293;
+        font-size: $text-sm;
         font-weight: 800;
-        background: #e2f3ff;
         padding: 5px 12px;
-        border-radius: 8px;
+        border-radius: $radius-chip;
+        color: $blue-700;
+        background: $tint;
+        &--accepted {
+            color: $success;
+            background: $success-bg;
+        }
+        &--waitlisted {
+            color: $warning;
+            background: $warning-bg;
+        }
+        &--rejected {
+            color: $danger;
+            background: $danger-bg;
+        }
     }
     .formH3 {
         margin-top: 24px;
     }
     .learn {
         margin-top: 12px;
-        padding: 0;
     }
     .dash-grid {
         display: grid;
@@ -349,7 +375,8 @@
         padding: 18px 0;
         line-height: 1.45;
     }
-    .team-code {
+    .team-code,
+    .checkin {
         margin: 8px 0 13px;
         padding: 12px 17px;
         display: flex;
@@ -358,21 +385,39 @@
         flex-wrap: wrap;
         justify-content: space-between;
         background: $paper;
-        border-radius: 11px;
-        border: 1px dashed #90b9df;
+        border-radius: $radius-control;
+        border: 1px dashed $line-strong;
+    }
+    .team-code {
         strong {
-            font: 700 24px $mono;
-            letter-spacing: 0.08em;
+            font: 700 #{$text-2xl} $mono;
+            letter-spacing: $tracking-mono;
             user-select: all;
         }
         button {
             background: white;
             padding: 9px;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: $radius-chip;
+            font-size: $text-sm;
             border: 1px solid $line;
             color: $blue;
             font-weight: 800;
+            transition: border-color $fast $ease, color $fast $ease;
+            &:hover {
+                border-color: $blue;
+                color: $blue-700;
+            }
+        }
+    }
+    .checkin {
+        flex-direction: column;
+        justify-content: center;
+        margin-block: 16px;
+        padding: 18px;
+        text-align: center;
+        canvas {
+            width: 150px;
+            height: 150px;
         }
     }
     .members {
@@ -390,9 +435,13 @@
         }
     }
     .leave {
-        color: #b31837;
-        font-size: 14px;
+        color: $danger;
+        font-size: $text-sm;
+        &:hover {
+            color: $danger-600;
+        }
     }
+    // The button lines up with the input below the label.
     .join {
         display: flex;
         align-items: flex-start;
@@ -402,7 +451,7 @@
             flex: 1 1 155px;
         }
         button {
-            margin-top: 26px;
+            margin-top: calc(#{$text-ui} * 1.45 + 7px + 1.5px);
         }
     }
     .with-board .board {
@@ -420,6 +469,7 @@
                 top: 50%;
                 transform: translateY(-50%);
                 max-height: 96%;
+                margin: 0;
             }
         }
     }
@@ -427,32 +477,49 @@
         .dash-grid {
             grid-template-columns: minmax(0, 1fr);
         }
-        .join button {
-            margin-top: 0;
-        }
-        .join {
-            align-items: flex-end;
-        }
     }
 }
 
-.backgroundColorDashboard {
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+// ---------- Staff tools ----------
+.table-scroll {
+    overflow-x: auto;
+}
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
     td,
     th {
         padding: 10px 5px;
         text-align: left;
         border-bottom: 1px solid $line;
     }
-    .borderTopDiv {
-        overflow: auto;
+    th {
+        font-weight: 800;
     }
-    .btn-group-sm {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
+}
+.tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin: 0 0 8px;
+    dt {
+        font: 700 #{$text-xs} $mono;
+        letter-spacing: $tracking-mono;
+        text-transform: uppercase;
+        color: $muted;
     }
+    dd {
+        margin: 0;
+        font-size: $text-2xl;
+        font-weight: 800;
+    }
+}
+.qr-video {
+    display: block;
+    width: 100%;
+    max-height: 250px;
+    margin: 10px auto 22px;
+    border: 1px dashed $line-strong;
+    border-radius: $radius-card;
+    background: $paper;
 }

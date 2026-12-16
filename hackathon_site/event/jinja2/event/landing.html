@@ -13,6 +13,8 @@
         <li><a href="{{ url('event:dashboard') }}">Dashboard</a></li>
     {% endif %}
 {% endblock %}
+{# Messages show in the interest panel. #}
+{% block messages %}{% endblock %}
 {% block badge %}
 <a id="mlh-trust-badge" href="https://mlh.io/seasons/2027/events" target="_blank" rel="noopener">
     <img src="{{ static('event/images/mlh-2027.svg') }}" alt="Major League Hacking 2027 Hackathon Season">
@@ -35,18 +37,18 @@
             <div class="actions">
                 {% if request.user.is_authenticated %}
                     {% if application is none and open %}
-                        <a class="colorBtn" href="{{ url('registration:application') }}">Continue Application</a>
+                        <a class="colorBtn colorBtn--gold" href="{{ url('registration:application') }}">Continue application{{ icon("arrow-right") }}</a>
                     {% else %}
-                        <a class="colorBtn" href="{{ url('event:dashboard') }}">Go to Dashboard</a>
+                        <a class="colorBtn colorBtn--gold" href="{{ url('event:dashboard') }}">Go to dashboard{{ icon("arrow-right") }}</a>
                     {% endif %}
                 {% elif open %}
-                    <a href="{{ url('registration:signup') }}" class="btn-small waves-effect waves-light colorBtn">Apply</a>
+                    <a href="{{ url('registration:signup') }}" class="colorBtn colorBtn--gold">Apply{{ icon("arrow-right") }}</a>
                 {% elif upcoming %}
-                    <a class="colorBtn" href="#updates">Get notified</a>
+                    <a class="colorBtn colorBtn--gold" href="#updates">Get notified{{ icon("arrow-right") }}</a>
                 {% else %}
-                    <a class="colorBtn" href="{{ url('event:login') }}">Applicant login</a>
+                    <a class="colorBtn colorBtn--gold" href="{{ url('event:login') }}">Applicant login{{ icon("arrow-right") }}</a>
                 {% endif %}
-                <a href="#about" class="learn">Learn more <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
+                <a href="#about" class="learn">Learn more{{ icon("arrow-down") }}</a>
             </div>
             {% if not request.user.is_authenticated %}
                 <p class="availability">
@@ -57,8 +59,8 @@
             {% endif %}
         </div>
         {% include "event/maker-board.html" %}
-        <button class="motion-toggle" type="button" hidden aria-label="Pause animations" title="Pause animations">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="play" d="M6 3v18l15-9z"/></svg>
+        <button class="motion-toggle icon-btn" type="button" hidden aria-label="Pause animations" title="Pause animations">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="pause" d="M9 5v14m6-14v14"/><path class="play" d="M7 4.5v15L19.5 12z"/></svg>
         </button>
     </div>
 </section>
@@ -67,14 +69,14 @@
     {% if upcoming %}
         {% set msgs = get_messages(request) %}
         <details class="wrap signup-panel" id="updates" {% if form.errors or msgs %}open data-feedback{% endif %}>
-            <summary><span>Register Your Interest</span><span class="faq-arrow"></span></summary>
+            <summary><span class="panel-title">Register your interest</span>{{ icon("chevron-down", "icon faq-arrow") }}</summary>
             <div class="interest-body">
                 {% for message in msgs %}<p class="banner bannersuccess" role="status">{{ message }}</p>{% endfor %}
                 {% if not msgs or form.errors %}
                 <p>We’ll email you when applications open. Fields marked with an asterisk are required.</p>
                 <form action="{{ url('event:index') }}#updates" method="post">
                     {{ csrf_input }}
-                    {% for error in form.non_field_errors() %}<p class="formError">{{ error }}</p>{% endfor %}
+                    {% include "event/form_errors.html" %}
                     <div class="fields">
                         {% for field in [form.first_name, form.last_name, form.email, form.phone_number, form.age, form.study_level, form.school, form.country] %}
                             {{ render_field(field, size="m6", show_help_text_as_label=field.name=='study_level') }}
@@ -128,7 +130,7 @@
             <h2>Weekend schedule</h2>
             <p>Join us in person at the Myhal Centre for Engineering Innovation &amp; Entrepreneurship, University of Toronto, St. George campus.</p>
             <p>We’ll post the full schedule here closer to the event.</p>
-            <a class="learn" href="https://maps.google.com/?q=Myhal+Centre+University+of+Toronto" target="_blank" rel="noopener">View on map ↗</a>
+            <a class="learn" href="https://maps.google.com/?q=Myhal+Centre+University+of+Toronto" target="_blank" rel="noopener">View on map{{ icon("external") }}</a>
         </div>
         <div class="countdown">
             <h3>MakeUofT 2027</h3>
@@ -150,7 +152,7 @@
             <h2 id="faq-title">Frequently asked questions</h2>
             {% macro question(title) %}
                 <details class="faq-card">
-                    <summary>{{ title }}<span class="faq-arrow" aria-hidden="true"></span></summary>
+                    <summary>{{ title }}{{ icon("chevron-down", "icon faq-arrow") }}</summary>
                     <div class="faq-answer">{{ caller() }}</div>
                 </details>
             {% endmacro %}
@@ -185,43 +187,22 @@
         <div class="media-grid">
             <a class="video-cover" href="https://www.youtube.com/watch?v=KPeTfGlh9DE">
                 <img loading="lazy" src="{{ static('event/images/gallery/TbeTufj.webp') }}" alt="">
-                <span>▶ &nbsp; Watch highlights</span>
+                <span>{{ icon("play") }}Watch highlights</span>
             </a>
             <div class="gallery" role="group" aria-label="Event photos" aria-live="polite">
                 {% include "event/photos.html" %}
-                <button type="button" aria-label="Previous photo">←</button>
-                <button type="button" aria-label="Next photo">→</button>
+                <button class="icon-btn" type="button" aria-label="Previous photo">{{ icon("arrow-left") }}</button>
+                <button class="icon-btn" type="button" aria-label="Next photo">{{ icon("arrow-right") }}</button>
             </div>
         </div>
     </div>
 </section>
 
 {% include "event/sponsors-board.html" %}
-
-<footer id="contact">
-    <div class="wrap">
-        <div class="footer-main">
-            <div>
-                <p class="eyebrow">Contact us</p>
-                <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
-            </div>
-            <div class="socials">
-                <a href="https://www.ieee.utoronto.ca">IEEE UofT</a>
-                <a href="https://www.instagram.com/ieee_uoft">Instagram</a>
-                <a href="https://www.facebook.com/makeuoft">Facebook</a>
-            </div>
-        </div>
-        <div class="credits">
-            <span>© 2020–2027 IEEE University of Toronto Student Branch</span>
-            <a href="https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md">MLH Code of Conduct</a>
-            <a href="https://github.com/ieeeuoft/hackathon-template/">Open source</a>
-        </div>
-    </div>
-</footer>
 {% endblock %}
 
 {% block scripts %}
 {% for script in ['js/landing', 'scripts/lcd-typewriter', 'js/stats-component', 'js/sponsors-data', 'js/sponsors-board'] %}
-<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-sponsors"></script>
+<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-consistency"></script>
 {% endfor %}
 {% endblock %}

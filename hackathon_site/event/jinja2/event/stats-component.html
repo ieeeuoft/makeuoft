@@ -1,6 +1,7 @@
 <section class="hackathonStats" aria-labelledby="hackathon-stats-title">
-        <div class="container section">
-            <h3 id="hackathon-stats-title">MakeUofT 2026 in numbers</h3>
+        <div class="wrap">
+            <p class="eyebrow">Last year</p>
+            <h2 id="hackathon-stats-title">MakeUofT 2026 in numbers</h2>
             <div class="hackathonStats-board">
                 <div class="hackathonStats-wiring" aria-hidden="true">
                     <span class="hackathonStats-bus"></span>
@@ -34,7 +35,7 @@
                         <div class="hackathonStats-stat hackathonStats-{{ name }}">
                             <dt>{{ name|capitalize }}</dt>
                             <dd>
-                                <span class="hackathonStats-value">{{ value }}</span>
+                                <span class="hackathonStats-value sr-only">{{ value }}</span>
                                 <span class="hackathonStats-digits" aria-hidden="true">
                                     {% for digit in value %}
                                         <span class="hackathonStats-digit" data-digit="{{ digit }}">

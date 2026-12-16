@@ -203,7 +203,7 @@ const landingMotion = (() => {
             [lake - skyline * 0.55, rgb("harbour")],
             [lake, rgb("lake")],
             [top(circuit), rgb("lake")],
-            [top(circuit) + circuit.offsetHeight, rgb("blue")],
+            [top(circuit) + circuit.offsetHeight, rgb("deep-blue")],
             [top(faq) - 36, rgb("midnight")],
             [top(sunrise) + sunrise.offsetHeight * 0.29, rgb("midnight")],
             [top(sunrise) + sunrise.offsetHeight * 0.54, rgb("amber")],
@@ -216,14 +216,15 @@ const landingMotion = (() => {
         ];
         markSection();
     }
+    // Switch halfway across each edge rather than mixing two scenes, which passes
+    // through muddy steel blues and olives. The stylesheet eases the switch.
     function headerColour(y) {
         const next = stops.findIndex(([position]) => position > y);
         if (next === -1) return stops[stops.length - 1][1];
         if (next === 0) return stops[0][1];
         const [start, from] = stops[next - 1];
         const [end, to] = stops[next];
-        const t = (y - start) / (end - start);
-        return from.map((value, i) => Math.round(value + (to[i] - value) * t));
+        return y - start < (end - start) / 2 ? from : to;
     }
 
     let lastColour;
@@ -232,7 +233,7 @@ const landingMotion = (() => {
         const background = "rgb(" + colour.join(",") + ")";
         if (background === lastColour) return;
         lastColour = background;
-        // Use relative luminance so the navigation stays legible mid-fade.
+        // Use relative luminance so the navigation stays legible on every scene.
         const [r, g, b] = colour.map((v) => {
             const c = v / 255;
             return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

@@ -1,3 +1,4 @@
+{% from "event/icons.html" import icon %}
 <section class="sponsorsBoard" id="sponsors" aria-labelledby="sponsors-title" data-base="{{ static('') }}">
     <div class="sponsorsBoard-rig">
         <div class="sponsorsBoard-stage">
@@ -6,8 +7,8 @@
                 <h2 class="sponsorsBoard-title" id="sponsors-title">Sponsors</h2>
                 <p class="sponsorsBoard-lede">Scroll to light up the board. Select a chip to visit a sponsor.</p>
                 <div class="sponsorsBoard-actions">
-                    <button class="sponsorsBoard-switch" type="button" hidden>Show all logos</button>
-                    <a class="sponsorsBoard-cta" href="mailto:{{ contact_email }}">Become a sponsor <span aria-hidden="true">↗</span></a>
+                    <button class="sponsorsBoard-switch colorBtn colorBtn--secondary" type="button" hidden>Show all logos</button>
+                    <a class="sponsorsBoard-cta" href="mailto:{{ contact_email }}">Become a sponsor{{ icon("external") }}</a>
                 </div>
             </header>
             <ul class="sponsorsBoard-list" aria-label="Our sponsors"></ul>
