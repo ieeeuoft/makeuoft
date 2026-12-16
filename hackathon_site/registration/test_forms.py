@@ -551,6 +551,16 @@ class ApplicationFormTestCase(SetupUserMixin, TestCase):
         self.assertEqual(choices[23], "23+")
         self.assertNotIn("22+", choices.values())
 
+    def test_must_be_18(self):
+        self.assertEqual(settings.MINIMUM_AGE, 18)
+        choices = dict(self._build_form().fields["age"].choices)
+        self.assertNotIn(17, choices)
+        self.assertEqual(choices[18], "18")
+        # A value left out of the list is still turned away
+        form = self._build_form(data={**self.data, "age": "17"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("age", form.errors)
+
     def test_free_response_line_breaks_count_once(self):
         """
         Browsers count a line break as one character for maxlength but submit it as

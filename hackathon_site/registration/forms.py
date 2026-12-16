@@ -378,6 +378,12 @@ class ApplicationForm(forms.ModelForm):
         self.fields["devpost"].help_text = _("Devpost profile (optional)")
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
+        # Only offer ages old enough to take part
+        self.fields["age"].choices = [
+            (value, label)
+            for value, label in self.fields["age"].choices
+            if value in (None, "") or value >= settings.MINIMUM_AGE
+        ]
         for field_name in WRITTEN_RESPONSE_FIELDS:
             field = self.fields[field_name]
             field.validators.append(validate_written_response_length)

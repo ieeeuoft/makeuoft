@@ -359,7 +359,7 @@ HARDWARE_SIGN_OUT_START_DATE = TZ_INFO.localize(datetime(2027, 2, 7, 23, 59, 0))
 HARDWARE_SIGN_OUT_END_DATE = TZ_INFO.localize(datetime(2027, 2, 14, 9, 0, 0))
 
 # Registration user requirements
-MINIMUM_AGE = 17
+MINIMUM_AGE = 18
 
 # Registration settings
 ACCOUNT_ACTIVATION_DAYS = 7
