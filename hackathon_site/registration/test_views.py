@@ -1,3 +1,5 @@
+import csv
+import io
 import re
 import time
 import unittest
@@ -9,10 +11,12 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
 from django.templatetags.static import static
 from django.test import Client, TestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
@@ -688,6 +692,58 @@ class ApplicationAdminTestCase(SetupUserMixin, TestCase):
             reverse("admin:registration_team_changelist"),
             fetch_redirect_response=False,
         )
+
+    def _export_csv(self):
+        response = self.client.post(
+            reverse("admin:registration_application_export"), {"file_format": "0"}
+        )
+        self.assertEqual(response.status_code, 200)
+        return list(csv.reader(io.StringIO(response.content.decode("utf-8-sig"))))
+
+    def test_export_has_every_field(self):
+        self.application.resume_sharing = True
+        self.application.dietary_restrictions = "allergies"
+        self.application.free_response_dietary_restrictions = "Peanuts"
+        self.application.save()
+
+        header, row = self._export_csv()
+        exported = dict(zip(header, row))
+        for column in (
+            "email",
+            "phone_number",
+            "city",
+            "country",
+            "program",
+            "pronouns",
+            "tshirt_size",
+            "community_problem",
+            "conduct_agree",
+            "email_agree",
+            "review_status",
+        ):
+            self.assertIn(column, exported)
+        self.assertNotIn("ethnicity", exported)
+        self.assertEqual(exported["email"], self.user.email)
+        self.assertEqual(exported["resume_sharing"], "1")
+        self.assertEqual(exported["dietary_restrictions_details"], "Peanuts")
+
+    def test_export_queries_do_not_grow_with_applications(self):
+        self._review(application=self.application)
+        with CaptureQueriesContext(connection) as one_application:
+            self._export_csv()
+
+        for i in range(5):
+            user = User.objects.create_user(
+                username=f"applicant{i}@example.com",
+                email=f"applicant{i}@example.com",
+                password="foobar123",
+            )
+            self._review(application=self._apply_as_user(user))
+        with CaptureQueriesContext(connection) as six_applications:
+            rows = self._export_csv()
+
+        self.assertEqual(len(rows), 7)
+        self.assertEqual(len(six_applications), len(one_application))
 
     def test_charts_load_chart_js_from_this_site(self):
         """No third-party script runs on a page full of applicants' details"""
