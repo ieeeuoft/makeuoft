@@ -1,8 +1,10 @@
 import os
 import runpy
 from pathlib import Path
+from unittest import skipUnless
 from unittest.mock import patch
 
+import yaml
 from django.conf import settings
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -12,6 +14,9 @@ from rest_framework.test import APIClient
 from hackathon_site.tests import SetupUserMixin
 
 SETTINGS_FILE = Path(__file__).resolve().parent / "settings" / "__init__.py"
+COMPOSE_FILE = (
+    Path(__file__).resolve().parents[2] / "deployment" / "docker-compose.prod.yml"
+)
 
 
 def load_settings(**environ):
@@ -68,6 +73,35 @@ class SettingsTestCase(TestCase):
         self.assertIn("hardware.makeuoft.ca", PRODUCTION["CSRF_TRUSTED_ORIGINS"])
         for origin in PRODUCTION["CSRF_TRUSTED_ORIGINS"]:
             self.assertNotIn("://", origin)
+
+
+class CacheSettingsTestCase(TestCase):
+    def _cache_location(self, **environ):
+        return load_settings(DEBUG="0", **environ)["CACHES"]["default"]["LOCATION"]
+
+    def test_redis_uri(self):
+        self.assertEqual(
+            self._cache_location(REDIS_URI="redis:6379/1"), "redis://redis:6379/1"
+        )
+
+    def test_empty_redis_uri_counts_as_unset(self):
+        """The deploy wrote an empty REDIS_URI, which pointed the cache nowhere"""
+        self.assertEqual(
+            self._cache_location(REDIS_URI=""), "redis://172.17.0.1:6379/1"
+        )
+
+    def test_unreachable_redis_fails_fast(self):
+        options = PRODUCTION["CACHES"]["default"]["OPTIONS"]
+        self.assertLessEqual(options["SOCKET_CONNECT_TIMEOUT"], 5)
+        self.assertLessEqual(options["SOCKET_TIMEOUT"], 5)
+
+    @skipUnless(COMPOSE_FILE.exists(), "The deployment folder isn't available")
+    def test_production_reaches_redis_on_the_stack_network(self):
+        services = yaml.safe_load(COMPOSE_FILE.read_text())["services"]
+        # Redis has no password, so it must not be published on the server
+        self.assertNotIn("ports", services["redis"])
+        self.assertIn("REDIS_URI=redis:6379/1", services["django"]["environment"])
+        self.assertEqual(services["django"]["networks"], services["redis"]["networks"])
 
 
 @override_settings(**PRODUCTION_HTTPS_SETTINGS)

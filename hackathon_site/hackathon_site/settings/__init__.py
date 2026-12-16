@@ -204,12 +204,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Cache
 # https://docs.djangoproject.com/en/3.1/topics/cache/
-REDIS_URI = os.environ.get("REDIS_URI", "172.17.0.1:6379/1")
+# In production, docker-compose.prod.yml sets this to the redis service on the stack's
+# network. An empty value (e.g. from an unset deploy secret) counts as unset.
+REDIS_URI = os.environ.get("REDIS_URI") or "172.17.0.1:6379/1"
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": f"redis://{REDIS_URI}",
-        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            # Logins count failed attempts in the cache (hackathon_site.throttling),
+            # so an unreachable Redis must fail fast rather than hang requests
+            "SOCKET_CONNECT_TIMEOUT": 5,
+            "SOCKET_TIMEOUT": 5,
+        },
         # Default time for cache key expiry, in seconds. Can be changed on a per-key basis
         "TIMEOUT": 600,
     }

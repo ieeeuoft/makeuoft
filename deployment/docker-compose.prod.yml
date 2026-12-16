@@ -4,9 +4,15 @@ services:
   django:
     image: ${REGISTRY}/${IMAGE_NAME}/django:${GITHUB_SHA_SHORT}
     command: gunicorn hackathon_site.wsgi:application --bind 0.0.0.0:8000 --workers 5 --capture-output --access-logfile - --error-logfile -
+    # nginx on the host proxies to 127.0.0.1:8000. Keep the cloud firewall closing
+    # 8000 to the internet: Docker's published ports bypass the host's firewall.
     ports:
       - "8000:8000"
     env_file: .env
+    environment:
+      # The redis service below, by name on the makeuoft network. This overrides
+      # any REDIS_URI in .env.
+      - REDIS_URI=redis:6379/1
     volumes:
       - /var/www/${IMAGE_NAME}/media/:/var/www/media/
     deploy:
@@ -20,8 +26,9 @@ services:
       - makeuoft
   redis:
     image: redis:6-alpine
-    ports:
-      - "6379:6379"
+    # Not published: only the django service uses it, over the makeuoft network.
+    # Redis has no password, so a published port would be open to anyone who can
+    # reach the server.
     deploy:
       replicas: 1
       update_config:

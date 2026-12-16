@@ -101,7 +101,7 @@ jobs:
           echo 'EMAIL_HOST_USER=${{ secrets.EMAIL_HOST_USER }}' >> .env
           echo 'EMAIL_HOST_PASSWORD=${{ secrets.EMAIL_HOST_PASSWORD }}' >> .env
           echo 'EMAIL_FROM_ADDRESS=${{ secrets.EMAIL_FROM_ADDRESS }}' >> .env
-          echo 'REDIS_URI=${{ secrets.REDIS_URI }}' >> .env
+          # REDIS_URI is set in docker-compose.prod.yml (the redis service's name)
           echo 'RECAPTCHA_PUBLIC_KEY=${{ secrets.RECAPTCHA_PUBLIC_KEY }}' >> .env
           echo 'RECAPTCHA_PRIVATE_KEY=${{ secrets.RECAPTCHA_PRIVATE_KEY }}' >> .env
       - name: Decode SSH deploy key
