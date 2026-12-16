@@ -1,26 +1,23 @@
-{# Standalone form-rendering macros.
-
-   These mirror the macros defined inline in event/form_base.html, extracted
-   here so templates that do NOT extend form_base.html (e.g. the landing page)
-   can `{% from "event/form_macros.html" import ... %}` them. This file must not
-   `{% extends %}` anything — importing an extending template forces its base to
-   render, which fails outside a full request context. #}
-
-{% macro render_field(field, show_help_text=False, show_label=True, show_help_text_as_label=False, size="s12", id="") %}
-    <div class="input-field row col {{ size }}" id="{{ id }}">
-        {{ field }}
-        {% if show_label %}
+{# size="m6" puts a field in one of two columns; fields span the full row otherwise. #}
+{% macro render_field(field, show_help_text=False, show_label=True, show_help_text_as_label=False, size="", id="", label_above=False) %}
+    <div class="input-field{% if size %} {{ size }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
+        {% if show_label and label_above %}
+            <label for="{{ field.id_for_label }}">{{ field.help_text|safe or field.label }}</label>
+        {% endif %}
+        {% if show_label and not label_above %}
             {% if show_help_text_as_label %}
                 <label for="{{ field.id_for_label }}">{{ field.help_text|safe or field.label}}</label>
             {% else %}
                 {{ field.label_tag() }}
             {% endif %}
         {% endif %}
+        {{ field }}
+        {% if field.name == 'school' %}<datalist id="schools"></datalist>{% endif %}
         {% if show_help_text %}
             <span class="helper-text">{{ field.help_text|safe }}</span>
         {% endif %}
         {% if field.errors %}
-            <span class="formFieldError col s12">
+            <span class="formFieldError" role="alert">
             {% for error in field.errors %}
                 {{ error }}
                 <br />
@@ -30,19 +27,40 @@
     </div>
 {% endmacro %}
 
-{% macro render_checkbox_field(field, size="s12") %}
-    <div class="row col {{ size }}" style="padding-top: 0.5em; padding-bottom: 0.5em;">
+{% macro render_checkbox_field(field, size="") %}
+    <div class="check-field{% if size %} {{ size }}{% endif %}">
         <label>
             <input
                 type="checkbox"
-                class="filled-in"
+                {% if field.field.required %}required{% endif %}
                 {% if field.value() %}checked="checked" {% endif %}
                 name="{{ field.name }}"
                 id="{{ field.id_for_label }}">
             <span>{{ field.help_text|safe }}</span>
         </label>
         {% if field.errors %}
-            <span class="formFieldError col s12">
+            <span class="formFieldError" role="alert">
+            {% for error in field.errors %}
+                {{ error }}
+            {% endfor %}
+            </span>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% macro render_radio_field(field, size="") %}
+    <div class="check-field{% if size %} {{ size }}{% endif %}">
+        {{ field.help_text }}
+        {% for radio in field %}
+            <p>
+                <label for="{{ radio.id_for_label }}">
+                    {{ radio.tag() }}
+                    <span>{{ radio.choice_label }}</span>
+                </label>
+            </p>
+        {% endfor %}
+        {% if field.errors %}
+            <span class="formFieldError" role="alert">
             {% for error in field.errors %}
                 {{ error }}
             {% endfor %}

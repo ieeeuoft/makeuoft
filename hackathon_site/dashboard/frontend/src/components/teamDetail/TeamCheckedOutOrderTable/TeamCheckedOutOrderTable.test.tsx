@@ -19,7 +19,7 @@ const store = makeStoreWithEntities({
 describe("team pending order table", () => {
     test("renders team pending order table", async () => {
         const { getByTestId } = render(<TeamCheckedOutOrderTable />, { store });
-        expect(screen.getByText("Checked Out Items")).toBeInTheDocument();
+        expect(screen.getByText("Checked out items")).toBeInTheDocument();
 
         await waitFor(() => {
             mockCheckedOutOrdersInTable.forEach((currentOrder) => {

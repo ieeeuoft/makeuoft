@@ -1,0 +1,645 @@
+.home {
+    background: $lake;
+    // landing.js switches the bar between scene colours as the edges pass under it.
+    .masthead {
+        transition: background-color $base $ease;
+    }
+    :is(.hero, .weekend) :focus-visible {
+        outline-color: $gold-200;
+    }
+}
+
+.hero {
+    // Reserve the waterfront and fit the content in the remaining visible window.
+    --viewport: 100vh;
+    --skyline: min(17.36vw, 29vh);
+    --sky-gap: calc(var(--skyline) * 0.76);
+    --top-gap: clamp(12px, 12vh - 52px, 66px);
+    @supports (height: 100dvh) {
+        --viewport: 100dvh;
+        --skyline: min(17.36vw, 29dvh);
+    }
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient($harbour, transparent 30%),
+        radial-gradient(
+            ellipse 48% 65% at 77% 53%,
+            #60c5dc,
+            #3196b9 53%,
+            transparent 100%
+        ),
+        $hero-gradient;
+    &::after {
+        content: "";
+        pointer-events: none;
+        position: absolute;
+        inset: auto 0 -1px;
+        z-index: -1;
+        height: var(--skyline);
+        background: url("../../images/toronto.svg") center bottom / 100% 100% no-repeat;
+    }
+    .eyebrow,
+    .event-info svg {
+        color: $gold-200;
+    }
+    .learn {
+        color: white;
+        &:hover {
+            color: $gold-200;
+        }
+    }
+}
+// Stars and a faint grid over the harbour gradient, shared with the sign-in art.
+.hero::before,
+.harbour-art::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at 12px 36px, #fff9 1px, transparent 1.6px)
+            center / 181px 243px,
+        radial-gradient(circle at 20px 56px, #ffecab 1px, transparent 1.5px) center /
+            317px 189px,
+        linear-gradient(#b5edff12 1px, transparent 1px) center top/44px 44px,
+        linear-gradient(90deg, #b5edff12 1px, transparent 1px) center top/44px 44px;
+    mask-image: linear-gradient(transparent, black 24%, black 78%, transparent);
+}
+// The maker board on the dark harbour scenes.
+.hero,
+.harbour-art {
+    .board {
+        .stars-cool {
+            color: #dcfcff;
+        }
+        .signal {
+            stroke: white;
+        }
+        .board-shadow {
+            fill: #052150;
+        }
+    }
+}
+.hero-inner {
+    display: grid;
+    grid-template-columns: 47% 53%;
+    align-items: center;
+    position: relative;
+    --space: calc(var(--viewport) - var(--masthead-height));
+    min-height: var(--space);
+    padding-block: var(--top-gap) var(--sky-gap);
+    .board {
+        max-height: calc(var(--space) - var(--top-gap) - var(--sky-gap));
+    }
+}
+.intro {
+    position: relative;
+    z-index: 1;
+}
+.intro h1 {
+    color: white;
+    font-size: clamp(54px, min(8.25vw, 15vh - 20px), 115px);
+    letter-spacing: -0.064em;
+    line-height: 0.99;
+    margin: 0.17em 0 0.34em -0.048em;
+    span {
+        position: relative;
+        display: table;
+        color: $gold-300;
+        letter-spacing: -0.065em;
+    }
+    svg {
+        position: absolute;
+        left: 0;
+        top: 94%;
+        width: 108%;
+        color: $gold;
+        transform: rotate(-1.5deg);
+    }
+}
+.tagline {
+    font-size: clamp(23px, 2.18vw, 32px);
+    font-weight: 800;
+    line-height: $leading-display;
+    letter-spacing: $tracking-heading;
+}
+.event-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 21px;
+    font-size: clamp(15px, 1.23vw, 18px);
+    font-weight: 700;
+    color: $on-dark;
+    margin: clamp(8px, 3vh - 10px, 16px) 0 clamp(14px, 8vh - 36px, 34px);
+    span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+}
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    .colorBtn {
+        min-height: 56px;
+        font-size: $text-lg;
+        padding: 0 28px;
+        gap: 24px;
+        .icon {
+            width: 24px;
+            height: 24px;
+        }
+    }
+}
+.availability {
+    font-weight: 700;
+    font-size: $text-sm;
+    color: $on-dark;
+    margin-top: clamp(9px, 3vh - 9px, 17px);
+}
+.board {
+    width: 115%;
+    height: auto;
+    max-width: none;
+    pointer-events: none;
+    margin-left: -6%;
+}
+.block {
+    padding-block: $section-pad;
+}
+
+// Each scene shares its edge colours with the neighbouring illustration.
+// Anchor jumps land just beyond the illustrated edges, clear of the sticky header.
+#about,
+#schedule {
+    scroll-margin-top: -40px;
+}
+.overview {
+    display: flow-root;
+    background: linear-gradient($lake, transparent 35%, #ccecf8) #f1fbff;
+}
+.pcb-edge,
+.sunrise {
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.pcb-edge {
+    height: max(10vw, 80px);
+    background-image: url("../../images/pcb-edge.svg");
+}
+.sunrise {
+    height: max(14.59vw, 119px);
+    background-image: url("../../images/sunrise.svg");
+    background-position-x: 75%;
+}
+.weekend {
+    color: white;
+    background: linear-gradient($deep-blue, transparent 35%, $midnight 89%) #00496d;
+    h2 {
+        color: inherit;
+    }
+    .eyebrow,
+    a {
+        color: $gold-200;
+    }
+    a:hover {
+        color: white;
+    }
+    .duo p:not(.eyebrow) {
+        color: $on-dark;
+    }
+    .countdown {
+        color: $ink;
+        background: $on-dark;
+        @include ledge(#67b8d7, 7px, 0 18px 36px #00274350);
+        p:last-child {
+            color: $ink;
+        }
+    }
+}
+.showcase {
+    background: linear-gradient($sunlight, transparent 46%, $workbench) #ffe7a2;
+    // $blue falls under 4.5:1 on the sunlight, so the eyebrow darkens here.
+    .eyebrow {
+        color: $blue-700;
+    }
+    .block {
+        padding-block: clamp(16px, 2.5vw, 46px) clamp(30px, 4vw, 66px);
+    }
+}
+.duo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9%;
+    align-items: center;
+}
+.duo p:not(.eyebrow) {
+    font-size: $text-lg;
+    color: $muted-strong;
+}
+.duo .learn {
+    margin-top: 15px;
+}
+.signup-panel {
+    background: white;
+    position: relative;
+    border: 1px solid $line;
+    border-radius: $radius-panel;
+    box-shadow: $shadow-md;
+    margin-top: 18px;
+    summary {
+        padding: 19px 30px;
+        border-radius: $radius-panel;
+    }
+    // Styled like the countdown heading.
+    .panel-title {
+        font-size: $text-2xl;
+        line-height: $leading-display;
+        letter-spacing: $tracking-heading;
+    }
+    .enhanced &:not([open]):not(:target) {
+        display: none;
+    }
+    .colorBtn {
+        margin-top: 4px;
+    }
+}
+.interest-body {
+    padding: 0 30px 30px;
+}
+.lcd-definition {
+    padding: 24px 0;
+    position: relative;
+}
+.lcd-board {
+    border-radius: $radius-card;
+    position: relative;
+    padding: 7%;
+    background: radial-gradient(
+            circle at 4% 8%,
+            #30466a 1%,
+            $gold 1.15% 1.9%,
+            transparent 2%
+        ),
+        radial-gradient(circle at 96% 8%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
+        radial-gradient(circle at 4% 92%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
+        radial-gradient(circle at 96% 92%, #30466a 1%, $gold 1.15% 1.9%, transparent 2%),
+        linear-gradient(140deg, #399ada, #1467ae);
+    @include ledge(#0c4f8c, 7px, 0 20px 30px #13457c26);
+    transform: rotate(2deg);
+    &::before {
+        content: "";
+        position: absolute;
+        left: 12%;
+        top: 3%;
+        height: 7%;
+        width: 46%;
+        background: repeating-linear-gradient(90deg, #c1efff 0 3%, transparent 3% 6%);
+    }
+}
+.lcd-screen {
+    font: clamp(15px, 1.55vw, 21px) / 1.3 $mono;
+    background: radial-gradient(#6fcaff21 1px, transparent 1px) center/4px 4px, #0a294b;
+    border: 8px solid #11203b;
+    border-radius: $radius-control;
+    padding: 6%;
+    color: #b2ecff;
+    strong {
+        display: block;
+        font-size: 1.55em;
+        letter-spacing: 0.06em;
+    }
+    small {
+        color: #83c6ef;
+    }
+    p[data-lcd-typewriter] {
+        margin-top: 1em;
+        color: $gold-300;
+        font-size: 1em;
+        min-height: 2.6em;
+    }
+}
+.countdown {
+    padding: 38px clamp(10px, 2vw, 20px);
+    text-align: center;
+    border-radius: $radius-panel;
+    h3 {
+        font-size: $text-2xl;
+    }
+    .timer {
+        display: flex;
+        justify-content: center;
+        gap: 3%;
+        margin: 24px auto;
+        color: $muted-strong;
+        font-weight: 700;
+        font-size: clamp(12px, 1.3vw, 15px);
+        container-type: inline-size;
+    }
+    .motion-off & .timer > div:last-child {
+        display: none;
+    }
+    p:last-child {
+        font-size: $text-ui;
+    }
+}
+.faq-panel {
+    padding-block: clamp(22px, 3vw, 50px);
+    overflow-anchor: none;
+    position: relative;
+    isolation: isolate;
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: url("../../images/binary.svg");
+        mask-image: linear-gradient(transparent, #000 40%, #000 75%, transparent);
+        opacity: 0.19;
+        z-index: -1;
+    }
+}
+.faq-grid,
+.faq-column,
+.media-grid {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+}
+.faq-grid,
+.media-grid {
+    grid-template-columns: 1fr 1fr;
+}
+.faq-card {
+    border-radius: $radius-card;
+    background: #0c4b6b;
+    border: 1px solid #4384a2;
+    transition: border-color $fast $ease;
+    summary {
+        min-height: 76px;
+        padding: 15px 23px;
+        // Concentric with the card, so the focus ring follows its corners.
+        border-radius: $radius-card - 1px;
+    }
+    summary:hover {
+        color: $gold-200;
+    }
+    .faq-arrow {
+        color: $gold-300;
+    }
+    &[open] {
+        border-color: $gold;
+    }
+}
+.faq-answer {
+    padding: 0 23px 23px;
+    color: $on-dark;
+}
+.media-grid {
+    iframe,
+    .gallery,
+    .video-cover {
+        width: 100%;
+        aspect-ratio: 16/10;
+        border-radius: $radius-card;
+        border: 0;
+        background: $paper;
+        overflow: hidden;
+        position: relative;
+    }
+    img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    .gallery .icon-btn {
+        position: absolute;
+        bottom: 18px;
+        right: 18px;
+        &:first-of-type {
+            right: 70px;
+        }
+    }
+}
+.video-cover {
+    display: grid;
+    place-items: center;
+    color: $ink;
+    text-decoration: none;
+    img {
+        filter: brightness(0.72);
+    }
+    span {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        color: $ink;
+        border-radius: $radius-control;
+        padding: 13px 21px;
+        transition: background-color $fast $ease, transform $fast $ease;
+    }
+    &:hover span {
+        background: $gold;
+        transform: $lift;
+    }
+}
+@media (max-width: 990px) {
+    .hero-inner {
+        grid-template-columns: 50% 50%;
+    }
+    .event-info {
+        flex-direction: column;
+    }
+    .actions {
+        gap: 15px;
+        .colorBtn {
+            padding-inline: 18px;
+            gap: 12px;
+        }
+    }
+    .duo {
+        gap: 5%;
+    }
+}
+@media (min-width: 660px) and (max-height: 730px) {
+    .hero {
+        --top-gap: clamp(5px, 10vh - 49px, 24px);
+    }
+    .tagline {
+        font-size: $text-2xl;
+    }
+    .actions .colorBtn {
+        min-height: 48px;
+    }
+    .event-info {
+        gap: 4px 15px;
+        font-size: $text-ui;
+    }
+}
+@media (max-width: 659px), (max-width: 780px) and (min-height: 760px) {
+    .hero {
+        --skyline: clamp(86px, 16vh, 151px);
+        --sky-gap: calc(var(--skyline) * 0.92);
+        --top-gap: clamp(14px, 8vh - 43px, 39px);
+        &::after {
+            background-size: max(100%, var(--skyline) * 5.76) 100%;
+        }
+        background: linear-gradient($harbour, transparent 26%),
+            radial-gradient(ellipse 95% 29% at 50% 81%, #60c5dc, transparent),
+            linear-gradient(#093f77, #075682 56%, #48a0af);
+    }
+    .hero-inner {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto minmax(140px, 1fr);
+        .board {
+            height: 0;
+            min-height: 100%;
+            max-height: none;
+        }
+        text-align: center;
+    }
+    .intro h1 {
+        font-size: clamp(46px, min(17.2vw, 10vh - 16px), 88px);
+        margin: 0.22em 0 0.39em;
+    }
+    .intro h1 span {
+        margin: auto;
+    }
+    .intro .eyebrow,
+    .actions,
+    .event-info {
+        justify-content: center;
+        align-items: center;
+    }
+    .intro .eyebrow {
+        font-size: $text-xs;
+    }
+    .event-info {
+        margin: clamp(6px, 2vh - 5px, 12px) 0 clamp(10px, 5vh - 20px, 23px);
+        gap: 5px;
+    }
+    .actions .colorBtn {
+        min-height: 49px;
+        font-size: $text-md;
+        padding: 0 19px;
+        gap: 12px;
+    }
+    .actions .learn {
+        font-size: $text-ui;
+        gap: 5px;
+    }
+    .board {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 520px;
+    }
+}
+@media (max-width: 780px) {
+    .duo,
+    .faq-grid,
+    .media-grid {
+        grid-template-columns: 1fr;
+    }
+    .duo {
+        gap: 28px;
+    }
+    .duo p:not(.eyebrow) {
+        font-size: $text-md;
+    }
+    .lcd-definition {
+        max-width: 440px;
+        width: 96%;
+        margin: auto;
+    }
+    .signup-panel summary {
+        padding: 18px;
+    }
+    .signup-panel .panel-title {
+        font-size: $text-xl;
+    }
+    .interest-body {
+        padding: 0 18px 20px;
+    }
+    .faq-grid,
+    .faq-column {
+        gap: 12px;
+    }
+    .faq-card summary {
+        min-height: 64px;
+    }
+    .tagline {
+        font-size: clamp(19px, 5.6vw, 23px);
+    }
+    .countdown h3 {
+        font-size: $text-xl;
+    }
+}
+@media (max-width: 410px) {
+    .board {
+        width: 113%;
+        margin-left: -6.5%;
+    }
+    .actions {
+        gap: 12px;
+    }
+    .actions .colorBtn {
+        padding-inline: 14px;
+    }
+}
+
+// Keep the title on one line when the browser leaves little vertical space.
+@media (max-width: 659px) and (max-height: 740px), (max-height: 599px) {
+    .intro h1 {
+        font-size: clamp(38px, min(12vw, 25vh - 105px), 56px);
+        word-spacing: 0.06em;
+        span {
+            display: inline-block;
+        }
+    }
+}
+@media (max-height: 599px) {
+    .tagline {
+        font-size: 19px;
+    }
+}
+@media (min-width: 660px) and (max-height: 599px) {
+    .hero {
+        --skyline: min(17.36vw, 23vh);
+    }
+    .intro h1 {
+        font-size: clamp(34px, min(6.1vw, 10vh - 3px), 56px);
+    }
+    .intro .eyebrow {
+        font-size: $text-xs;
+    }
+    .event-info {
+        flex-direction: row;
+        margin: 5px 0 10px;
+        gap: 2px 12px;
+        font-size: $text-sm;
+    }
+    .availability {
+        margin-top: 6px;
+    }
+}
+@media (min-width: 660px) and (max-width: 870px), (max-height: 599px) {
+    .actions {
+        gap: 12px;
+        .colorBtn,
+        .learn {
+            min-height: 44px;
+            font-size: $text-ui;
+            gap: 6px;
+        }
+        .colorBtn {
+            padding-inline: 14px;
+        }
+    }
+}

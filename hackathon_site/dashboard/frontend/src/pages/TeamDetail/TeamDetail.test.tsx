@@ -75,7 +75,7 @@ describe("<TeamDetail />", () => {
         });
 
         expect(
-            screen.getByText(`Team ${teamDetailProps.match.params.code} Overview`)
+            screen.getByText(`Team ${teamDetailProps.match.params.code} overview`)
         ).toBeInTheDocument();
     });
 

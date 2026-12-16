@@ -3,29 +3,20 @@
 
 .form {
     width: 100%;
-    text-align: center;
+    text-align: left;
 
-    button {
-        background-color: color(primary);
-        color: color(white);
-        font-weight: 500;
-        font-size: font(sm);
-        margin-top: 15px;
-        padding: 10px 25px;
-
-        &:hover {
-            background-color: color(dark1);
-        }
+    &Button {
+        margin-top: 18px;
     }
 
     &TextField {
-        margin: 15px 0;
+        margin: 12px 0;
         width: inherit;
-        border-radius: 0;
     }
 
     &CircularProgress {
         margin-left: 1em;
+        color: inherit;
     }
 }
 

@@ -49,7 +49,7 @@ urlpatterns = [
             success_url=reverse_lazy("event:reset_password_done"),
             form_class=PasswordResetForm,
             subject_template_name="event/reset_password/reset_password_subject.txt",
-            email_template_name="event/reset_password/reset_password_email.html",
+            email_template_name="event/reset_password/reset_password_email.txt",
             html_email_template_name="event/reset_password/reset_password_email.html",
         ),
         name="reset_password",

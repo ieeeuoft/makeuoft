@@ -1,3 +1,83 @@
-.dividerMargin {
-    margin-top: 20px;
+@import "./../../assets/abstracts/mixins";
+@import "./../../assets/abstracts/variables";
+
+.teamDetail {
+    width: 100%;
+    max-width: 1400px;
+
+    &Tables {
+        margin-top: 24px !important;
+    }
+}
+
+// Credit stat tiles
+.creditsSection {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 16px 20px;
+    @include card;
+
+    &Icon {
+        flex: none;
+        width: 44px !important;
+        height: 44px !important;
+        padding: 10px;
+        color: color(blue);
+        background-color: color(tint);
+        border-radius: radius(control);
+    }
+
+    &Body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    &Label {
+        color: color(muted);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    &Value {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.2;
+    }
+
+    &Edit {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 6px;
+    }
+
+    &Input {
+        width: 120px;
+    }
+
+    &Negative {
+        border-color: color(danger);
+
+        .statIcon {
+            color: color(danger);
+            background-color: color(dangerBg);
+        }
+
+        .statValue {
+            color: color(danger);
+        }
+    }
 }

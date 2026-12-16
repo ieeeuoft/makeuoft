@@ -2,69 +2,67 @@
 @import "./../../assets/abstracts/mixins";
 
 .filter {
-    height: 100%;
     @include flexPosition($alIte: center, $dir: column);
+    height: 100%;
 
-    span {
-        font-size: 14px !important;
-    }
-
-    h2 {
-        margin-bottom: 5px;
+    legend {
+        margin-bottom: 6px;
     }
 
     form {
-        padding: 15px;
-        background-color: color(white);
+        padding: 18px 20px;
+    }
+
+    fieldset {
+        border: none;
+    }
+
+    &Paper {
+        width: 100%;
     }
 
     &Divider {
-        margin: 15px 0;
+        margin: 16px 0;
     }
 
     &Category {
         @include flexPosition($jusCon: space-between, $alIte: center);
+        gap: 8px;
 
         &Chip {
-            background-color: color(blueLight);
+            flex: none;
+            background-color: color(tint);
         }
     }
 
     &Btns {
         @include flexPosition($jusCon: center, $alIte: center);
+        gap: 10px;
         width: 100%;
-        padding: 15px 10px;
+        padding: 16px 0;
 
         &Apply {
             width: auto;
-            margin: 0 0 0 10px;
         }
     }
 
+    // Inside the mobile filter drawer
     @include responsive(md-down) {
         width: 100%;
         justify-content: space-between;
 
         &Paper {
-            box-shadow: none;
-            padding: 24px;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
         }
 
         &Btns {
-            background-color: color(light1);
             position: sticky;
             bottom: 0;
-            box-shadow: 0px -2px 4px -1px rgba(0, 0, 0, 0.2),
-                0px -4px 5px 0px rgba(0, 0, 0, 0.14),
-                0px -1px 10px 0px rgba(0, 0, 0, 0.12);
+            padding: 16px 20px;
+            background-color: color(paper);
+            border-top: 1px solid color(line);
         }
-    }
-
-    &CircularProgress {
-        margin-left: 1em;
-    }
-
-    fieldset {
-        border: none;
     }
 }

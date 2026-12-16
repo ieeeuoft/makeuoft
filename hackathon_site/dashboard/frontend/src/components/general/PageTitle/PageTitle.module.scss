@@ -1,0 +1,43 @@
+@import "./../../../assets/abstracts/mixins";
+@import "./../../../assets/abstracts/variables";
+
+.pageTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+    width: 100%;
+    margin-bottom: 24px;
+
+    &Text {
+        min-width: 0;
+
+        h1 {
+            text-align: left;
+            overflow-wrap: break-word;
+        }
+    }
+
+    &Actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        max-width: 100%;
+
+        @include responsive(sm-down) {
+            width: 100%;
+        }
+    }
+}
+
+.eyebrow {
+    @include eyebrow;
+    margin-bottom: 10px;
+
+    @include responsive(sm-down) {
+        font-size: 12px;
+        gap: 10px;
+    }
+}

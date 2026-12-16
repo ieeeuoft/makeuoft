@@ -1,8 +1,9 @@
 from datetime import datetime, timedelta
 
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic.base import TemplateView
@@ -17,16 +18,22 @@ from rest_framework.filters import SearchFilter
 from pprint import pprint
 from hackathon_site.utils import (
     is_registration_open,
+    is_registration_upcoming,
     is_hackathon_happening,
     NoEventOccurringException,
     get_curr_sign_in_time,
     strftime,
 )
 from event.forms import InterestForm
-from registration.forms import JoinTeamForm, SignInForm
+from registration.forms import (
+    JoinTeamForm,
+    SignInForm,
+    team_closed_message,
+    team_is_reviewed,
+)
 from registration.models import Team as RegistrationTeam, User, Application
 
-from event.models import Team as EventTeam, UserActivity
+from event.models import Team as EventTeam, InterestSubmission, UserActivity
 from event.serializers import TeamSerializer
 from event.api_filters import TeamFilter
 from event.permissions import FullDjangoModelPermissions
@@ -36,6 +43,21 @@ def _now():
     return datetime.now().replace(tzinfo=settings.TZ_INFO)
 
 
+def _registration_context():
+    """
+    The registration state and dates for templates. The jinja2 globals with the same
+    names are set once at import, so pass them again for each request: that way
+    @patch and @override_settings in tests are reflected in the templates.
+    """
+    return {
+        "is_registration_open": is_registration_open,
+        "is_registration_upcoming": is_registration_upcoming,
+        "registration_open_date": settings.REGISTRATION_OPEN_DATE,
+        "registration_close_date": settings.REGISTRATION_CLOSE_DATE,
+        "minimum_age": settings.MINIMUM_AGE,
+    }
+
+
 class IndexView(FormView):
     template_name = "event/landing.html"
     form_class = InterestForm
@@ -43,18 +65,45 @@ class IndexView(FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the is_registration_open context here again to make sure the
-        # it is reflected in templates for testing
-        context["is_registration_open"] = is_registration_open
-
+        context.update(_registration_context())
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
         return context
 
+    def post(self, request, *args, **kwargs):
+        # Interest submissions are only collected before applications open. A
+        # submission that arrives later (e.g. from a page loaded before the opening
+        # date) is not saved.
+        if not is_registration_upcoming():
+            if is_registration_open():
+                messages.info(
+                    request,
+                    f"Applications for {settings.HACKATHON_NAME} 2027 are now open! "
+                    "Please apply instead of registering your interest.",
+                )
+                # Signed-in users are sent back to the landing page, since the
+                # sign up page redirects them to the dashboard
+                if request.user.is_authenticated:
+                    return redirect("event:index")
+                return redirect("registration:signup")
+
+            messages.info(
+                request,
+                "Your interest registration was not saved because applications "
+                f"for {settings.HACKATHON_NAME} 2027 have closed.",
+            )
+            return redirect("event:index")
+
+        return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
-        form.save()
+        # Keep one submission per email (the form lowercases it). An existing one is
+        # neither changed nor revealed: the form is public, so anyone can enter
+        # anyone's email.
+        if not InterestSubmission.objects.filter(
+            email__iexact=form.cleaned_data["email"]
+        ).exists():
+            form.save()
         messages.success(
             self.request,
             "Thanks! We've recorded your interest and will email you when "
@@ -92,7 +141,7 @@ class DashboardView(LoginRequiredMixin, FormView):
             return None
 
         if is_registration_open():
-            return JoinTeamForm(**self.get_form_kwargs())
+            return JoinTeamForm(user=self.request.user, **self.get_form_kwargs())
 
         return None
 
@@ -104,10 +153,33 @@ class DashboardView(LoginRequiredMixin, FormView):
 
         if isinstance(form, JoinTeamForm):
             application = self.request.user.application
-            new_team = RegistrationTeam.objects.get(
-                team_code=form.cleaned_data["team_code"]
-            )
             old_team = application.team
+            team_code = form.cleaned_data["team_code"]
+
+            # JoinTeamForm checked the team before anything was locked, so another
+            # request may have filled or deleted it since. post() runs in a
+            # transaction: lock the new and old teams until it commits (in primary key
+            # order, so two requests can't deadlock) and check again.
+            locked_teams = list(
+                RegistrationTeam.objects.select_for_update()
+                .filter(Q(team_code=team_code) | Q(pk=old_team.pk))
+                .order_by("pk")
+            )
+            new_team = next(
+                (team for team in locked_teams if team.team_code == team_code), None
+            )
+            if new_team is None:
+                form.add_error("team_code", f"Team {team_code} does not exist.")
+                return self.form_invalid(form)
+
+            other_members = new_team.applications.exclude(pk=application.pk)
+            if other_members.count() >= RegistrationTeam.MAX_MEMBERS:
+                form.add_error("team_code", f"Team {team_code} is full.")
+                return self.form_invalid(form)
+
+            if team_is_reviewed(new_team):
+                form.add_error("team_code", team_closed_message(team_code))
+                return self.form_invalid(form)
 
             application.team = new_team
             application.save()
@@ -120,12 +192,7 @@ class DashboardView(LoginRequiredMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
-        # In testing, the @patch decorator doesn't run in time for the jinja2
-        # environment. Set the is_registration_open context here again to make sure the
-        # it is reflected in templates for testing
-        context["is_registration_open"] = is_registration_open
-
+        context.update(_registration_context())
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
 
@@ -203,20 +270,34 @@ class DashboardView(LoginRequiredMixin, FormView):
     def post(self, request, *args, **kwargs):
         """
         To avoid race conditions of two people joining an almost full team
-        at the same time, this method is done atomically. This will slightly
+        at the same time, this method is done atomically, and form_valid locks
+        the teams involved until the transaction commits. This will slightly
         impact performance if lots of post requests to the dashboard are made
         at once.
         """
-        return super().post(request, *args, **kwargs)
+        form = self.get_form()
+        if form is None:
+            # Nothing to submit right now, e.g. a join form left open in another tab
+            # after registration closed or the application was reviewed. The
+            # dashboard shows the current state.
+            return redirect(self.get_success_url())
+
+        if form.is_valid():
+            return self.form_valid(form)
+        return self.form_invalid(form)
 
 
-class QRScannerView(LoginRequiredMixin, FormView):
+class QRScannerView(LoginRequiredMixin, UserPassesTestMixin, FormView):
+    """
+    Staff only. Participants who aren't logged in are sent to the login page, and
+    logged-in participants get a 403 before anything is read or written.
+    """
+
     success_url = reverse_lazy("event:qr-scanner")
+    template_name = "event/admin_qr_scanner.html"
 
-    def get_template_names(self):
-        if self.request.user.is_staff:
-            return "event/admin_qr_scanner.html"
-        return Exception("You do not have permission to view this page.")
+    def test_func(self):
+        return self.request.user.is_staff
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -290,7 +371,14 @@ class QRScannerView(LoginRequiredMixin, FormView):
 
     @transaction.atomic
     def post(self, request, *args, **kwargs):
-        return super().post(request, *args, **kwargs)
+        form = self.get_form()
+        if form is None:
+            # Sign-in is closed outside the hackathon (e.g. a scanner tab left open)
+            return redirect(self.get_success_url())
+
+        if form.is_valid():
+            return self.form_valid(form)
+        return self.form_invalid(form)
 
 
 class TeamListView(mixins.ListModelMixin, generics.GenericAPIView):

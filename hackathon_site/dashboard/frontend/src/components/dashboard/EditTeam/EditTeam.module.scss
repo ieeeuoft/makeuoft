@@ -2,65 +2,82 @@
 @import "./../../../assets/abstracts/variables";
 
 .heading {
+    margin-top: 28px;
+}
+
+.note {
+    margin-top: 6px;
+    color: color(muted);
+}
+
+.lockNote {
     margin-top: 20px;
+    color: color(muted);
 }
 
 .teamForm {
-    margin-top: 10px;
+    margin-top: 12px;
     padding-bottom: 10px;
 }
 
-.teamButton {
-    margin-top: 10px;
-}
+.teamCode {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 20px;
+    padding: 16px 20px;
+    background-color: color(paper);
+    border: 1px solid color(line);
+    border-radius: radius(card);
 
-.copyButton {
-    height: 50%;
-}
+    &Label {
+        display: block;
+        color: color(muted);
+        font-size: 14px;
+        font-weight: 700;
+    }
 
-.alertBox {
-    margin-top: 10px;
-    width: 70%;
-    @include responsive(sm-down) {
-        width: 100%;
+    &Value {
+        display: block;
+        font-family: font(mono);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+    }
+
+    &Spots {
+        flex-basis: 100%;
+        margin: 0;
+        color: color(muted);
+        font-size: 14px;
     }
 }
 
 .editTeamModal {
-    height: 100%;
-    width: 500px;
+    flex-grow: 1;
+    width: 100%;
     @include flexPosition($jusCon: space-between, $alIte: flex-start, $dir: column);
 
     &Div {
         width: 100%;
     }
-
-    @include responsive(sm-down) {
-        width: 100%;
-    }
 }
 
-.form {
-    width: 100%;
+// Sticky footer slab at the bottom of the side sheet.
+.formButton {
+    display: flex;
+    justify-content: flex-start;
+    width: calc(100% + 80px);
+    margin: 32px -40px -32px;
+    padding: 20px 40px;
+    background-color: color(paper);
+    border-top: 1px solid color(line);
 
-    &Control {
-        margin: 10px 0;
-        width: 120px;
-    }
-
-    &Button {
-        background-color: color(light2);
-        width: calc(100% + 100px);
-        margin-left: -50px;
-        margin-bottom: -45px;
-        padding: 30px 50px;
-        @include flexPosition($jusCon: space-between, $alIte: flex-end, $dir: column);
-
-        @include responsive(sm-down) {
-            width: calc(100% + 60px);
-            margin-left: -30px;
-            margin-bottom: -15px;
-            padding: 20px 30px;
-        }
+    @include responsive(sm-down) {
+        width: calc(100% + 40px);
+        margin: 24px -20px -24px;
+        padding: 16px 20px;
     }
 }

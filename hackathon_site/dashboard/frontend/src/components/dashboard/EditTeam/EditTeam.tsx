@@ -2,10 +2,10 @@ import React from "react";
 import Typography from "@material-ui/core/Typography";
 import Button from "@material-ui/core/Button";
 import TextField from "@material-ui/core/TextField";
-import Alert from "@material-ui/lab/Alert";
 import LinearProgress from "@material-ui/core/LinearProgress";
 
-import FileCopyIcon from "@material-ui/icons/FileCopy";
+import FileCopyIcon from "@material-ui/icons/FileCopyOutlined";
+import ExitToAppIcon from "@material-ui/icons/ExitToApp";
 import SideSheetRight from "components/general/SideSheetRight/SideSheetRight";
 import { Formik, FormikValues } from "formik";
 
@@ -13,7 +13,7 @@ import styles from "./EditTeam.module.scss";
 import { isTeamModalVisibleSelector, closeTeamModalItem } from "slices/ui/uiSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { Grid } from "@material-ui/core";
-import { maxTeamSize } from "constants.js";
+import { maxTeamSize, minTeamSize } from "constants.js";
 import {
     isJoinLoadingSelector,
     isLeaveTeamLoadingSelector,
@@ -28,19 +28,27 @@ interface TeamModalProps {
 }
 
 const TeamInfoBlock = ({ teamCode, teamSize }: TeamModalProps) => {
+    const spotsLeft = maxTeamSize - teamSize;
     return (
-        <Alert severity="info" icon={false} className={styles.alertBox}>
-            Team code:
-            <strong> {teamCode} </strong>
+        <div className={styles.teamCode}>
+            <div>
+                <span className={styles.teamCodeLabel}>Team code</span>
+                <strong className={styles.teamCodeValue}>{teamCode}</strong>
+            </div>
             <Button
-                color={"primary"}
+                color="primary"
+                variant="outlined"
+                size="small"
+                startIcon={<FileCopyIcon fontSize="small" />}
                 onClick={() => navigator.clipboard.writeText(teamCode)}
             >
-                <FileCopyIcon fontSize={"small"} />
                 Copy
             </Button>
-            <p>There are {maxTeamSize - teamSize} spots remaining on your team.</p>
-        </Alert>
+            <p className={styles.teamCodeSpots}>
+                There {spotsLeft === 1 ? "is 1 spot" : `are ${spotsLeft} spots`}{" "}
+                remaining on your team.
+            </p>
+        </div>
     );
 };
 
@@ -54,7 +62,7 @@ const TeamChangeForm = ({ canChangeTeam, teamCode }: TeamModalProps) => {
 
     return (
         <>
-            <Typography variant={"h2"} className={styles.heading}>
+            <Typography variant="h3" className={styles.heading}>
                 Join a different team
             </Typography>
             <Formik
@@ -70,11 +78,11 @@ const TeamChangeForm = ({ canChangeTeam, teamCode }: TeamModalProps) => {
                         autoComplete="off"
                         className={styles.teamForm}
                     >
-                        <Grid container spacing={3}>
-                            <Grid item xs={8}>
+                        <Grid container spacing={2} alignItems="center">
+                            <Grid item xs={12} sm>
                                 <TextField
                                     fullWidth={true}
-                                    label="Team Code"
+                                    label="Team code"
                                     name="teamCode"
                                     variant="outlined"
                                     value={values.teamCode}
@@ -84,7 +92,6 @@ const TeamChangeForm = ({ canChangeTeam, teamCode }: TeamModalProps) => {
                             <Grid item>
                                 <Button
                                     color={"primary"}
-                                    className={styles.teamButton}
                                     variant="contained"
                                     disabled={
                                         !canChangeTeam
@@ -97,7 +104,7 @@ const TeamChangeForm = ({ canChangeTeam, teamCode }: TeamModalProps) => {
                                     }
                                     type="submit"
                                 >
-                                    SUBMIT
+                                    Join team
                                 </Button>
                             </Grid>
                         </Grid>
@@ -118,28 +125,28 @@ export const EditTeam = ({ teamCode, canChangeTeam, teamSize }: TeamModalProps) 
 
     return (
         <SideSheetRight
-            title="Edit Team"
+            title="Edit team"
             isVisible={isTeamModalVisible}
             handleClose={closeTeamModal}
         >
             <div className={styles.editTeamModal}>
                 <div className={styles.editTeamModalDiv}>
                     <Typography variant="body1">
-                        Create a team with up to 4 people. Share your code with others
-                        or join another team.
+                        Teams need {minTeamSize} to {maxTeamSize} members to order
+                        hardware. Share your code with others or join another team.
                     </Typography>
-                    <Typography variant="body2" className={styles.heading}>
-                        Note: You do not have to stay in the same team you applied with.
+                    <Typography variant="body2" className={styles.note}>
+                        You do not have to stay in the same team you applied with.
                     </Typography>
                     <TeamInfoBlock
                         teamCode={teamCode}
                         canChangeTeam={false}
                         teamSize={teamSize}
                     />
-                    <Typography variant="body1" className={styles.heading}>
-                        Your team will be locked after you make your first order on the
-                        day of the event. After that, in order to leave the team or add
-                        new members, please speak to the tech team at the tech station.
+                    <Typography variant="body1" className={styles.lockNote}>
+                        Your team will be locked after you make your first order. After
+                        that, in order to leave the team or add new members, please
+                        speak to the tech team at the tech station.
                     </Typography>
 
                     <TeamChangeForm
@@ -154,16 +161,14 @@ export const EditTeam = ({ teamCode, canChangeTeam, teamSize }: TeamModalProps) 
                 </div>
                 <div className={styles.formButton}>
                     <Button
-                        variant="contained"
-                        color="primary"
-                        fullWidth={true}
-                        size="large"
+                        variant="outlined"
+                        color="secondary"
                         type="submit"
-                        disableElevation
+                        startIcon={<ExitToAppIcon />}
                         disabled={isJoinTeamLoading || isLeaveTeamLoading}
                         onClick={handleLeaveTeam}
                     >
-                        LEAVE TEAM
+                        Leave team
                     </Button>
                 </div>
             </div>

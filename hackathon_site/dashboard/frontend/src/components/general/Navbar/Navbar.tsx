@@ -1,15 +1,16 @@
-import React from "react";
+import React, { ReactNode } from "react";
 import styles from "./Navbar.module.scss";
 import { Link } from "react-router-dom";
 import { connect, useSelector } from "react-redux";
 // Images and logos
-import DashboardIcon from "@material-ui/icons/Dashboard";
-import LocalMallIcon from "@material-ui/icons/LocalMall";
-import CategoryIcon from "@material-ui/icons/Category";
-import AccountBalanceWalletIcon from "@material-ui/icons/AccountBalanceWallet";
+import DashboardIcon from "@material-ui/icons/DashboardOutlined";
+import LocalMallIcon from "@material-ui/icons/LocalMallOutlined";
+import CategoryIcon from "@material-ui/icons/CategoryOutlined";
+import AccountBalanceWalletIcon from "@material-ui/icons/AccountBalanceWalletOutlined";
 import ListAlt from "@material-ui/icons/ListAlt";
-import AccountBoxIcon from "@material-ui/icons/AccountBox";
+import AccountBoxIcon from "@material-ui/icons/AccountBoxOutlined";
 import InsertChartOutlined from "@material-ui/icons/InsertChartOutlined";
+import ExitToAppIcon from "@material-ui/icons/ExitToApp";
 import { ReactComponent as Inventory } from "assets/images/icons/Hardware.svg";
 // Components
 import Button from "@material-ui/core/Button";
@@ -23,9 +24,49 @@ import { getCreditsUsedSelector } from "slices/order/orderSlice";
 interface NavBarProps {
     logout: any;
     pathname: string;
+    variant?: "bar" | "drawer";
+    onNavigate?: () => void;
 }
 
-export const UnconnectedNavbar = ({ logout, pathname }: NavBarProps) => {
+interface NavItemProps {
+    to: string;
+    label: ReactNode;
+    ariaLabel: string;
+    icon: ReactNode;
+    pathname: string;
+    onNavigate?: () => void;
+}
+
+const NavItem = ({
+    to,
+    label,
+    ariaLabel,
+    icon,
+    pathname,
+    onNavigate,
+}: NavItemProps) => {
+    const isActive = pathname === to;
+    return (
+        <Button
+            component={Link}
+            to={to}
+            className={isActive ? styles.navActive : styles.navBtn}
+            aria-label={ariaLabel}
+            aria-current={isActive ? "page" : undefined}
+            startIcon={icon}
+            onClick={onNavigate}
+        >
+            {label}
+        </Button>
+    );
+};
+
+export const UnconnectedNavbar = ({
+    logout,
+    pathname,
+    variant = "bar",
+    onNavigate,
+}: NavBarProps) => {
     const cartQuantity = useSelector(cartTotalSelector);
     const userType = useSelector(userTypeSelector);
     const creditsAvailable = useSelector(teamSelector)?.credits;
@@ -35,129 +76,101 @@ export const UnconnectedNavbar = ({ logout, pathname }: NavBarProps) => {
     const isParticipant = userType === "participant";
     const isAdmin = userType === "admin";
     const isParticipantOrAdmin = isParticipant || isAdmin;
+    const itemProps = { pathname, onNavigate };
 
     return (
-        <nav className={styles.nav}>
+        <nav
+            className={`${styles.nav} ${
+                variant === "drawer" ? styles.navDrawer : styles.navBar
+            }`}
+            aria-label="Hardware dashboard"
+        >
             <div className={styles.navFlexDiv}>
                 {isParticipant && (
-                    <Button
-                        className={styles.navBtn}
-                        aria-label="Credits"
-                        startIcon={<AccountBalanceWalletIcon />}
+                    <span
+                        className={styles.navCredits}
+                        title="Credits your team has left to spend"
                     >
-                        Credits {Math.max(creditsRemaining, 0)}
-                    </Button>
+                        <AccountBalanceWalletIcon aria-hidden="true" />
+                        <span>
+                            Credits <strong>{Math.max(creditsRemaining, 0)}</strong>
+                        </span>
+                    </span>
                 )}
                 {isParticipantOrAdmin && (
-                    <Link to={"/"}>
-                        <Button
-                            className={
-                                pathname === "/" ? styles.navActive : styles.navBtn
-                            }
-                            aria-label="Dashboard"
-                            startIcon={<DashboardIcon />}
-                        >
-                            Dashboard
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/"
+                        label="Dashboard"
+                        ariaLabel="Dashboard"
+                        icon={<DashboardIcon />}
+                        {...itemProps}
+                    />
                 )}
                 {isAdmin && (
-                    <Link to={"/orders"}>
-                        <Button
-                            className={
-                                pathname === "/orders"
-                                    ? styles.navActive
-                                    : styles.navBtn
-                            }
-                            aria-label="Orders"
-                            startIcon={<ListAlt />}
-                        >
-                            Orders
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/orders"
+                        label="Orders"
+                        ariaLabel="Orders"
+                        icon={<ListAlt />}
+                        {...itemProps}
+                    />
                 )}
                 {isAdmin && (
-                    <Link to={"/teams"}>
-                        <Button
-                            className={
-                                pathname === "/teams" ? styles.navActive : styles.navBtn
-                            }
-                            aria-label="Teams"
-                            startIcon={<AccountBoxIcon />}
-                        >
-                            Teams
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/teams"
+                        label="Teams"
+                        ariaLabel="Teams"
+                        icon={<AccountBoxIcon />}
+                        {...itemProps}
+                    />
                 )}
                 {isAdmin && (
-                    <Link to={"/reports"}>
-                        <Button
-                            className={
-                                pathname === "/reports"
-                                    ? styles.navActive
-                                    : styles.navBtn
-                            }
-                            aria-label="Reports"
-                            startIcon={<InsertChartOutlined />}
-                        >
-                            Reports
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/reports"
+                        label="Reports"
+                        ariaLabel="Reports"
+                        icon={<InsertChartOutlined />}
+                        {...itemProps}
+                    />
                 )}
                 {isParticipantOrAdmin && (
-                    <Link to={"/inventory"}>
-                        <Button
-                            className={
-                                pathname === "/inventory"
-                                    ? styles.navActive
-                                    : styles.navBtn
-                            }
-                            aria-label="Inventory"
-                            startIcon={<Inventory fill="currentColor" width="20px" />}
-                        >
-                            Inventory
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/inventory"
+                        label="Inventory"
+                        ariaLabel="Inventory"
+                        icon={<Inventory fill="currentColor" width="20px" />}
+                        {...itemProps}
+                    />
                 )}
                 {isParticipantOrAdmin && (
-                    <Link to={"/threedprinting"}>
-                        <Button
-                            className={
-                                pathname === "/threedprinting"
-                                    ? styles.navActive
-                                    : styles.navBtn
-                            }
-                            aria-label="threedprinting"
-                            startIcon={
-                                <CategoryIcon fill="currentColor" width="20px" />
-                            }
-                        >
-                            3D Printing Services
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/threedprinting"
+                        label="3D printing"
+                        ariaLabel="3D printing services"
+                        icon={<CategoryIcon />}
+                        {...itemProps}
+                    />
                 )}
                 {isParticipant && (
-                    <Link to={"/cart"}>
-                        <Button
-                            className={
-                                pathname === "/cart" ? styles.navActive : styles.navBtn
-                            }
-                            aria-label="Cart"
-                            startIcon={<LocalMallIcon />}
-                        >
-                            Cart ({cartQuantity})
-                        </Button>
-                    </Link>
+                    <NavItem
+                        to="/cart"
+                        label={`Cart (${cartQuantity})`}
+                        ariaLabel={`Cart, ${cartQuantity} items`}
+                        icon={<LocalMallIcon />}
+                        {...itemProps}
+                    />
                 )}
             </div>
             <Button
                 aria-label="Logout"
-                className={`${styles.navBtn} ${styles.navBtnLogout}`}
+                variant="outlined"
+                className={styles.navLogout}
+                startIcon={variant === "drawer" ? <ExitToAppIcon /> : undefined}
                 onClick={() => {
                     logout();
                 }}
             >
-                <b>Logout</b>
+                Logout
             </Button>
         </nav>
     );

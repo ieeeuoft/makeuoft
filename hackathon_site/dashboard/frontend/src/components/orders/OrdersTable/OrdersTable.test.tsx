@@ -4,6 +4,7 @@ import { mockPendingOrders } from "testing/mockData";
 import { OrdersTable } from "./OrdersTable";
 import { format, parseISO } from "date-fns"; // to parse date
 import { orderQtyValueGetter } from "./OrdersTable";
+import { orderStatusLabel } from "components/general/StatusChip/StatusChip";
 import { createMemoryHistory } from "history";
 import { Router } from "react-router-dom";
 
@@ -53,7 +54,9 @@ describe("Orders Table", () => {
             expect(cells[4].textContent).toBe(
                 mockPendingOrders[rowIndex].items?.length.toString()
             );
-            expect(cells[5].textContent).toBe(mockPendingOrders[rowIndex].status);
+            expect(cells[5].textContent).toBe(
+                orderStatusLabel(mockPendingOrders[rowIndex].status)
+            );
         });
     });
 

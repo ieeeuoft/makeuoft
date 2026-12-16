@@ -36,7 +36,7 @@ describe("<Navbar />", () => {
                 { store }
             );
 
-            expect(getByText(label).closest("button")?.className).toMatch(
+            expect(getByText(label).closest("a")?.className).toMatch(
                 new RegExp(styles.navActive)
             );
 

@@ -1,0 +1,13 @@
+{% extends "event/status_base.html" %}
+
+{% block title %}Page not found · MakeUofT 2027{% endblock %}
+
+{% block status_title %}Page not found{% endblock %}
+
+{% block status_content %}
+    <p>We couldn’t find the page you were looking for. It may have moved, or the link may be mistyped.</p>
+{% endblock %}
+
+{% block status_actions %}
+    <a class="colorBtn" href="{{ url('event:index') }}">Back to home</a>
+{% endblock %}

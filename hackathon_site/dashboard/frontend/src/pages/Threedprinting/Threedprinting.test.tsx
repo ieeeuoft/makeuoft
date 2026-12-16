@@ -81,7 +81,7 @@ describe("Inventory Page", () => {
 
         expect(getByTestId("inventoryCountDivider")).toBeInTheDocument();
         expect(
-            getByText(`SHOWING ${limit} OF ${mockHardware.length} ITEMS`)
+            getByText(`Showing ${limit} of ${mockHardware.length} items`)
         ).toBeInTheDocument();
         expect(getByText(/load more/i)).toBeInTheDocument();
         expect(getByText(`${mockHardware.length} results`)).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe("Inventory Page", () => {
 
         expect(getByTestId("inventoryCountDivider")).toBeInTheDocument();
         expect(
-            getByText(`SHOWING ${mockHardware.length} OF ${mockHardware.length} ITEMS`)
+            getByText(`Showing ${mockHardware.length} of ${mockHardware.length} items`)
         ).toBeInTheDocument();
         expect(queryByText(/load more/i)).not.toBeInTheDocument();
         expect(getByText(`${mockHardware.length} results`)).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe("Inventory Page", () => {
 
         await waitFor(() => {
             expect(get).toHaveBeenNthCalledWith(3, hardwareDetailUri);
-            expect(getByText("Product Overview")).toBeVisible();
+            expect(getByText("Product overview")).toBeVisible();
             // Per-item/category hardware limits ("Max N of this item") are no longer
             // displayed (see commit "make old hardware limits unused"), so they are
             // intentionally not asserted here.
@@ -223,7 +223,7 @@ describe("Inventory Page", () => {
             expect(queryByText(mockHardware[limit].name)).not.toBeInTheDocument();
         });
         expect(
-            getByText(`SHOWING ${limit} OF ${mockHardware.length} ITEMS`)
+            getByText(`Showing ${limit} of ${mockHardware.length} items`)
         ).toBeInTheDocument();
 
         fireEvent.click(getByText(/load more/i));
@@ -235,7 +235,7 @@ describe("Inventory Page", () => {
                 );
         });
         expect(
-            getByText(`SHOWING ${mockHardware.length} OF ${mockHardware.length} ITEMS`)
+            getByText(`Showing ${mockHardware.length} of ${mockHardware.length} items`)
         ).toBeInTheDocument();
     });
 

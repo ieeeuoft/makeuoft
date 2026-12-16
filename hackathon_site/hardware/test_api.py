@@ -1,7 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth.models import Permission, Group
+from django.core import mail
 from django.test import override_settings
 from django.urls import reverse
 from django.conf import settings
@@ -1093,8 +1095,10 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
         self.view = reverse("api:hardware:order-list")
 
     def create_min_number_of_profiles(self):
+        # settings.MIN_MEMBERS is 3
         Profile.objects.create(user=self.user, team=self.team)
         Profile.objects.create(user=self.user2, team=self.team)
+        Profile.objects.create(user=self.user3, team=self.team)
 
     def create_order(self):
         self.hardware1 = Hardware.objects.create(
@@ -1952,8 +1956,8 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
         self._login()
         self.create_order()
 
+        # 3 members from the helper plus 2 more makes a team of 5
         self.create_min_number_of_profiles()
-        Profile.objects.create(user=self.user3, team=self.team)
         Profile.objects.create(user=self.user4, team=self.team)
         Profile.objects.create(user=self.user5, team=self.team)
 
@@ -1963,6 +1967,45 @@ class OrderListViewPostTestCase(SetupUserMixin, APITestCase):
             response.json(),
             {"non_field_errors": ["User's team does not meet team size criteria"]},
         )
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_two_cannot_order(self):
+        self._login()
+        self.create_order()
+        Profile.objects.create(user=self.user, team=self.team)
+        Profile.objects.create(user=self.user2, team=self.team)
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.json(),
+            {"non_field_errors": ["User's team does not meet team size criteria"]},
+        )
+        self.assertFalse(Order.objects.exclude(status="Cart").exists())
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_three_can_order(self):
+        self._login()
+        self.create_order()
+        self.create_min_number_of_profiles()
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.json()["errors"], [])
+
+    @override_settings(HARDWARE_SIGN_OUT_START_DATE=datetime.now(settings.TZ_INFO))
+    def test_team_of_four_can_order(self):
+        self._login()
+        self.create_order()
+        self.create_min_number_of_profiles()
+        Profile.objects.create(user=self.user4, team=self.team)
+
+        request_data = {"hardware": [{"id": self.hardware1.id, "quantity": 2}]}
+        response = self.client.post(self.view, request_data, format="json")
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.json()["errors"], [])
 
 
 class OrderListPatchTestCase(SetupUserMixin, APITestCase):
@@ -2046,6 +2089,21 @@ class OrderListPatchTestCase(SetupUserMixin, APITestCase):
             },
         )
         self.assertFalse(request_data["status"] == Order.objects.get(id=self.pk).status)
+
+    def test_ready_for_pickup_email_has_no_hard_coded_date_or_room(self):
+        self._make_event_profile(team=self.team)
+        Order.objects.filter(id=self.pk).update(status="In Progress")
+        self._login(self.change_permissions)
+        response = self.client.patch(
+            self._build_view(self.pk), {"status": "Ready for Pickup"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        participant_emails = [m for m in mail.outbox if self.user.email in m.to]
+        self.assertEqual(len(participant_emails), 1)
+        body = participant_emails[0].body
+        self.assertIn("Hardware Distribution Room", body)
+        self.assertNotIn("February", body)
+        self.assertNotIn("MYHAL", body)
 
 
 class OrderItemReturnViewTestCase(SetupUserMixin, APITestCase):
@@ -2200,6 +2258,13 @@ class OrderSubmissionWithLockTestCase(SetupUserMixin, APITestCase):
             first_name="Frank",
             last_name="Johnston",
         )
+        self.user3 = User.objects.create_user(
+            username="franklin@carmichael.com",
+            password="supersecret456",
+            email="franklin@carmichael.com",
+            first_name="Franklin",
+            last_name="Carmichael",
+        )
         self.hardware = Hardware.objects.create(
             name="Test Hardware",
             model_number="model",
@@ -2215,8 +2280,10 @@ class OrderSubmissionWithLockTestCase(SetupUserMixin, APITestCase):
         lock_config.save()
 
     def create_min_number_of_profiles(self):
+        # settings.MIN_MEMBERS is 3
         Profile.objects.create(user=self.user, team=self.team)
         Profile.objects.create(user=self.user2, team=self.team)
+        Profile.objects.create(user=self.user3, team=self.team)
 
     def test_order_submission_when_locked(self):
         """Test that regular users cannot submit orders when locked"""
@@ -2274,3 +2341,70 @@ class OrderSubmissionWithLockTestCase(SetupUserMixin, APITestCase):
         response = self.client.post(self.view, request_data, format="json")
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+
+class HardwareSignOutWindowTestCase(SetupUserMixin, APITestCase):
+    """
+    The serializer compares HARDWARE_SIGN_OUT_* against datetime.now(TZ_INFO), so
+    the configured window must open and close at the exact Toronto wall-clock time.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.view = reverse("api:hardware:order-list")
+        team = Team.objects.create()
+        Profile.objects.create(user=self.user, team=team)
+        for i in range(settings.MIN_MEMBERS - 1):
+            member = User.objects.create_user(
+                username=f"member{i}@example.com",
+                email=f"member{i}@example.com",
+                password="foobar123",
+            )
+            Profile.objects.create(user=member, team=team)
+        self.hardware = Hardware.objects.create(
+            name="name",
+            model_number="model",
+            manufacturer="manufacturer",
+            datasheet="/datasheet/location/",
+            quantity_available=1,
+            max_per_team=1,
+            picture="/picture/location",
+        )
+        lock_config = OrderLockConfig.get_lock_status()
+        lock_config.orders_locked = False
+        lock_config.save()
+        self._login()
+
+    def _order_at(self, wall_clock):
+        with patch("hardware.serializers.datetime") as mock_datetime:
+            mock_datetime.now.return_value = settings.TZ_INFO.localize(wall_clock)
+            return self.client.post(
+                self.view,
+                {"hardware": [{"id": self.hardware.id, "quantity": 1}]},
+                format="json",
+            )
+
+    def test_rejected_just_before_start(self):
+        start = settings.HARDWARE_SIGN_OUT_START_DATE.replace(tzinfo=None)
+        response = self._order_at(start - timedelta(seconds=1))
+        self.assertEqual(
+            response.json(),
+            {"non_field_errors": ["Hardware sign out period has not begun"]},
+        )
+
+    def test_accepted_at_start(self):
+        start = settings.HARDWARE_SIGN_OUT_START_DATE.replace(tzinfo=None)
+        response = self._order_at(start)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_accepted_at_end(self):
+        end = settings.HARDWARE_SIGN_OUT_END_DATE.replace(tzinfo=None)
+        response = self._order_at(end)
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_rejected_just_after_end(self):
+        end = settings.HARDWARE_SIGN_OUT_END_DATE.replace(tzinfo=None)
+        response = self._order_at(end + timedelta(seconds=1))
+        self.assertEqual(
+            response.json(), {"non_field_errors": ["Hardware sign out period is over"]}
+        )

@@ -166,3 +166,7 @@ class MailerForm(forms.Form):
         ],
     )
     quantity = forms.IntegerField(label="Maximum number of emails to send", initial=100)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.label_suffix = ""

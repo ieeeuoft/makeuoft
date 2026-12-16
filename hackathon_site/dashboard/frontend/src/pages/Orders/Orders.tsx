@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import Header from "components/general/Header/Header";
 import Typography from "@material-ui/core/Typography";
-import { Divider, Drawer, Grid, Hidden } from "@material-ui/core";
+import { Divider, Drawer, Hidden } from "@material-ui/core";
 import OrdersSearch from "components/orders/OrdersSearch/OrdersSearch";
 import OrdersFilterButton from "components/orders/OrdersFilterButton/OrdersFilterButton";
 import OrdersCount from "components/orders/OrdersCount/OrdersCount";
@@ -10,6 +10,7 @@ import OrderLockButton from "components/orders/OrderLockButton/OrderLockButton";
 import CloseIcon from "@material-ui/icons/Close";
 import IconButton from "@material-ui/core/IconButton";
 import styles from "./Orders.module.scss";
+import PageTitle from "components/general/PageTitle/PageTitle";
 import { useDispatch, useSelector } from "react-redux";
 import {
     adminOrderSelectors,
@@ -38,7 +39,7 @@ const Orders = () => {
         <>
             <Header />
             <Drawer
-                className={styles.orderFilterDrawer}
+                classes={{ paper: styles.ordersFilterDrawer }}
                 open={mobileOpen}
                 onClose={toggleFilter}
             >
@@ -46,7 +47,7 @@ const Orders = () => {
                     <Typography variant="h2">Filters</Typography>
                     <IconButton
                         color="inherit"
-                        aria-label="CloseFilter"
+                        aria-label="Close filters"
                         onClick={toggleFilter}
                     >
                         <CloseIcon />
@@ -54,47 +55,34 @@ const Orders = () => {
                 </div>
                 <OrdersFilter />
             </Drawer>
-            <Grid container spacing={5} direction="row" className={styles.orders}>
-                <Grid item xl={2} md={3}>
-                    <Hidden implementation="css" smDown>
+            <div className={styles.orders}>
+                <PageTitle title="Orders">
+                    <div className={styles.ordersBodyToolbar}>
+                        <OrdersSearch />
+                        <Divider
+                            orientation="vertical"
+                            className={styles.ordersBodyToolbarDivider}
+                            data-testid="ordersCountDivider"
+                            flexItem
+                        />
+                        <div className={styles.ordersBodyToolbarDiv}>
+                            <Hidden implementation="css" mdUp>
+                                <OrdersFilterButton handleSubmit={toggleFilter} />
+                            </Hidden>
+                            <OrdersCount />
+                            <OrderLockButton />
+                        </div>
+                    </div>
+                </PageTitle>
+                <div className={styles.ordersLayout}>
+                    <aside className={styles.ordersSidebar}>
                         <OrdersFilter />
-                    </Hidden>
-                </Grid>
-                <Grid item xl={10} lg={9} md={9} sm={12}>
-                    <Grid container spacing={2} direction="column">
-                        <Grid item lg={12} className={styles.ordersBody}>
-                            <Typography variant="h1" className={styles.ordersBodyTitle}>
-                                Orders
-                            </Typography>
-                            <div className={styles.ordersBodyToolbar}>
-                                <OrdersSearch />
-
-                                <Divider
-                                    orientation="vertical"
-                                    className={styles.ordersBodyToolbarDivider}
-                                    data-testid="ordersCountDivider"
-                                    flexItem
-                                />
-
-                                <div className={styles.ordersBodyToolbarDiv}>
-                                    <Hidden implementation="css" mdUp>
-                                        <OrdersFilterButton
-                                            handleSubmit={toggleFilter}
-                                        />
-                                    </Hidden>
-                                    <OrdersCount />
-                                    <OrderLockButton />
-                                </div>
-                            </div>
-                        </Grid>
-                        <Grid item lg={12}>
-                            <Grid container spacing={1} direction="row">
-                                <OrdersTable ordersData={allOrders} />
-                            </Grid>
-                        </Grid>
-                    </Grid>
-                </Grid>
-            </Grid>
+                    </aside>
+                    <div className={styles.ordersMain}>
+                        <OrdersTable ordersData={allOrders} />
+                    </div>
+                </div>
+            </div>
         </>
     );
 };

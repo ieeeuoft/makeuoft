@@ -1,13 +1,15 @@
 @import "./../../../assets/abstracts/mixins";
 @import "./../../../assets/abstracts/variables";
 
+// Field labels ("Manufacturer", "Datasheet", ...)
 .heading {
     margin-top: 20px;
-    font-weight: 500;
+    color: color(muted);
+    font-weight: 700;
 }
 
 .productOverview {
-    height: 100%;
+    flex-grow: 1;
     width: 100%;
     @include flexPosition($jusCon: space-between, $alIte: flex-start, $dir: column);
 
@@ -17,26 +19,61 @@
 }
 
 .mainSection {
-    @include flexPosition($jusCon: space-between);
+    @include flexPosition($jusCon: space-between, $alIte: flex-start);
+    gap: 24px;
     width: 100%;
 
-    h6 {
-        font-weight: 400;
+    .name {
+        margin-bottom: 4px;
+        font-size: 22px;
     }
 
     .quantityAvailable {
-        color: color(grey);
+        color: color(muted);
+        font-weight: 700;
+    }
+
+    .outOfStock {
+        color: color(danger);
+        font-weight: 700;
+    }
+
+    .credits {
+        margin-top: 2px;
+
+        strong {
+            font-weight: 800;
+        }
     }
 
     .categoryItem {
-        background-color: color(blueLight);
-        margin: 2.5px 5px 2.5px 0;
+        margin: 4px 6px 0 0;
+        background-color: color(tint);
     }
-    img {
-        margin-left: 50px;
+
+    .picture {
+        flex: none;
         width: 40%;
         max-width: 200px;
+        aspect-ratio: 1;
+        object-fit: contain;
+        background-color: color(white);
+        border: 1px solid color(line);
+        border-radius: radius(card);
+        box-shadow: shadow(md);
     }
+
+    @include responsive(sm-down) {
+        flex-direction: column-reverse;
+
+        .picture {
+            width: 140px;
+        }
+    }
+}
+
+.datasheet {
+    margin: 2px 0 0 -14px;
 }
 
 .form {
@@ -47,18 +84,22 @@
         width: 120px;
     }
 
+    // Footer slab at the bottom of the side sheet.
     &Button {
-        background-color: color(light2);
-        width: calc(100% + 100px);
-        margin-left: -50px;
-        margin-bottom: -45px;
-        padding: 30px 50px;
+        width: calc(100% + 80px);
+        margin: 0 -40px -32px;
+        padding: 20px 40px;
+        background-color: color(paper);
+        border-top: 1px solid color(line);
+
+        button {
+            white-space: normal;
+        }
 
         @include responsive(sm-down) {
-            width: calc(100% + 60px);
-            margin-left: -30px;
-            margin-bottom: -25px;
-            padding: 20px 30px;
+            width: calc(100% + 40px);
+            margin: 0 -20px -24px;
+            padding: 16px 20px;
         }
     }
 }

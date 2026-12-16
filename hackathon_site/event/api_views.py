@@ -68,7 +68,8 @@ class UserReviewStatusAPIView(generics.GenericAPIView, mixins.RetrieveModelMixin
     """
 
     queryset = User.objects.all()
-    permissions_classes = [FullDjangoModelPermissions]
+    # Looks up anyone's name and decision by email, so staff only
+    permission_classes = [permissions.IsAdminUser, FullDjangoModelPermissions]
     serializer_class = UserReviewStatusSerializer
     lookup_field = "email"
 
@@ -291,7 +292,8 @@ class TeamDetailView(
     generics.GenericAPIView,
 ):
     serializer_class = TeamSerializer
-    # permission_classes = [FullDjangoModelPermissions]
+    # Any team's members, credits and deletion: hardware site admins only
+    permission_classes = [FullDjangoModelPermissions]
     lookup_field = "team_code"
     queryset = EventTeam.objects.all()
 

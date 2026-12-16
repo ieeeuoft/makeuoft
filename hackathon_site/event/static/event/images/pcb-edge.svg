@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 144">
+  <defs>
+    <pattern id="pins" x="0" y="0" width="16" height="48" patternUnits="userSpaceOnUse">
+      <rect width="10" height="27" y="2" rx="3" fill="#ffbd41"/>
+      <path d="M2 26V5h6" fill="none" stroke="#ffe69e" stroke-width="2"/>
+    </pattern>
+    <g id="routes" fill="none" stroke="#68d0ea" stroke-width="2.5">
+      <path d="M0 52h214l47 47h115l21 21h97M0 64h208l47 47h63M0 76h115l24 24h80M431 71h92l35 35h43"/>
+      <path d="M133 40h86l48 47h86m52-4h112l35 35h82" stroke="#ffe19b"/>
+      <g fill="#035e8a">
+        <circle cx="318" cy="111" r="5"/><circle cx="219" cy="100" r="5"/>
+        <circle cx="494" cy="120" r="5"/><circle cx="601" cy="106" r="5"/>
+        <circle cx="431" cy="71" r="5"/>
+      </g>
+      <g stroke="#ffbe45" fill="#ffdf90">
+        <circle cx="133" cy="40" r="4"/><circle cx="353" cy="87" r="4"/>
+        <circle cx="405" cy="83" r="4"/><circle cx="634" cy="118" r="4"/>
+      </g>
+    </g>
+  </defs>
+  <path d="M0 2h252l42 42h215l28-28h366l28 28h215l42-42h252v142H0Z" fill="#86d1e3"/>
+  <path d="M0 13h248l42 42h224l28-28h356l28 28h224l42-42h248v131H0Z" fill="#278db8"/>
+  <path d="M0 24h244l42 42h233l28-28h346l28 28h233l42-42h244v120H0Z" fill="#035e8a"/>
+  <use href="#routes"/>
+  <use href="#routes" transform="translate(1440) scale(-1 1)"/>
+  <path d="M632 38h176v41l-7 7H639l-7-7Z" fill="#073e6c"/>
+  <path d="M640 48h74v32h-74zm96 0h58v32h-58z" fill="url(#pins)"/>
+</svg>

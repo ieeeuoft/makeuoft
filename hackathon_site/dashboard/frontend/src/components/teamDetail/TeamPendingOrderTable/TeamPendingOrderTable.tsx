@@ -6,7 +6,6 @@ import {
     DialogContent,
     DialogContentText,
     DialogTitle,
-    Grid,
     Link,
     Paper,
     Table,
@@ -176,7 +175,7 @@ export const TeamPendingOrderTable = () => {
         >
             {orders.length > 0 && (
                 <GeneralOrderTitle
-                    title="Requested Items"
+                    title="Requested items"
                     isVisible={visibility}
                     toggleVisibility={toggleVisibility}
                 />
@@ -218,24 +217,14 @@ export const TeamPendingOrderTable = () => {
                                         <TableContainer
                                             component={Paper}
                                             elevation={2}
-                                            square={true}
-                                            style={{
+                                            className={
                                                 // highlight orders being packed by current user
-                                                border:
-                                                    pendingOrder.status ===
-                                                        "In Progress" &&
-                                                    pendingOrder.packing_admin_id ===
-                                                        currentUser?.id
-                                                        ? "3px solid #ffa000"
-                                                        : "none",
-                                                backgroundColor:
-                                                    pendingOrder.status ===
-                                                        "In Progress" &&
-                                                    pendingOrder.packing_admin_id ===
-                                                        currentUser?.id
-                                                        ? "#fff9f0"
-                                                        : "inherit",
-                                            }}
+                                                pendingOrder.status === "In Progress" &&
+                                                pendingOrder.packing_admin_id ===
+                                                    currentUser?.id
+                                                    ? styles.packingMine
+                                                    : undefined
+                                            }
                                         >
                                             <Table
                                                 className={styles.table}
@@ -266,7 +255,7 @@ export const TeamPendingOrderTable = () => {
                                                         <TableCell
                                                             className={`${styles.width1} ${styles.noWrap}`}
                                                         >
-                                                            💳 Credits
+                                                            Credits
                                                         </TableCell>
                                                         <TableCell
                                                             className={`${styles.width1} ${styles.noWrap}`}
@@ -380,11 +369,10 @@ export const TeamPendingOrderTable = () => {
                                                                         }
                                                                     </TableCell>
                                                                     <TableCell
-                                                                        style={{
-                                                                            textAlign:
-                                                                                "right",
-                                                                            color: "#5a6f94",
-                                                                        }}
+                                                                        align="right"
+                                                                        className={
+                                                                            styles.creditsCell
+                                                                        }
                                                                     >
                                                                         {totalCredits}
                                                                     </TableCell>
@@ -475,17 +463,12 @@ export const TeamPendingOrderTable = () => {
                                                                         {pendingOrder.status ===
                                                                             "Ready for Pickup" && (
                                                                             <p
-                                                                                style={{
-                                                                                    textAlign:
-                                                                                        "center",
-                                                                                    ...(row.quantityGranted <
-                                                                                        row.quantityGrantedBySystem && {
-                                                                                        fontWeight:
-                                                                                            "bold",
-                                                                                        backgroundColor:
-                                                                                            "#c1edc1",
-                                                                                    }),
-                                                                                }}
+                                                                                className={
+                                                                                    row.quantityGranted <
+                                                                                    row.quantityGrantedBySystem
+                                                                                        ? `${styles.qtyGranted} ${styles.qtyReduced}`
+                                                                                        : styles.qtyGranted
+                                                                                }
                                                                             >
                                                                                 {
                                                                                     row.quantityGranted
@@ -523,75 +506,50 @@ export const TeamPendingOrderTable = () => {
                                             </Table>
                                         </TableContainer>
                                         {/* New Credit Subtotal Display */}
-                                        <Grid
-                                            container
-                                            justifyContent="flex-end"
-                                            style={{
-                                                marginTop: "10px",
-                                                marginRight: "10px",
-                                            }}
+                                        <p
+                                            className={`${styles.creditsNote} ${styles.creditsNoteBelow}`}
                                         >
+                                            Credits used{" "}
+                                            <strong>{orderTotalCredits}</strong>
+                                        </p>
+                                        <div className={styles.orderActions}>
                                             <Typography
-                                                variant="subtitle1"
-                                                color="textPrimary"
+                                                variant="body2"
+                                                className={styles.orderActionsNote}
                                             >
-                                                Credits Used: 💳 {orderTotalCredits}
+                                                Note: participants will receive an email
+                                                every time you change the status of
+                                                their order.
                                             </Typography>
-                                        </Grid>
-                                        <Grid
-                                            container
-                                            justifyContent="flex-end"
-                                            spacing={1}
-                                            style={{ marginTop: "10px" }}
-                                        >
-                                            <Grid item style={{ marginTop: "5px" }}>
-                                                <Typography variant="body2">
-                                                    Note: participants will receive an
-                                                    email every time you change the
-                                                    status of their order.
-                                                </Typography>
-                                            </Grid>
                                             {pendingOrder.status === "Submitted" && (
                                                 <>
-                                                    <Grid item>
-                                                        <Button
-                                                            onClick={() => {
-                                                                setSelectedOrderId(
-                                                                    pendingOrder.id
-                                                                );
-                                                                setShowRejectDialog(
-                                                                    true
-                                                                );
-                                                            }}
-                                                            disabled={isLoading}
-                                                            color="secondary"
-                                                            variant="text"
-                                                            disableElevation
-                                                        >
-                                                            Reject Order
-                                                        </Button>
-                                                    </Grid>
-                                                    <Grid item>
-                                                        <Button
-                                                            onClick={() =>
-                                                                updateOrder(
-                                                                    pendingOrder.id,
-                                                                    "In Progress"
-                                                                )
-                                                            }
-                                                            disabled={isLoading}
-                                                            color="primary"
-                                                            variant="outlined"
-                                                            disableElevation
-                                                            style={{
-                                                                backgroundColor:
-                                                                    "#ffe3b4",
-                                                                borderColor: "#ffa000",
-                                                            }}
-                                                        >
-                                                            Start Packing
-                                                        </Button>
-                                                    </Grid>
+                                                    <Button
+                                                        onClick={() => {
+                                                            setSelectedOrderId(
+                                                                pendingOrder.id
+                                                            );
+                                                            setShowRejectDialog(true);
+                                                        }}
+                                                        disabled={isLoading}
+                                                        color="secondary"
+                                                        variant="text"
+                                                        disableElevation
+                                                    >
+                                                        Reject order
+                                                    </Button>
+                                                    <Button
+                                                        onClick={() =>
+                                                            updateOrder(
+                                                                pendingOrder.id,
+                                                                "In Progress"
+                                                            )
+                                                        }
+                                                        disabled={isLoading}
+                                                        color="primary"
+                                                        variant="contained"
+                                                    >
+                                                        Start packing
+                                                    </Button>
                                                 </>
                                             )}
                                             {/* show different buttons when order is being packed */}
@@ -601,151 +559,130 @@ export const TeamPendingOrderTable = () => {
                                                     {pendingOrder.packing_admin_id ===
                                                     currentUser?.id ? (
                                                         <>
-                                                            <Grid item>
-                                                                <Typography
-                                                                    variant="body2"
-                                                                    style={{
-                                                                        color: "#ffa000",
-                                                                        fontWeight:
-                                                                            "bold",
-                                                                        marginTop:
-                                                                            "10px",
-                                                                    }}
-                                                                >
-                                                                    You are currently
-                                                                    packing this order
-                                                                </Typography>
-                                                            </Grid>
-                                                            <Grid item>
-                                                                <Button
-                                                                    onClick={() =>
-                                                                        updateOrder(
-                                                                            pendingOrder.id,
-                                                                            "Submitted"
-                                                                        )
-                                                                    }
-                                                                    disabled={isLoading}
-                                                                    color="secondary"
-                                                                    variant="text"
-                                                                    disableElevation
-                                                                >
-                                                                    Stop Packing
-                                                                </Button>
-                                                            </Grid>
-                                                            <Grid item>
-                                                                <Button
-                                                                    color="primary"
-                                                                    variant="contained"
-                                                                    type="submit"
-                                                                    disableElevation
-                                                                    data-testid={`complete-button-${pendingOrder.id}`}
-                                                                    disabled={
-                                                                        isLoading ||
-                                                                        // Check if all quantity fields are zero
-                                                                        Object.keys(
-                                                                            props.values
-                                                                        )
-                                                                            .filter(
-                                                                                (key) =>
-                                                                                    key.endsWith(
-                                                                                        "-quantity"
-                                                                                    )
-                                                                            )
-                                                                            .every(
-                                                                                (key) =>
-                                                                                    props
-                                                                                        .values[
-                                                                                        key
-                                                                                    ] ===
-                                                                                    "0"
-                                                                            ) ||
-                                                                        // Check if no checkbox is selected
-                                                                        Object.keys(
-                                                                            props.values
-                                                                        )
-                                                                            .filter(
-                                                                                (key) =>
-                                                                                    key.endsWith(
-                                                                                        "-checkbox"
-                                                                                    )
-                                                                            )
-                                                                            .every(
-                                                                                (key) =>
-                                                                                    !props
-                                                                                        .values[
-                                                                                        key
-                                                                                    ]
-                                                                            )
-                                                                    }
-                                                                >
-                                                                    Complete Packing
-                                                                </Button>
-                                                            </Grid>
-                                                        </>
-                                                    ) : (
-                                                        <Grid item>
                                                             <Typography
                                                                 variant="body2"
-                                                                style={{
-                                                                    color: "#ffa000",
-                                                                    fontWeight: "bold",
-                                                                    marginTop: "10px",
-                                                                }}
+                                                                className={
+                                                                    styles.packingNote
+                                                                }
                                                             >
-                                                                {pendingOrder.packing_admin_name ||
-                                                                    "Another admin"}{" "}
-                                                                is currently packing
-                                                                this order
+                                                                You are currently
+                                                                packing this order
                                                             </Typography>
-                                                        </Grid>
+                                                            <Button
+                                                                onClick={() =>
+                                                                    updateOrder(
+                                                                        pendingOrder.id,
+                                                                        "Submitted"
+                                                                    )
+                                                                }
+                                                                disabled={isLoading}
+                                                                variant="text"
+                                                                disableElevation
+                                                            >
+                                                                Stop packing
+                                                            </Button>
+                                                            <Button
+                                                                color="primary"
+                                                                variant="contained"
+                                                                type="submit"
+                                                                disableElevation
+                                                                data-testid={`complete-button-${pendingOrder.id}`}
+                                                                disabled={
+                                                                    isLoading ||
+                                                                    // Check if all quantity fields are zero
+                                                                    Object.keys(
+                                                                        props.values
+                                                                    )
+                                                                        .filter((key) =>
+                                                                            key.endsWith(
+                                                                                "-quantity"
+                                                                            )
+                                                                        )
+                                                                        .every(
+                                                                            (key) =>
+                                                                                props
+                                                                                    .values[
+                                                                                    key
+                                                                                ] ===
+                                                                                "0"
+                                                                        ) ||
+                                                                    // Check if no checkbox is selected
+                                                                    Object.keys(
+                                                                        props.values
+                                                                    )
+                                                                        .filter((key) =>
+                                                                            key.endsWith(
+                                                                                "-checkbox"
+                                                                            )
+                                                                        )
+                                                                        .every(
+                                                                            (key) =>
+                                                                                !props
+                                                                                    .values[
+                                                                                    key
+                                                                                ]
+                                                                        )
+                                                                }
+                                                            >
+                                                                Complete packing
+                                                            </Button>
+                                                        </>
+                                                    ) : (
+                                                        <Typography
+                                                            variant="body2"
+                                                            className={
+                                                                styles.packingNote
+                                                            }
+                                                        >
+                                                            {pendingOrder.packing_admin_name ||
+                                                                "Another admin"}{" "}
+                                                            is currently packing this
+                                                            order
+                                                        </Typography>
                                                     )}
                                                 </>
                                             )}
                                             {pendingOrder.status ===
                                                 "Ready for Pickup" && (
-                                                <Grid item>
-                                                    <Button
-                                                        onClick={() =>
-                                                            updateOrder(
-                                                                pendingOrder.id,
-                                                                "Submitted"
-                                                            )
-                                                        }
-                                                        disabled={isLoading}
-                                                        color="secondary"
-                                                        variant="text"
-                                                        disableElevation
-                                                    >
-                                                        Edit Order
-                                                    </Button>
-                                                </Grid>
+                                                <Button
+                                                    onClick={() =>
+                                                        updateOrder(
+                                                            pendingOrder.id,
+                                                            "Submitted"
+                                                        )
+                                                    }
+                                                    disabled={isLoading}
+                                                    color="primary"
+                                                    variant="text"
+                                                    disableElevation
+                                                >
+                                                    Edit order
+                                                </Button>
                                             )}
                                             {pendingOrder.status ===
                                                 "Ready for Pickup" && (
-                                                <Grid item>
-                                                    <Tooltip
-                                                        title="Ensure that you've collected a piece of ID before the team picks up the order"
-                                                        placement="top"
-                                                    >
-                                                        <span>
-                                                            <Button
-                                                                color="secondary"
-                                                                variant="contained"
-                                                                disableElevation
-                                                                onClick={() =>
-                                                                    updateOrder(
-                                                                        pendingOrder.id,
-                                                                        "Picked Up"
-                                                                    )
-                                                                }
-                                                            >
-                                                                Picked Up
-                                                            </Button>
-                                                        </span>
-                                                    </Tooltip>
-                                                </Grid>
+                                                <Tooltip
+                                                    title="Ensure that you've collected a piece of ID before the team picks up the order"
+                                                    placement="top"
+                                                >
+                                                    <span>
+                                                        <Button
+                                                            color="primary"
+                                                            variant="contained"
+                                                            disableElevation
+                                                            onClick={() =>
+                                                                updateOrder(
+                                                                    pendingOrder.id,
+                                                                    "Picked Up"
+                                                                )
+                                                            }
+                                                        >
+                                                            Mark as picked up
+                                                        </Button>
+                                                    </span>
+                                                </Tooltip>
                                             )}
-                                        </Grid>
+                                        </div>
                                     </div>
                                 </form>
                             );
@@ -759,12 +696,13 @@ export const TeamPendingOrderTable = () => {
                 fullWidth
                 maxWidth="md" // you can use "sm", "md", "lg", or "xl" as needed
             >
-                <DialogTitle>Cancel Order</DialogTitle>
+                <DialogTitle>Reject this order?</DialogTitle>
                 <DialogContent>
                     <TextField
                         autoFocus
                         margin="dense"
-                        label="Cancellation Message (optional)"
+                        label="Message to the team (optional)"
+                        variant="outlined"
                         type="text"
                         fullWidth
                         multiline
@@ -774,11 +712,8 @@ export const TeamPendingOrderTable = () => {
                     />
                 </DialogContent>
                 <DialogActions>
-                    <Button
-                        onClick={() => setShowRejectDialog(false)}
-                        color="secondary"
-                    >
-                        Cancel
+                    <Button onClick={() => setShowRejectDialog(false)}>
+                        Keep order
                     </Button>
                     <Button
                         onClick={() => {
@@ -793,9 +728,10 @@ export const TeamPendingOrderTable = () => {
                             setShowRejectDialog(false);
                             setCancelMsg("");
                         }}
-                        color="primary"
+                        color="secondary"
+                        variant="contained"
                     >
-                        Confirm Cancellation
+                        Reject order
                     </Button>
                 </DialogActions>
             </Dialog>
@@ -808,7 +744,7 @@ export const TeamPendingOrderTable = () => {
                 aria-describedby="concurrency-error-dialog-description"
             >
                 <DialogTitle id="concurrency-error-dialog-title">
-                    Order Already Being Packed
+                    Order already being packed
                 </DialogTitle>
                 <DialogContent>
                     <DialogContentText id="concurrency-error-dialog-description">
@@ -823,7 +759,7 @@ export const TeamPendingOrderTable = () => {
                         variant="contained"
                         autoFocus
                     >
-                        Go to Orders
+                        Go to orders
                     </Button>
                 </DialogActions>
             </Dialog>

@@ -31,6 +31,29 @@ describe("<EditTeam />", () => {
         expect(getByText("ABCDE")).toBeInTheDocument();
     });
 
+    test("Shows the 3 to 4 member team size requirement", async () => {
+        const store = makeStoreWithEntities({
+            ui: {
+                dashboard: {
+                    isEditTeamVisible: true,
+                },
+            },
+        });
+
+        const { getByText, queryByText } = render(
+            <EditTeam teamCode={"ABCDE"} canChangeTeam={false} teamSize={1} />,
+            {
+                store,
+            }
+        );
+
+        expect(
+            getByText(/Teams need 3 to 4 members to order hardware/i)
+        ).toBeInTheDocument();
+        expect(getByText(/There are 3 spots remaining/i)).toBeInTheDocument();
+        expect(queryByText(/up to 4 people/i)).not.toBeInTheDocument();
+    });
+
     test("Buttons should be disabled if the user doesn't type anything", async () => {
         const store = makeStoreWithEntities({
             ui: {
@@ -46,7 +69,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("SUBMIT").closest("button");
+        const button_submit = getByText("Join team").closest("button");
         expect(button_submit).toBeDisabled();
     });
 
@@ -68,7 +91,7 @@ describe("<EditTeam />", () => {
         const input_field = document.querySelectorAll("[name=teamCode]")[0];
         fireEvent.change(input_field, { target: { value: "ABCDE" } });
 
-        const button_submit = getByText("SUBMIT").closest("button");
+        const button_submit = getByText("Join team").closest("button");
         expect(button_submit).toBeDisabled();
     });
 
@@ -90,7 +113,7 @@ describe("<EditTeam />", () => {
         const input_field = document.querySelectorAll("[name=teamCode]")[0];
         fireEvent.change(input_field, { target: { value: "noutfound" } });
 
-        const button_submit = getByText("SUBMIT");
+        const button_submit = getByText("Join team");
         fireEvent.click(button_submit);
 
         waitFor(() => {
@@ -113,7 +136,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("LEAVE TEAM");
+        const button_submit = getByText("Leave team");
         fireEvent.click(button_submit);
 
         waitFor(() => {
@@ -138,7 +161,7 @@ describe("<EditTeam />", () => {
             }
         );
 
-        const button_submit = getByText("LEAVE TEAM");
+        const button_submit = getByText("Leave team");
         fireEvent.click(button_submit);
 
         waitFor(() => {

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 250" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#125789"/>
+      <stop offset="1" stop-color="#0a3969"/>
+    </linearGradient>
+    <pattern id="windows" width="17" height="23" patternUnits="userSpaceOnUse">
+      <path d="M2 2h3m5 0h3M2 8h3m5 6h3" stroke="#74d8f1" stroke-width="2" opacity=".54"/>
+      <path d="M10 8h3M2 20h3" stroke="#ffda79" stroke-width="2"/>
+    </pattern>
+    <pattern id="floors" width="16" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 1h16" stroke="#66caf2" stroke-width="2" opacity=".34"/>
+    </pattern>
+    <g id="block">
+      <path d="M0 135V70h8v-4h14v4h6v19h7V24h6v-6h12v6h5v48h5V54h15v40h8V47l28-10v98Z"/>
+      <path fill="url(#windows)" d="M5 75h18v40H5zm34-46h14v64H39z"/>
+      <path fill="url(#floors)" d="M91 51h20v60H91z"/>
+      <path stroke="#89daf7" opacity=".6" d="M36 24h21m8 32h13m9-8 26-9"/>
+    </g>
+  </defs>
+  <!-- Distant rooftops -->
+  <g fill="#9de6ed" opacity=".33">
+    <path d="M0 90h52v23h16V97h32v36h42v-15h29v15h65v-5h22v-9h16v26h36v-14h25v-11h15v-8h24v35h64v-22h28V97h20v23h21V87h19v48h27V75h17v25h12v23h42V86h28V60h21v40h25v14h16V89h25v37h38V99h24V67h15v48h48V93h16V80h12v43h36V96h27v28h48v-11h19V87h24v23h22v26h77v-19h30v-13h17v20h12V96h25v25h47v-15h24V84h31v19h23V80h21v21h47v-7h40v110H0Z"/>
+  </g>
+  <g fill="#0b6094" opacity=".66">
+    <use href="#block" transform="translate(-7 51)"/>
+    <use href="#block" transform="translate(342 90) scale(.86)"/>
+    <use href="#block" transform="translate(450 60)"/>
+    <use href="#block" transform="translate(618 56)"/>
+    <use href="#block" transform="translate(755 62)"/>
+    <use href="#block" transform="translate(889 75)"/>
+    <use href="#block" transform="translate(1090 80)"/>
+    <use href="#block" transform="translate(1271 47)"/>
+  </g>
+  <!-- CN Tower, stadium and financial district -->
+  <g fill="url(#glass)">
+    <path d="M594 171Q605 113 606 72H614Q615 113 627 171Z"/>
+    <path d="M608 72h2v98h-12Q607 115 608 72" fill="#60c6e7"/>
+    <path d="M598 63h24v7l-7 8h-10l-7-8Zm6 0 4-30h4l4 30Z" fill="#114571"/>
+    <path d="M597 65h26m-25 4h24m-16-28h8m-4-29v21" stroke="#b2e7ff" stroke-width="2"/>
+    <path d="M598 67h24m-20 6h16m-8-45V18" stroke="#ffdb70" stroke-width="2"/>
+    <circle cx="610" cy="10" r="2.3" fill="#ffca51"/>
+    <path d="M454 165a68 40 0 0 1 136 0Z" fill="#286797"/>
+    <path d="M454 165a68 40 0 0 1 136 0m-125-11q53-42 110-10m-101-8q41-14 70 18" stroke="#8adeef" stroke-width="3" fill="none"/>
+    <use href="#block" x="644" y="50"/>
+    <use href="#block" transform="translate(871 26) scale(-1 1.2)"/>
+    <use href="#block" x="944" y="79"/>
+    <use href="#block" x="1343" y="33"/>
+    <use href="#block" transform="translate(107 87) scale(-.86 .8)"/>
+    <path d="M0 164V93h22v27h34v21h44v-8h14v17h23v-6h22v11h21v-8h41v16h21v-8h77v-9h20v10h56v-24h30v19h37v9h89v-16h20v-25h16v31h40v-38h13v27h27v26h35v-61h38v53h69v-16h50v-30h48v42h67v-13h33v9h60v-7h28v-12h40v18h34v-31h16v-7h10v31h34v-6h26v20h31v-28h42V93h23v31h40v-16h80v130H0Z"/>
+    <path fill="url(#windows)" d="M0 100h17v38H0zm394 39h28v20h-28zm181-15h10v25h-10zm133-16h28v51h-28zm171 10h37v34h-37zm414-22h16v50h-16zm-130 32h18v26h-18z"/>
+  </g>
+  <!-- Lake and sweeping foreground -->
+  <path d="M0 142Q210 187 456 166T954 160T1440 126V250H0Z" fill="#2496c7"/>
+  <path d="M0 158C214 217 356 128 652 174S1180 198 1440 145V250H0Z" fill="#6dcfe5"/>
+  <path d="M0 189C285 235 378 134 680 185S1180 238 1440 161V250H0Z" fill="#b6edf6"/>
+  <path d="M0 202C320 253 326 146 660 194S1164 253 1440 173V250H0Z" fill="#e2f7fc"/>
+  <path d="M118 174h42m9 0h8m153-9h56m252 17h31m153-5h34m10 0h7m150 14h81m61-13h48m13 0h8m105-24h48" stroke="#dcfbff" stroke-linecap="round" stroke-width="3" opacity=".7"/>
+</svg>

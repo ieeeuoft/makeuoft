@@ -26,7 +26,7 @@ describe("<OrderSearch />", () => {
     it("Submits search query", async () => {
         const { getByLabelText } = render(<OrdersSearch />);
 
-        const input = getByLabelText(/search items/i);
+        const input = getByLabelText(/search orders/i);
 
         fireEvent.change(input, { target: { value: "foobar" } });
         fireEvent.submit(input);
@@ -43,7 +43,7 @@ describe("<OrderSearch />", () => {
     it("Submits search query when clicking search button", async () => {
         const { getByLabelText, getByTestId } = render(<OrdersSearch />);
 
-        const input = getByLabelText(/search items/i);
+        const input = getByLabelText(/search orders/i);
         const searchButton = getByTestId("search-button");
 
         fireEvent.change(input, { target: { value: "foobar" } });
@@ -69,7 +69,7 @@ describe("<OrderSearch />", () => {
 
         const { getByLabelText } = render(<OrdersSearch />, { preloadedState });
 
-        const input = getByLabelText(/search items/i);
+        const input = getByLabelText(/search orders/i);
         fireEvent.change(input, { target: { value: "foobar" } });
         fireEvent.submit(input);
 

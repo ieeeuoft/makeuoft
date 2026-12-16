@@ -17,16 +17,16 @@ const Item = ({ image, title, total, currentStock }: ItemProps): ReactElement =>
     const userType = useSelector(userTypeSelector);
     const stock =
         currentStock < 1
-            ? "OUT OF STOCK"
+            ? "Out of stock"
             : userType === "participant"
-            ? currentStock + " IN STOCK"
-            : currentStock + " OF " + total + " IN STOCK";
+            ? currentStock + " in stock"
+            : currentStock + " of " + total + " in stock";
     const stockStyle = !currentStock ? styles.outOfStock : styles.inStock;
     const coverStyle = !currentStock ? styles.itemBlack : styles.itemBox;
 
     return (
         <div className={styles.itemGrid}>
-            <Card className={coverStyle} elevation={2} square={true}>
+            <Card className={coverStyle} elevation={2}>
                 <CardMedia
                     className={styles.itemPic}
                     component="img"
@@ -35,7 +35,9 @@ const Item = ({ image, title, total, currentStock }: ItemProps): ReactElement =>
                 />
             </Card>
             <div className={styles.itemTextBox}>
-                <Typography variant="body2">{title}</Typography>
+                <Typography variant="body2" className={styles.itemTitle}>
+                    {title}
+                </Typography>
                 <Typography variant="caption" className={stockStyle}>
                     {stock}
                 </Typography>

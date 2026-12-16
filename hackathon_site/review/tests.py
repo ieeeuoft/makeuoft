@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.core import mail
 from django.conf import settings
 from hackathon_site.tests import SetupUserMixin
+from hackathon_site.utils import strftime
 from django.contrib.auth.models import Permission
 from django.db.models import Q
 from rest_framework import status
@@ -219,9 +220,9 @@ class MailerTestCase(SetupUserMixin, TestCase):
 
         link = f"http://testserver{reverse('event:dashboard')}"
 
-        rsvp_deadline = (
-            datetime.now().date() + timedelta(days=settings.RSVP_DAYS)
-        ).strftime("%B %-d %Y")
+        rsvp_deadline = strftime(
+            datetime.now().date() + timedelta(days=settings.RSVP_DAYS), "%B %-d %Y"
+        )
 
         self.assertIn(link, mail.outbox[0].body)
         if settings.RSVP:

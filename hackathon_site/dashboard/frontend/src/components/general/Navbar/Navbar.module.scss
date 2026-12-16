@@ -1,53 +1,165 @@
 @import "./../../../assets/abstracts/mixins";
 @import "./../../../assets/abstracts/variables";
 
+// Shared by both variants
 .nav {
-    @include responsive(md-up) {
-        &FlexDiv {
-            display: inline-block;
+    &Btn,
+    &Active {
+        text-decoration: none;
+    }
+
+    &Credits {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        cursor: default;
+
+        strong {
+            font-weight: 800;
         }
-        &Btn,
-        &IconBtn,
-        &Active {
-            color: color(white);
-            &:hover {
-                background-color: rgba(355, 355, 355, 0.2);
-            }
+    }
+}
+
+// Desktop: links in the harbour masthead, like the main site's navigation.
+.navBar {
+    display: flex;
+    align-items: center;
+    gap: clamp(18px, 2.2vw, 36px);
+
+    .navFlexDiv {
+        display: flex;
+        align-items: center;
+        gap: clamp(14px, 1.8vw, 30px);
+    }
+
+    .navBtn,
+    .navActive {
+        min-height: 0;
+        min-width: 0;
+        padding: 10px 0;
+        border-radius: 0;
+        background: none;
+        color: color(white);
+        font-size: 15px;
+        font-weight: 700;
+        text-underline-offset: 7px;
+        text-decoration-thickness: 2px;
+
+        &:hover {
+            background: none;
+            color: color(gold200);
+            text-decoration: underline;
         }
-        &Btn,
-        &Active {
-            border-radius: 0;
-            padding: 20px 15px;
-        }
-        &Active {
-            color: color(blueLight);
-            border-bottom: 3px solid color(blueLight);
-            padding: 20px 15px 17px;
-        }
-        &IconBtn {
-            margin-left: 15px;
+
+        :global(.MuiButton-startIcon) {
+            display: none;
         }
     }
 
-    @include responsive(md-down) {
-        width: 100%;
-        height: 100%;
-        @include flexPosition($jusCon: space-between, $dir: column);
-        &Btn,
-        &Active {
-            width: 100%;
-            @include flexPosition($jusCon: flex-start);
-            padding: 13px 120px 13px 15px;
-            border-radius: 0;
-            svg {
-                margin-right: 30px;
-            }
-            &Logout {
-                padding-left: 70px;
-            }
+    .navActive {
+        text-decoration: underline;
+        text-decoration-color: color(gold200);
+    }
+
+    .navCredits {
+        padding: 5px 10px;
+        border: 1px solid #ffffff40;
+        border-radius: radius(chip);
+        color: color(white);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+
+        svg {
+            width: 18px;
+            height: 18px;
+            color: color(gold200);
         }
-        &Active {
-            background-color: color(light1);
+    }
+
+    .navLogout {
+        min-height: 42px;
+        padding: 0 20px;
+        border: 1.5px solid #a7d7eb;
+        color: color(white);
+        font-size: 15px;
+
+        &:hover {
+            border-color: #a7d7eb;
+            background-color: #ffffff19;
+        }
+    }
+}
+
+// Mobile: full-width rows inside the menu drawer.
+.navDrawer {
+    @include flexPosition($dir: column);
+    flex-grow: 1;
+    padding: 8px 0 20px;
+
+    .navFlexDiv {
+        @include flexPosition($dir: column);
+    }
+
+    .navBtn,
+    .navActive,
+    .navCredits {
+        justify-content: flex-start;
+        width: 100%;
+        min-height: 50px;
+        padding: 0 20px 0 17px;
+        border-left: 3px solid transparent;
+        border-radius: 0;
+        color: color(ink);
+        font-size: 16px;
+        font-weight: 700;
+        text-align: left;
+
+        svg {
+            width: 22px;
+            height: 22px;
+            color: color(muted);
+        }
+
+        :global(.MuiButton-startIcon) {
+            margin: 0 16px 0 0;
+        }
+    }
+
+    .navBtn:hover {
+        background-color: color(paper);
+    }
+
+    .navActive {
+        border-left-color: color(gold);
+        font-weight: 800;
+
+        svg {
+            color: color(blue);
+        }
+    }
+
+    .navCredits {
+        gap: 16px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid color(line);
+        color: color(muted);
+
+        strong {
+            color: color(ink);
+        }
+    }
+
+    .navLogout {
+        align-self: flex-start;
+        margin: 18px 20px 0;
+        border: 1.5px solid color(lineStrong);
+        color: color(ink);
+
+        &:hover {
+            border-color: color(blue);
+            background-color: color(paper);
         }
     }
 }

@@ -4,11 +4,22 @@
 .qty {
     @include flexPosition($jusCon: space-between);
     padding: 10px 20px;
+
+    p:last-child {
+        font-weight: 800;
+    }
 }
+
+.total {
+    border-top: 1px solid color(line);
+}
+
 .msg {
-    padding: 20px;
+    padding: 16px 20px;
+    color: color(muted);
 }
+
 .btn {
     width: calc(100% - 40px);
-    margin: 0 20px;
+    margin: 0 20px 12px;
 }

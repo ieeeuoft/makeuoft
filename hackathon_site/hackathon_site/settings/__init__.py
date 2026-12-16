@@ -48,18 +48,34 @@ else:
         "hardware.makeuoft.ca",
         "www.hardware.makeuoft.ca",
     ]
+    # Anchored at both ends: credentials are allowed, so an origin like
+    # https://makeuoft.ca.example.com must not match
     CORS_ORIGIN_REGEX_WHITELIST = [
-        r"^https://(?:www\.)?makeuoft\.ca",
-        r"^https://(?:www\.)?\w+\.makeuoft\.ca",
+        r"^https://(?:www\.)?makeuoft\.ca$",
+        r"^https://(?:www\.)?\w+\.makeuoft\.ca$",
     ]
     HSS_URL = "https://hardware.makeuoft.ca/"
     CSRF_COOKIE_DOMAIN = ".makeuoft.ca"
+    # Over HTTPS, Django 3.2 only accepts unsafe requests whose Referer is one of
+    # these hosts (or under CSRF_COOKIE_DOMAIN), e.g. the hardware site posting to
+    # the API. Django 3.2 takes host names; Django 4.0+ needs "https://" in front.
     CSRF_TRUSTED_ORIGINS = [
         "makeuoft.ca",
         "www.makeuoft.ca",
         "hardware.makeuoft.ca",
         "www.hardware.makeuoft.ca",
     ]
+
+    # HTTPS. nginx terminates it and sets X-Forwarded-Proto to the scheme the
+    # browser used ("proxy_set_header X-Forwarded-Proto $scheme;"), overwriting
+    # anything the client sent. It must keep doing so: Django trusts this header
+    # to tell whether a request was secure.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Kept short for now. Raise it (and consider SECURE_HSTS_INCLUDE_SUBDOMAINS)
+    # once every makeuoft.ca subdomain is known to work over HTTPS.
+    SECURE_HSTS_SECONDS = 3600
 
     EMAIL_HOST = os.environ.get("EMAIL_HOST", None)
     EMAIL_PORT = os.environ.get("EMAIL_PORT", None)
@@ -188,12 +204,20 @@ DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 # Cache
 # https://docs.djangoproject.com/en/3.1/topics/cache/
-REDIS_URI = os.environ.get("REDIS_URI", "172.17.0.1:6379/1")
+# In production, docker-compose.prod.yml sets this to the redis service on the stack's
+# network. An empty value (e.g. from an unset deploy secret) counts as unset.
+REDIS_URI = os.environ.get("REDIS_URI") or "172.17.0.1:6379/1"
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
         "LOCATION": f"redis://{REDIS_URI}",
-        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            # Logins count failed attempts in the cache (hackathon_site.throttling),
+            # so an unreachable Redis must fail fast rather than hang requests
+            "SOCKET_CONNECT_TIMEOUT": 5,
+            "SOCKET_TIMEOUT": 5,
+        },
         # Default time for cache key expiry, in seconds. Can be changed on a per-key basis
         "TIMEOUT": 600,
     }
@@ -318,12 +342,21 @@ DEFAULT_FROM_EMAIL = "hello@makeuoft.ca"
 CONTACT_EMAIL = DEFAULT_FROM_EMAIL
 HSS_ADMIN_EMAIL = "hardware@makeuoft.ca"
 
-REGISTRATION_OPEN_DATE = None
+# Registration, event and SIGN_IN_TIMES dates are compared against
+# datetime.now().replace(tzinfo=TZ_INFO) in hackathon_site/utils.py, so they must be
+# built with tzinfo=TZ_INFO: both sides then carry pytz's LMT offset for the zone and
+# the comparison happens on Toronto wall-clock time. Format them with |strftime in
+# templates, and use |local_isoformat when the absolute instant is needed (e.g. JS).
+REGISTRATION_OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=TZ_INFO)
 REGISTRATION_CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=TZ_INFO)
-EVENT_START_DATE = datetime(2026, 2, 14, 8, 0, 0, tzinfo=TZ_INFO)
-EVENT_END_DATE = datetime(2026, 2, 15, 17, 0, 0, tzinfo=TZ_INFO)
-HARDWARE_SIGN_OUT_START_DATE = datetime(2026, 2, 8, 23, 59, 0, tzinfo=TZ_INFO)
-HARDWARE_SIGN_OUT_END_DATE = datetime(2026, 2, 15, 9, 0, tzinfo=TZ_INFO)
+EVENT_START_DATE = datetime(2027, 2, 13, 8, 0, 0, tzinfo=TZ_INFO)
+EVENT_END_DATE = datetime(2027, 2, 14, 17, 0, 0, tzinfo=TZ_INFO)
+# The hardware sign out window is compared against datetime.now(TZ_INFO), a properly
+# localized EST/EDT time, in hardware/serializers.py, so it must be localized too
+# (tzinfo=TZ_INFO would shift the window by ~18 minutes). Keep it in sync with
+# hardwareSignOutStartDate/hardwareSignOutEndDate in dashboard/frontend/src/constants.js
+HARDWARE_SIGN_OUT_START_DATE = TZ_INFO.localize(datetime(2027, 2, 7, 23, 59, 0))
+HARDWARE_SIGN_OUT_END_DATE = TZ_INFO.localize(datetime(2027, 2, 14, 9, 0, 0))
 
 # Registration user requirements
 MINIMUM_AGE = 17
@@ -333,7 +366,10 @@ ACCOUNT_ACTIVATION_DAYS = 7
 RSVP_DAYS = 3
 
 # Team requirements
-MIN_MEMBERS = 2
+# Teams need 3 to 4 members to order hardware and compete. Individuals can still
+# apply on their own and form a team later, so applications don't enforce the minimum.
+# Keep in sync with minTeamSize/maxTeamSize in dashboard/frontend/src/constants.js
+MIN_MEMBERS = 3
 MAX_MEMBERS = 4
 DEFAULT_CREDITS_AT_START = 300
 
@@ -365,28 +401,26 @@ SIGN_IN_TIMES = [
     {
         "name": "sign_in",
         "description": "Hackathon Sign In",
-        "time": datetime(2026, 2, 14, 9, 0, 0, tzinfo=TZ_INFO),  # Feb 15th @ 9:00am
+        "time": datetime(2027, 2, 13, 9, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 9am
     },
     {
         "name": "lunch1",
         "description": "Lunch Day 1",
-        "time": datetime(
-            2026, 2, 14, 12, 0, 0, tzinfo=TZ_INFO
-        ),  # Feb 15th @ 12pm (noon)
+        "time": datetime(2027, 2, 13, 12, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 12pm
     },
     {
         "name": "dinner1",
         "description": "Dinner Day 1",
-        "time": datetime(2026, 2, 14, 18, 0, 0, tzinfo=TZ_INFO),  # Feb 15th @ 6pm
+        "time": datetime(2027, 2, 13, 18, 0, 0, tzinfo=TZ_INFO),  # Sat Feb 13 @ 6pm
     },
     {
         "name": "breakfast2",
         "description": "Breakfast Day 2",
-        "time": datetime(2026, 2, 15, 8, 0, 0, tzinfo=TZ_INFO),  # Feb 16th @ 8am
+        "time": datetime(2027, 2, 14, 8, 0, 0, tzinfo=TZ_INFO),  # Sun Feb 14 @ 8am
     },
     {
         "name": "lunch2",
         "description": "Lunch Day 2",
-        "time": datetime(2026, 2, 15, 12, 0, 0, tzinfo=TZ_INFO),  # Feb 16th @ 1pm
+        "time": datetime(2027, 2, 14, 12, 0, 0, tzinfo=TZ_INFO),  # Sun Feb 14 @ 12pm
     },
 ]

@@ -93,7 +93,7 @@ export const AddToCartForm = ({
             disabled={dropdownNum === 0 || (!isTestUser && isOutsideSignOutPeriod)}
             disableElevation
         >
-            Add to cart ({totalCredits} Credits)
+            Add to cart ({totalCredits} credits)
         </Button>
     );
     return (
@@ -246,7 +246,7 @@ export const DetailInfoSection = ({
             {modelNumber && (
                 <>
                     <Typography variant="body2" className={styles.heading}>
-                        Model Number
+                        Model number
                     </Typography>
                     <Typography>{modelNumber}</Typography>
                 </>
@@ -260,9 +260,12 @@ export const DetailInfoSection = ({
                         href={datasheet}
                         rel="noopener"
                         target="_blank"
+                        color="primary"
+                        size="small"
                         startIcon={<LaunchIcon />}
+                        className={styles.datasheet}
                     >
-                        Link
+                        Open datasheet
                     </Button>
                 </>
             )}
@@ -299,25 +302,27 @@ const MainSection = ({
     const userType = useSelector(userTypeSelector);
     const availability =
         quantityRemaining === 0 ? (
-            <Typography color="secondary">OUT OF STOCK</Typography>
+            <Typography className={styles.outOfStock}>Out of stock</Typography>
         ) : userType === "participant" ? (
             <Typography className={styles.quantityAvailable}>
-                {Math.max(quantityRemaining, 0)} IN STOCK
+                {Math.max(quantityRemaining, 0)} in stock
             </Typography>
         ) : (
             <Typography className={styles.quantityAvailable}>
-                {Math.max(quantityRemaining, 0)} OF {quantityAvailable} IN STOCK
+                {Math.max(quantityRemaining, 0)} of {quantityAvailable} in stock
             </Typography>
         );
 
     return (
         <div className={styles.mainSection}>
             <div>
-                <Typography variant="h6">{name}</Typography>
+                <Typography variant="h3" className={styles.name}>
+                    {name}
+                </Typography>
                 {availability}
                 {credits && (
                     <Typography variant="body2" className={styles.credits}>
-                        Credits: {credits}
+                        Credits: <strong>{credits}</strong>
                     </Typography>
                 )}
                 {categories.length > 0 && (
@@ -338,7 +343,7 @@ const MainSection = ({
                     </>
                 )}
             </div>
-            <img src={picture} alt={name} />
+            <img src={picture} alt={name} className={styles.picture} />
         </div>
     );
 };
@@ -392,7 +397,7 @@ export const ProductOverview = ({
 
     return (
         <SideSheetRight
-            title="Product Overview"
+            title="Product overview"
             isVisible={isProductOverviewVisible}
             handleClose={closeProductOverviewPanel}
         >

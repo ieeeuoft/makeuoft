@@ -1,7 +1,6 @@
 import {
     Button,
     Checkbox,
-    Grid,
     IconButton,
     Link,
     Paper,
@@ -24,7 +23,7 @@ import {
     GeneralOrderTitle,
 } from "components/general/OrderTables/OrderTables";
 import { Formik, FormikValues } from "formik";
-import Info from "@material-ui/icons/Info";
+import Info from "@material-ui/icons/InfoOutlined";
 import { useDispatch, useSelector } from "react-redux";
 import {
     checkedOutOrdersSelector,
@@ -190,13 +189,13 @@ export const TeamCheckedOutOrderTable = () => {
             disableGutters={true}
         >
             <GeneralOrderTitle
-                title="Checked Out Items"
+                title="Checked out items"
                 isVisible={visibility}
                 toggleVisibility={toggleVisibility}
             />
             {visibility &&
                 (!orders.length || fetchOrdersError ? (
-                    <Paper elevation={2} className={styles.empty} square={true}>
+                    <Paper elevation={2} className={styles.empty}>
                         {fetchOrdersError
                             ? `Unable to view checked out items.`
                             : "You have no items checked out yet. View our inventory."}
@@ -262,7 +261,6 @@ export const TeamCheckedOutOrderTable = () => {
                                             <TableContainer
                                                 component={Paper}
                                                 elevation={2}
-                                                square={true}
                                             >
                                                 <Table
                                                     className={styles.table}
@@ -290,7 +288,7 @@ export const TeamCheckedOutOrderTable = () => {
                                                             <TableCell
                                                                 className={`${styles.width1} ${styles.noWrap}`}
                                                             >
-                                                                💳 Credits
+                                                                Credits
                                                             </TableCell>
                                                             <TableCell
                                                                 className={`${styles.width1} ${styles.noWrap}`}
@@ -406,7 +404,7 @@ export const TeamCheckedOutOrderTable = () => {
                                                                         </TableCell>
                                                                         <TableCell>
                                                                             <IconButton
-                                                                                color="inherit"
+                                                                                color="primary"
                                                                                 aria-label="Info"
                                                                                 data-testid="info-button"
                                                                                 onClick={() =>
@@ -419,13 +417,10 @@ export const TeamCheckedOutOrderTable = () => {
                                                                             </IconButton>
                                                                         </TableCell>
                                                                         <TableCell
-                                                                            style={{
-                                                                                textAlign:
-                                                                                    "right",
-                                                                                fontWeight:
-                                                                                    "bold",
-                                                                                color: "#28a745",
-                                                                            }}
+                                                                            align="right"
+                                                                            className={
+                                                                                styles.creditsRefunded
+                                                                            }
                                                                         >
                                                                             {
                                                                                 totalCredits
@@ -559,61 +554,42 @@ export const TeamCheckedOutOrderTable = () => {
                                                 </Table>
                                             </TableContainer>
                                             {/* New Credit Subtotal Display */}
-                                            <Grid
-                                                container
-                                                justifyContent="flex-end"
-                                                style={{
-                                                    marginTop: "10px",
-                                                    marginRight: "10px",
-                                                }}
+                                            <p
+                                                className={`${styles.creditsNote} ${styles.creditsNoteBelow}`}
                                             >
+                                                Credits to refund{" "}
+                                                <strong>{orderTotalCredits}</strong>
+                                            </p>
+                                            <div className={styles.orderActions}>
                                                 <Typography
-                                                    variant="subtitle1"
-                                                    color="textPrimary"
+                                                    variant="body2"
+                                                    className={styles.orderActionsNote}
                                                 >
-                                                    Credits to Refund: 💳{" "}
-                                                    {orderTotalCredits}
+                                                    Note: participants will receive an
+                                                    email every time you change the
+                                                    status of their order.
                                                 </Typography>
-                                            </Grid>
-                                            <Grid
-                                                container
-                                                justifyContent="flex-end"
-                                                spacing={1}
-                                                style={{ marginTop: "10px" }}
-                                            >
-                                                <Grid item style={{ marginTop: "5px" }}>
-                                                    <Typography variant="body2">
-                                                        Note: participants will receive
-                                                        an email every time you change
-                                                        the status of their order.
-                                                    </Typography>
-                                                </Grid>
-                                                <Grid item>
-                                                    <Button
-                                                        color="primary"
-                                                        variant="contained"
-                                                        type="submit"
-                                                        disableElevation
-                                                        disabled={
-                                                            returnIsLoading ||
-                                                            Object.keys(
-                                                                props.values
-                                                            ).find(
-                                                                (key) =>
-                                                                    key.includes(
-                                                                        "checkbox"
-                                                                    ) &&
-                                                                    props.values[
-                                                                        key
-                                                                    ] === true
-                                                            ) === undefined
-                                                        }
-                                                        data-testid={`return-button-${checkedOutOrder.id}`}
-                                                    >
-                                                        Return Items
-                                                    </Button>
-                                                </Grid>
-                                            </Grid>
+                                                <Button
+                                                    color="primary"
+                                                    variant="contained"
+                                                    type="submit"
+                                                    disableElevation
+                                                    disabled={
+                                                        returnIsLoading ||
+                                                        Object.keys(props.values).find(
+                                                            (key) =>
+                                                                key.includes(
+                                                                    "checkbox"
+                                                                ) &&
+                                                                props.values[key] ===
+                                                                    true
+                                                        ) === undefined
+                                                    }
+                                                    data-testid={`return-button-${checkedOutOrder.id}`}
+                                                >
+                                                    Return items
+                                                </Button>
+                                            </div>
                                         </div>
                                     </form>
                                 );

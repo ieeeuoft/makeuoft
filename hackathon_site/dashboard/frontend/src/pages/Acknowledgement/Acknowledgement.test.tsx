@@ -46,7 +46,7 @@ jest.mock("constants.js", () => ({
         return mockHardwareSignOutEndDate();
     },
     get minTeamSize() {
-        return 2;
+        return 3;
     },
     get maxTeamSize() {
         return 4;
@@ -151,7 +151,7 @@ describe("<Acknowledgement />", () => {
         fireEvent.click(getByText(/get started/i));
 
         await waitFor(() => {
-            expect(getByText("ACKNOWLEDGEMENTS")).toBeInTheDocument();
+            expect(getByText("Acknowledgements")).toBeInTheDocument();
             expect(queryByTestId("userReviewStatusMessage")).not.toBeInTheDocument();
         });
     });
@@ -196,7 +196,7 @@ describe("<Acknowledgement />", () => {
         fireEvent.click(getByText(/get started/i));
 
         await waitFor(() => {
-            expect(getByText("ACKNOWLEDGEMENTS")).toBeInTheDocument();
+            expect(getByText("Acknowledgements")).toBeInTheDocument();
             expect(queryByTestId("userReviewStatusMessage")).not.toBeInTheDocument();
         });
 
@@ -243,7 +243,7 @@ describe("<Acknowledgement />", () => {
 
         const getStartedButton = await findByText(/get started/i);
         fireEvent.click(getStartedButton);
-        await findByText("ACKNOWLEDGEMENTS");
+        await findByText("Acknowledgements");
 
         for (let c of acknowledgementCheckboxes) {
             const checkbox = await findByLabelText(c.label);

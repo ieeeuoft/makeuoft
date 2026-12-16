@@ -230,7 +230,7 @@ export const SimplePendingOrderFulfillmentTable = () => {
                                         >
                                             <span>
                                                 <Button
-                                                    color="secondary"
+                                                    color="primary"
                                                     variant="contained"
                                                     disableElevation
                                                     onClick={() =>

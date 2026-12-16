@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo } from "react";
 import Typography from "@material-ui/core/Typography";
 import Header from "components/general/Header/Header";
-import { hackathonName } from "constants.js";
 import OrderCard from "components/orders/OrderCard/OrderCard";
 import { useDispatch, useSelector } from "react-redux";
 import styles from "./AdminDashboard.module.scss";
@@ -13,7 +12,9 @@ import {
     setFilters,
 } from "slices/order/adminOrderSlice";
 import { OrderFilters } from "api/types";
-import { useHistory } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
+import ArrowForwardIcon from "@material-ui/icons/ArrowForward";
+import PageTitle from "components/general/PageTitle/PageTitle";
 
 const AdminDashboard = () => {
     const dispatch = useDispatch();
@@ -30,49 +31,49 @@ const AdminDashboard = () => {
         dispatch(getOrdersWithFilters());
     }, [dispatch, pendingFilter]);
     const numOrdersOnPage = 6;
-    const ordersLength =
-        allOrders.length <= numOrdersOnPage ? allOrders.length : numOrdersOnPage;
+    const pendingOrders = allOrders
+        .slice(0, numOrdersOnPage)
+        .filter((order) => ["Submitted", "Ready for Pickup"].includes(order.status));
     return (
         <>
             <Header />
-            <Typography variant="h1">{hackathonName} Admin Dashboard</Typography>
-            <Grid className={styles.dashboard}>
-                <div className={styles.section}>
-                    <Typography className={styles.title}>Overview</Typography>
-                </div>
-
-                <div className={styles.section}>
-                    <Typography className={styles.title}>
-                        Pending Orders
+            <div className={styles.dashboard}>
+                <PageTitle title="Admin dashboard" />
+                <section className={styles.section}>
+                    <div className={styles.sectionHeader}>
+                        <Typography variant="h2">Pending orders</Typography>
                         <Button
                             color="primary"
-                            href="/orders"
-                            className={styles.titleButton}
+                            component={Link}
+                            to="/orders"
+                            endIcon={<ArrowForwardIcon />}
                         >
-                            VIEW ALL
+                            View all orders
                         </Button>
-                    </Typography>
-                    <Grid
-                        container
-                        spacing={2}
-                        direction="row"
-                        justifyContent="flex-start"
-                    >
-                        {allOrders.slice(0, ordersLength).map((order, idx) => (
-                            <Grid
-                                item
-                                lg={2}
-                                md={3}
-                                sm={4}
-                                xs={12}
-                                key={idx}
-                                onClick={() =>
-                                    history.push(`/teams/${order.team_code}`)
-                                }
-                            >
-                                {["Submitted", "Ready for Pickup"].includes(
-                                    order.status
-                                ) && (
+                    </div>
+                    {pendingOrders.length === 0 ? (
+                        <p className={styles.empty}>
+                            No orders are waiting to be packed or picked up.
+                        </p>
+                    ) : (
+                        <Grid
+                            container
+                            spacing={2}
+                            direction="row"
+                            justifyContent="flex-start"
+                        >
+                            {pendingOrders.map((order) => (
+                                <Grid
+                                    item
+                                    xl={2}
+                                    lg={4}
+                                    sm={6}
+                                    xs={12}
+                                    key={order.id}
+                                    onClick={() =>
+                                        history.push(`/teams/${order.team_code}`)
+                                    }
+                                >
                                     <OrderCard
                                         teamCode={order.team_code}
                                         orderQuantity={order.items.length}
@@ -81,12 +82,12 @@ const AdminDashboard = () => {
                                         status={order.status}
                                         data-testid={`order-item-${order.id}`}
                                     />
-                                )}
-                            </Grid>
-                        ))}
-                    </Grid>
-                </div>
-            </Grid>
+                                </Grid>
+                            ))}
+                        </Grid>
+                    )}
+                </section>
+            </div>
         </>
     );
 };

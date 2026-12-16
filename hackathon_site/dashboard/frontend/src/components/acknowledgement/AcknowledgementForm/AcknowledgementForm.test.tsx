@@ -8,13 +8,13 @@ import { makeStore } from "slices/store";
 
 describe("<EnhancedAcknowledgmentForm />", () => {
     it("Check if all the text is present", () => {
-        const { getByText, queryByText } = render(
+        const { getByText, getByLabelText, queryByText } = render(
             <EnhancedAcknowledgmentForm isLoading={false} />,
             { store: makeStore() }
         );
 
         expect(getByText("Continue")).toBeInTheDocument();
-        expect(getByText("e-signature")).toBeInTheDocument();
+        expect(getByLabelText("e-signature")).toBeInTheDocument();
         for (let c of acknowledgementCheckboxes) {
             expect(queryByText(c.label)).toBeTruthy();
         }

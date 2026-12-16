@@ -1,14 +1,14 @@
 import React from "react";
 import { ConnectedRouter } from "connected-react-router";
 import { Route, Redirect, Switch } from "react-router-dom";
-import { createTheme, StylesProvider, ThemeProvider } from "@material-ui/core/styles";
+import { StylesProvider, ThemeProvider } from "@material-ui/core/styles";
 import { Provider as ReduxProvider } from "react-redux";
 import { persistStore } from "redux-persist";
 import { PersistGate } from "redux-persist/integration/react";
 import { SnackbarProvider } from "notistack";
 
-import styles from "assets/abstracts/_exports.scss";
 import store, { history } from "slices/store";
+import theme from "theme";
 
 import "App.scss";
 import AdminDashboard from "pages/AdminDashboard/AdminDashboard";
@@ -29,24 +29,6 @@ import SnackbarNotifier from "components/general/SnackbarNotifier/SnackbarNotifi
 import withUserCheck from "components/HOCs/withUserCheck/withUserCheck";
 import TeamDetail from "pages/TeamDetail/TeamDetail";
 import Acknowledgement from "pages/Acknowledgement/Acknowledgement";
-
-type Palette = {
-    primary?: { main: string };
-    secondary?: { main: string };
-};
-
-export const makePalette = (): Palette => {
-    // In testing, the scss exports don't work so styles is an
-    // empty object. This gets around that.
-    let palette: Palette = {};
-    if (styles.primary) palette.primary = { main: styles.primary };
-    if (styles.secondary) palette.secondary = { main: styles.secondary };
-    return palette;
-};
-
-const theme = createTheme({
-    palette: makePalette(),
-});
 
 const persistor = persistStore(store);
 
@@ -120,7 +102,14 @@ const ConnectedApp = () => (
         <PersistGate persistor={persistor}>
             <StylesProvider injectFirst>
                 <ThemeProvider theme={theme}>
-                    <SnackbarProvider>
+                    <SnackbarProvider
+                        classes={{
+                            variantSuccess: "snackbarSuccess",
+                            variantError: "snackbarError",
+                            variantWarning: "snackbarWarning",
+                            variantInfo: "snackbarInfo",
+                        }}
+                    >
                         <SnackbarNotifier />
                         <ConnectedRouter history={history}>
                             <UnconnectedApp />

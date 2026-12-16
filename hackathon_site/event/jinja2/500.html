@@ -1,0 +1,10 @@
+{# Rendered by django.views.defaults.server_error with no context and no request #}
+{% extends "event/error_base.html" %}
+
+{% block title %}Something went wrong{% endblock %}
+
+{% block error_title %}Something went wrong{% endblock %}
+
+{% block error_content %}
+    <p>Sorry, we couldn’t load this page. Please try again in a few minutes. If it keeps happening, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+{% endblock %}

@@ -7,16 +7,22 @@ import styles from "./SideSheetRight.module.scss";
 
 const SideSheetRight = ({ children, title, isVisible, handleClose }) => {
     return (
-        <Drawer anchor="right" open={isVisible} onClose={handleClose}>
+        <Drawer
+            anchor="right"
+            open={isVisible}
+            onClose={handleClose}
+            classes={{ paper: styles.paper }}
+        >
             <div className={styles.header}>
                 <IconButton
                     className={styles.headerBackArrow}
                     onClick={handleClose}
                     role="close"
+                    aria-label="Close"
                 >
                     <ArrowBackIcon />
                 </IconButton>
-                <Typography variant="h2" role="title">
+                <Typography variant="h2" role="title" className={styles.headerTitle}>
                     {title}
                 </Typography>
             </div>

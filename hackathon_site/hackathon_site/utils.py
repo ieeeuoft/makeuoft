@@ -19,6 +19,24 @@ def strftime(dt, fmt):
     return dt.strftime(fmt)
 
 
+def local_isoformat(dt):
+    """
+    ISO 8601 string for ``dt`` with the real ``settings.TZ_INFO`` UTC offset, e.g.
+    ``2027-01-28T23:59:00-05:00``. Use it wherever the absolute instant matters,
+    such as ``new Date(...)`` in JavaScript.
+
+    Event settings built as ``datetime(..., tzinfo=settings.TZ_INFO)`` carry pytz's
+    LMT offset (-05:18 for Toronto) rather than EST/EDT, so their own
+    ``isoformat()`` would be ~18 minutes off. Their wall-clock fields are correct,
+    so re-localize those; any other aware datetime is converted to local time.
+    """
+    if dt.tzinfo is settings.TZ_INFO:
+        dt = settings.TZ_INFO.localize(dt.replace(tzinfo=None))
+    else:
+        dt = dt.astimezone(settings.TZ_INFO)
+    return dt.isoformat(timespec="seconds")
+
+
 class NoEventOccurringException(Exception):
     def __init__(self):
         super().__init__(
@@ -41,6 +59,26 @@ def is_registration_open():
     # is configured to match TIME_ZONE. We then make the datetime object timezone-aware.
     now = datetime.now().replace(tzinfo=settings.TZ_INFO)
     return settings.REGISTRATION_OPEN_DATE <= now < settings.REGISTRATION_CLOSE_DATE
+
+
+def is_registration_upcoming():
+    """
+    Determine whether applications have not opened yet, i.e. the opening date is
+    not set or is still in the future. While registration is upcoming, the landing
+    page collects interest submissions instead of applications.
+    """
+    if settings.IN_TESTING:
+        # is_registration_open() defaults to True in tests, so registration is
+        # never upcoming unless a test patches this function
+        return False
+
+    if settings.REGISTRATION_OPEN_DATE is None:
+        return True
+
+    # Same clock as is_registration_open(), so exactly one of upcoming, open and
+    # closed holds at any moment
+    now = datetime.now().replace(tzinfo=settings.TZ_INFO)
+    return now < settings.REGISTRATION_OPEN_DATE
 
 
 def is_hackathon_happening():

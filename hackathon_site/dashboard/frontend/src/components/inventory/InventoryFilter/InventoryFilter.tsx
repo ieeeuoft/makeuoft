@@ -101,16 +101,11 @@ export const InventoryFilter = ({ handleReset, handleSubmit }: FormikValues) => 
     const isHardwareLoading = useSelector(isHardwareLoadingSelector);
     return (
         <div className={styles.filter}>
-            <Paper
-                elevation={2}
-                className={styles.filterPaper}
-                square={true}
-                style={{ padding: "0px" }}
-            >
+            <Paper elevation={2} className={styles.filterPaper}>
                 <form onReset={handleReset} onSubmit={handleSubmit}>
                     <fieldset>
                         <legend>
-                            <Typography variant="h2">Order by</Typography>
+                            <Typography variant="h3">Order by</Typography>
                         </legend>
                         <Field
                             name="ordering"
@@ -121,14 +116,14 @@ export const InventoryFilter = ({ handleReset, handleSubmit }: FormikValues) => 
                     <Divider className={styles.filterDivider} />
                     <fieldset>
                         <legend>
-                            <Typography variant="h2">Availability</Typography>
+                            <Typography variant="h3">Availability</Typography>
                         </legend>
                         <Field name="in_stock" component={CheckboxAvailability} />
                     </fieldset>
                     <Divider className={styles.filterDivider} />
                     <fieldset>
                         <legend>
-                            <Typography variant="h2">Categories</Typography>
+                            <Typography variant="h3">Categories</Typography>
                         </legend>
                         {isCategoriesLoading ? (
                             <LinearProgress data-testid="categories-linear-progress" />
@@ -143,12 +138,7 @@ export const InventoryFilter = ({ handleReset, handleSubmit }: FormikValues) => 
                 </form>
             </Paper>
             <div className={styles.filterBtns}>
-                <Button
-                    type="reset"
-                    color="secondary"
-                    onClick={handleReset}
-                    disabled={isHardwareLoading}
-                >
+                <Button type="reset" onClick={handleReset} disabled={isHardwareLoading}>
                     Clear all
                 </Button>
                 <Button

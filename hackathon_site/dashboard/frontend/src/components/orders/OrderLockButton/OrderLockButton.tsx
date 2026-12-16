@@ -71,7 +71,7 @@ const OrderLockButton = () => {
             disabled={isLoading}
             data-testid="order-lock-button"
         >
-            {lockStatus.orders_locked ? "Unlock Orders" : "Lock Orders"}
+            {lockStatus.orders_locked ? "Unlock orders" : "Lock orders"}
         </Button>
     );
 };

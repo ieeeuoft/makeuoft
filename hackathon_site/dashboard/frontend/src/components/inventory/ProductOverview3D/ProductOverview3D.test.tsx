@@ -366,7 +366,7 @@ describe("<ProductOverview />", () => {
 
         expect(
             getByText(
-                `${mockHardware[0].quantity_remaining} OF ${mockHardware[0].quantity_available} IN STOCK`
+                `${mockHardware[0].quantity_remaining} of ${mockHardware[0].quantity_available} in stock`
             )
         ).toBeInTheDocument();
     });
@@ -397,7 +397,7 @@ describe("<ProductOverview />", () => {
         });
 
         expect(
-            getByText(`${mockHardware[0].quantity_remaining} IN STOCK`)
+            getByText(`${mockHardware[0].quantity_remaining} in stock`)
         ).toBeInTheDocument();
     });
 });

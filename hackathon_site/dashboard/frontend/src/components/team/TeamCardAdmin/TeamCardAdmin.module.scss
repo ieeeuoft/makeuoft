@@ -1,14 +1,39 @@
 @import "../../../assets/abstracts/mixins";
 @import "../../../assets/abstracts/variables";
 
-.name {
-    padding: 6px 0px;
+.card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 190px;
+    padding: 18px 22px;
+    transition: transform 0.18s $ease, box-shadow 0.18s $ease, border-color 0.18s $ease !important;
+
+    &:hover {
+        transform: translateY(-2px);
+        border-color: color(lineStrong) !important;
+        box-shadow: shadow(sm) !important;
+    }
 }
 
 .title {
-    padding: 0px 0px;
+    margin-bottom: 10px;
+    font-size: 20px;
 }
 
-.content_container {
-    padding: 15px 25px;
+.members {
+    flex-grow: 1;
+    margin: 0;
+    list-style: none;
+}
+
+.name {
+    padding: 3px 0;
+}
+
+.count {
+    margin-top: 12px;
+    color: color(muted);
+    font-size: 13px;
+    font-weight: 700;
 }

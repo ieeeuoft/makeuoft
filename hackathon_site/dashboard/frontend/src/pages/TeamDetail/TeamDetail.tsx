@@ -6,11 +6,14 @@ import TeamActionTable from "components/teamDetail/TeamActionTable/TeamActionTab
 
 import { RouteComponentProps } from "react-router-dom";
 import Header from "components/general/Header/Header";
-import { Grid, Divider, TextField, IconButton } from "@material-ui/core";
-import Typography from "@material-ui/core/Typography";
-import EditIcon from "@material-ui/icons/Edit";
-import SaveIcon from "@material-ui/icons/Save";
+import { Grid, TextField, IconButton } from "@material-ui/core";
+import EditIcon from "@material-ui/icons/EditOutlined";
+import SaveIcon from "@material-ui/icons/SaveOutlined";
 import CloseIcon from "@material-ui/icons/Close";
+import AccountBalanceWalletIcon from "@material-ui/icons/AccountBalanceWalletOutlined";
+import DonutLargeIcon from "@material-ui/icons/DonutLargeOutlined";
+import AccountBalanceIcon from "@material-ui/icons/AccountBalanceOutlined";
+import PageTitle from "components/general/PageTitle/PageTitle";
 import { AdminReturnedItemsTable } from "components/teamDetail/SimpleOrderTables/SimpleOrderTables";
 import {
     errorSelector,
@@ -95,110 +98,110 @@ const TeamDetail = ({ match }: RouteComponentProps<PageParams>) => {
         <>
             <Header />
             <ProductOverview showAddToCartButton={false} />
-            {teamInfoError ? (
-                <AlertBox error={teamInfoError} />
-            ) : (
-                <Grid container direction="column" spacing={6}>
-                    <Grid item xs={12}>
-                        <Typography variant="h1">Team {teamCode} Overview</Typography>
-                        {/* Credits Editor Section */}
-                        <div
-                            className={styles.creditsSection}
-                            style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: "16px",
-                                marginTop: "12px",
-                                padding: "12px 16px",
-                                backgroundColor: "#f5f5f5",
-                                borderRadius: "8px",
-                            }}
-                        >
-                            {isEditingCredits ? (
-                                <>
-                                    <TextField
-                                        label="Total Credits"
-                                        type="number"
-                                        value={editedCredits}
-                                        onChange={(e) =>
-                                            setEditedCredits(
-                                                parseInt(e.target.value) || 0
-                                            )
-                                        }
-                                        size="small"
-                                        variant="outlined"
-                                        style={{ width: "120px" }}
-                                        inputProps={{ min: 0 }}
-                                    />
-                                    <IconButton
-                                        color="primary"
-                                        onClick={handleSaveCredits}
-                                        size="small"
-                                        title="Save"
-                                    >
-                                        <SaveIcon />
-                                    </IconButton>
-                                    <IconButton
-                                        onClick={handleCancelEdit}
-                                        size="small"
-                                        title="Cancel"
-                                    >
-                                        <CloseIcon />
-                                    </IconButton>
-                                </>
-                            ) : (
-                                <>
-                                    <Typography variant="body1">
-                                        💳 <strong>Total Credits:</strong>{" "}
-                                        {creditsAvailable}
-                                    </Typography>
-                                    <IconButton
-                                        color="primary"
-                                        onClick={() => setIsEditingCredits(true)}
-                                        size="small"
-                                        title="Edit Credits"
-                                    >
-                                        <EditIcon fontSize="small" />
-                                    </IconButton>
-                                </>
-                            )}
-                            <Divider
-                                orientation="vertical"
-                                flexItem
-                                style={{ margin: "0 8px" }}
-                            />
-                            <Typography variant="body1">
-                                📊 <strong>Used:</strong> {creditsUsed}
-                            </Typography>
-                            <Divider
-                                orientation="vertical"
-                                flexItem
-                                style={{ margin: "0 8px" }}
-                            />
-                            <Typography
-                                variant="body1"
-                                style={{
-                                    color: creditsRemaining < 0 ? "red" : "inherit",
-                                }}
+            <div className={styles.teamDetail}>
+                {teamInfoError ? (
+                    <>
+                        <PageTitle title={`Team ${teamCode}`} />
+                        <AlertBox error={teamInfoError} />
+                    </>
+                ) : (
+                    <>
+                        <PageTitle title={`Team ${teamCode} overview`} />
+                        <div className={styles.creditsSection}>
+                            <div className={styles.stat}>
+                                <AccountBalanceWalletIcon
+                                    className={styles.statIcon}
+                                    aria-hidden="true"
+                                />
+                                <div className={styles.statBody}>
+                                    <span className={styles.statLabel}>
+                                        Total credits
+                                    </span>
+                                    {isEditingCredits ? (
+                                        <div className={styles.statEdit}>
+                                            <TextField
+                                                label="Total credits"
+                                                type="number"
+                                                value={editedCredits}
+                                                onChange={(e) =>
+                                                    setEditedCredits(
+                                                        parseInt(e.target.value) || 0
+                                                    )
+                                                }
+                                                size="small"
+                                                variant="outlined"
+                                                className={styles.statInput}
+                                                inputProps={{ min: 0 }}
+                                            />
+                                            <IconButton
+                                                color="primary"
+                                                onClick={handleSaveCredits}
+                                                size="small"
+                                                title="Save"
+                                                aria-label="Save credits"
+                                            >
+                                                <SaveIcon />
+                                            </IconButton>
+                                            <IconButton
+                                                onClick={handleCancelEdit}
+                                                size="small"
+                                                title="Cancel"
+                                                aria-label="Cancel editing credits"
+                                            >
+                                                <CloseIcon />
+                                            </IconButton>
+                                        </div>
+                                    ) : (
+                                        <span className={styles.statValue}>
+                                            {creditsAvailable}
+                                            <IconButton
+                                                color="primary"
+                                                onClick={() =>
+                                                    setIsEditingCredits(true)
+                                                }
+                                                size="small"
+                                                title="Edit Credits"
+                                                aria-label="Edit total credits"
+                                            >
+                                                <EditIcon fontSize="small" />
+                                            </IconButton>
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                            <div className={styles.stat}>
+                                <DonutLargeIcon
+                                    className={styles.statIcon}
+                                    aria-hidden="true"
+                                />
+                                <div className={styles.statBody}>
+                                    <span className={styles.statLabel}>Used</span>
+                                    <span className={styles.statValue}>
+                                        {creditsUsed}
+                                    </span>
+                                </div>
+                            </div>
+                            <div
+                                className={`${styles.stat} ${
+                                    creditsRemaining < 0 ? styles.statNegative : ""
+                                }`}
                             >
-                                💰 <strong>Remaining:</strong> {creditsRemaining}
-                            </Typography>
+                                <AccountBalanceIcon
+                                    className={styles.statIcon}
+                                    aria-hidden="true"
+                                />
+                                <div className={styles.statBody}>
+                                    <span className={styles.statLabel}>Remaining</span>
+                                    <span className={styles.statValue}>
+                                        {creditsRemaining}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                    </Grid>
-                    <Grid
-                        item
-                        container
-                        spacing={2}
-                        justifyContent="space-between"
-                        xs={12}
-                        style={{
-                            alignSelf: "center",
-                        }}
-                    >
-                        <TeamInfoTable />
-                        <TeamActionTable />
-                    </Grid>
-                    <Grid item container direction="column" spacing={2}>
+                        <Grid container spacing={3} className={styles.teamDetailTables}>
+                            <TeamInfoTable />
+                            <TeamActionTable />
+                        </Grid>
                         {orderError ? (
                             <AlertBox error={orderError} />
                         ) : (
@@ -206,15 +209,13 @@ const TeamDetail = ({ match }: RouteComponentProps<PageParams>) => {
                                 {/*<SimplePendingOrderFulfillmentTable />*/}
                                 <ProjectDescriptionDetail />
                                 <TeamPendingOrderTable />
-                                <Divider className={styles.dividerMargin} />
                                 <TeamCheckedOutOrderTable />
-                                <Divider className={styles.dividerMargin} />
                                 <AdminReturnedItemsTable />
                             </>
                         )}
-                    </Grid>
-                </Grid>
-            )}
+                    </>
+                )}
+            </div>
         </>
     );
 };

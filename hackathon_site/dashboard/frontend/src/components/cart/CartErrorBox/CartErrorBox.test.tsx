@@ -87,4 +87,39 @@ describe("Cart Error Box displays correctly with the right information", () => {
         expect(queryByText(/There are too many people/i)).toBeInTheDocument();
         expect(queryByText(/Team Size Too Large/i)).toBeInTheDocument();
     });
+
+    it("Shows the team size warning for a team of 2", async () => {
+        const store = makeStoreWithEntities({
+            hardware: mockHardware,
+            cartItems: mockCartItems,
+            team: {
+                team: {
+                    ...mockValidTeam,
+                    profiles: mockValidTeam.profiles.slice(0, 2),
+                },
+            },
+        });
+
+        const { queryByText } = render(<CartErrorBox />, {
+            store,
+        });
+
+        expect(queryByText(/Team Size Too Small/i)).toBeInTheDocument();
+        expect(queryByText(/Teams must have 3 to 4 people/i)).toBeInTheDocument();
+    });
+
+    it("Does not show a team size warning for a team of 3", async () => {
+        const store = makeStoreWithEntities({
+            hardware: mockHardware,
+            cartItems: mockCartItems,
+            team: { team: mockValidTeam },
+        });
+
+        const { queryByText } = render(<CartErrorBox />, {
+            store,
+        });
+
+        expect(mockValidTeam.profiles).toHaveLength(3);
+        expect(queryByText(/Team Size Too/i)).not.toBeInTheDocument();
+    });
 });

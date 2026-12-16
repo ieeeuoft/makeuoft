@@ -1,0 +1,11 @@
+{# Rendered by django.views.csrf.csrf_failure without a request #}
+{% extends "event/error_base.html" %}
+
+{% block title %}Page expired{% endblock %}
+
+{% block error_title %}This page expired{% endblock %}
+
+{% block error_content %}
+    <p>We couldn’t accept that form. This happens when you log in or out in another tab after opening the page, or when your browser blocks cookies for this site.</p>
+    <p>Please go back, refresh the page and try again. If it keeps happening, email us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+{% endblock %}

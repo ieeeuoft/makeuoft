@@ -2,23 +2,57 @@
 
 exports[`Footer renders 1`] = `
 <DocumentFragment>
-  <div
-    class="MuiContainer-root MuiContainer-disableGutters"
+  <footer
+    class="footer"
   >
-    <footer
-      class="footer"
+    <div
+      class="footerInner"
     >
-      <span
-        class="MuiTypography-root MuiTypography-caption MuiTypography-gutterBottom MuiTypography-displayBlock"
+      <div
+        class="footerMain"
       >
-        Hardware Signout
-      </span>
-      <span
-        class="MuiTypography-root MuiTypography-caption MuiTypography-gutterBottom MuiTypography-displayBlock"
+        <div>
+          <p
+            class="footerEyebrow"
+          >
+            Hardware sign-out
+          </p>
+          <a
+            class="footerHome"
+            href="https://makeuoft.ca"
+          >
+            MakeUofT 2027
+          </a>
+        </div>
+        <nav
+          aria-label="Footer"
+          class="footerLinks"
+        >
+          <a
+            href="https://makeuoft.ca"
+          >
+            Main site
+          </a>
+          <a
+            href="https://makeuoft.ca/#contact"
+          >
+            Contact us
+          </a>
+        </nav>
+      </div>
+      <div
+        class="footerCredits"
       >
-        © 2020 Built by the web team at MakeUofT (University of Toronto)
-      </span>
-    </footer>
-  </div>
+        <span>
+          © 2020–2027 IEEE University of Toronto Student Branch
+        </span>
+        <a
+          href="https://github.com/ieeeuoft/hackathon-template/"
+        >
+          Open source
+        </a>
+      </div>
+    </div>
+  </footer>
 </DocumentFragment>
 `;

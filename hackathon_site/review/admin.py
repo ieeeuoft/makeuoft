@@ -11,13 +11,14 @@ from import_export.admin import ExportMixin
 
 from django.http import HttpResponseRedirect
 
+from hackathon_site.exports import EscapeFormulasMixin
 from registration.models import Application
 from review.forms import ReviewForm, ApplicationReviewInlineFormset
 from review.models import Review, TeamReview
 from review.views import MailerView
 
 
-class ReviewResource(resources.ModelResource):
+class ReviewResource(EscapeFormulasMixin, resources.ModelResource):
     class Meta:
         model = Review
         fields = (
@@ -121,18 +122,16 @@ class ApplicationInline(admin.TabularInline):
         "school",
         "study_level",
         "graduation_year",
+        "program",
         "get_resume_link",
         "linkedin",
         "github",
         "devpost",
+        "how_many_hackathons",
         "past_hackathon_info",
         "community_problem",
         "proud_project",
         "deadline_plan",
-        "what_past_experience",
-        "why_participate",
-        "what_technical_experience",
-        "one_million_dollars_investment",
         "discovery_method",
         "conduct_agree",
         "logistics_agree",

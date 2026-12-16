@@ -20,7 +20,7 @@ export const UnconnectedSponsorCard = ({ sponsors }) => {
     return !sponsors.length ? null : (
         <Grid className={styles.sponsors} data-testid="sponsor-card" item>
             <Typography variant="h2">Thanks to our sponsors!</Typography>
-            <Paper elevation={3} className={styles.sponsorsPaper} square={true}>
+            <Paper elevation={3} className={styles.sponsorsPaper}>
                 <Slider {...settings}>
                     {sponsors.map((item, i) => (
                         <img

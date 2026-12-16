@@ -3,42 +3,53 @@
 
 .Cart {
     display: flex;
-    background-color: color(backgroundC);
+    align-items: flex-start;
+    padding: 14px;
+    @include card;
 
     &Pic {
-        height: 90px;
-        width: 90px;
-        filter: drop-shadow(0px 2px 2px #ddd);
-        margin-bottom: 5px;
+        flex: none;
+        height: 88px;
+        width: 88px;
+        object-fit: contain;
+        background-color: color(white);
+        border: 1px solid color(line);
+        border-radius: radius(control);
+        box-shadow: shadow(sm);
     }
 
     &Name {
-        color: color(font);
+        color: color(ink);
+        font-weight: 700;
+    }
+
+    &Credits {
+        color: color(muted);
     }
 
     &Error {
-        color: color(secondary);
+        color: color(danger);
+        font-weight: 700;
         padding-top: 0px;
     }
 
     &Parts {
         @include flexPosition($dir: column);
         width: 100%;
-        padding-left: 30px;
-        padding-top: 10px;
+        min-width: 0;
+        padding: 0 8px 0 18px !important;
     }
 
     &FormControl {
-        width: 98px;
-        background-color: color(white);
-        margin-top: 10px;
+        width: 104px;
+        margin-top: 12px;
     }
 
     &Action {
-        display: inline;
+        padding: 0;
     }
 
     &Close {
-        color: color(grey);
+        color: color(muted);
     }
 }

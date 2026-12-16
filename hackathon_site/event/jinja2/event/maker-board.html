@@ -1,0 +1,164 @@
+<svg class="board" width="720" height="570" viewBox="0 0 720 570" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="pcb" x2=".9" y2="1">
+    <stop stop-color="#62caff"/><stop offset=".4" stop-color="#2999e6"/><stop offset="1" stop-color="#1264bf"/>
+  </linearGradient>
+  <linearGradient id="edge">
+    <stop stop-color="#195da1"/><stop offset=".55" stop-color="#154c96"/><stop offset=".56" stop-color="#103e7e"/><stop offset="1" stop-color="#2471b4"/>
+  </linearGradient>
+  <linearGradient id="silicon" x2=".9" y2="1">
+    <stop stop-color="#355581"/><stop offset="1" stop-color="#101d41"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".2" y2="1">
+    <stop stop-color="#fff4a5"/><stop offset=".5" stop-color="#ffca48"/><stop offset="1" stop-color="#f4960e"/>
+  </linearGradient>
+  <linearGradient id="metal" x2=".8" y2=".2">
+    <stop stop-color="#fff"/><stop offset=".76" stop-color="#b2cee2"/><stop offset="1" stop-color="#f7fdff"/>
+  </linearGradient>
+  <filter id="soft" x="-40%" y="-60%" width="180%" height="220%">
+    <feGaussianBlur stdDeviation="18"/>
+  </filter>
+  <g id="hole">
+    <circle r="14" fill="#d9f7ff"/><circle r="12" fill="url(#gold)"/>
+    <circle r="8" fill="#13335c"/><path d="M-7 4Q0 -2 7 4A8 8 0 0 1-7 4" fill="#4b9ad0"/>
+  </g>
+  <g id="via"><circle r="4" fill="#ffcd54"/><circle r="2" fill="#18588e"/></g>
+  <g id="trace" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <path d="M-60 -64V-98L-88 -126H-108M-49 -65V-100L-71 -122V-136M-38 -65V-105L-53 -120V-136M-27 -64V-123M-16 -64V-106L-7 -115V-136M-5 -64V-98L13 -116H43L57 -130H90M6 -64V-96L18 -108H54L68 -122H102M17 -64V-92L26 -101H76L89 -114H115M28 -64V-89L33 -94H94M39 -64V-86H79L101 -64H120M50 -64V-78H74L102 -50H131"/>
+    <g stroke="none">
+      <use href="#via" x="-108" y="-126"/><use href="#via" x="-71" y="-136"/><use href="#via" x="-53" y="-136"/>
+      <use href="#via" x="-27" y="-123"/><use href="#via" x="-7" y="-136"/><use href="#via" x="90" y="-130"/>
+      <use href="#via" x="102" y="-122"/><use href="#via" x="115" y="-114"/><use href="#via" x="94" y="-94"/>
+    </g>
+  </g>
+  <g id="leg">
+    <path d="M0 0v14l-13 10v6l7 3 13-10V3" fill="#ba611a"/>
+    <path d="M0 0v14l-13 10 7 3 13-10V3Z" fill="url(#gold)" stroke="#ffe89b" stroke-width=".6"/>
+  </g>
+  <g id="four"><use href="#leg"/><use href="#leg" x="12" y="6"/><use href="#leg" x="24" y="12"/><use href="#leg" x="36" y="18"/></g>
+  <g id="legs"><use href="#four"/><use href="#four" x="48" y="24"/><use href="#four" x="96" y="48"/></g>
+  <g id="post">
+    <path d="M0 0v-31l6 3v31" fill="#ffa728"/><path d="M6 3v-31l6-4v31" fill="#b76522"/><path d="M0-31l6-4 6 3-6 4" fill="#fff4a3"/>
+  </g>
+  <g id="posts">
+    <use href="#post"/><use href="#post" x="15" y="7.5"/><use href="#post" x="30" y="15"/><use href="#post" x="45" y="22.5"/><use href="#post" x="60" y="30"/>
+  </g>
+  <g id="header">
+    <path d="M0 0l79 40 18-12v-15L18-27 0-15" fill="#0b2249"/>
+    <path d="M0 0v-15l79 40v15" fill="#1d365d"/>
+    <path d="M0-15l79 40 18-12L18-27" fill="#446384"/>
+    <use href="#posts" x="12" y="-19"/>
+  </g>
+  <g id="cap">
+    <path d="M-15 0v-29h30V0a15 9 0 0 1-30 0" fill="url(#silicon)"/>
+    <path d="M-11 4v-30" stroke="#7395ba" stroke-width="4"/>
+    <ellipse cy="-29" rx="15" ry="9" fill="url(#metal)"/><path d="M-6-32l12 6m-12 0 12-6" stroke="#7594b5" stroke-width="2"/>
+  </g>
+  <g id="res">
+    <path d="M-12-2l8-6 16 8v6L4 12l-16-8" fill="#153762"/>
+    <path d="M-12-2l8-6 16 8-8 6" fill="#425880"/>
+    <path d="M-12-2l8-6 4 2-8 6v6l-4-2M12 0l-4-2-8 6v6l4 2 8-6" fill="url(#metal)"/>
+  </g>
+  <radialGradient id="led-halo">
+    <stop stop-color="#fff" /><stop offset=".32" stop-color="#fff79a" stop-opacity=".9"/><stop offset="1" stop-color="#ffba14" stop-opacity="0"/>
+  </radialGradient>
+  <g id="led">
+    <path d="M-10-2L0-9l10 6v6L0 10l-10-6" fill="#dc7515"/>
+    <path d="M-10-2L0-9l10 6L0 4" fill="#fff28c"/>
+  </g>
+  <g id="cube">
+    <path d="M0 0l22-13L44 0v25L22 38 0 25" fill="#ffb429"/>
+    <path d="M22 13L44 0v25L22 38" fill="#e88410"/>
+    <path d="M0 0l22-13L44 0 22 13" fill="#ffdf62"/>
+  </g>
+  <g id="star"><path d="M0-16Q2-2 13 0Q2 2 0 16Q-2 2-13 0Q-2-2 0-16" fill="currentColor"/></g>
+  <g id="mark">
+<path d="M57.8711 31.8808L75.9676 21.2539V84.1193L57.8711 94.7462V31.8808Z" fill="#287ABD"/>
+<path d="M57.8719 94.7462L39.7745 84.1193V21.2539L57.8719 31.8808V94.7462Z" fill="#4EA9E4"/>
+<path d="M94.0623 94.7462L75.9675 84.1193V21.2539L94.0623 31.8808V94.7462Z" fill="#F7BA4B"/>
+<path d="M21.6805 31.8823V31.8808V94.7462L39.7753 84.1193V21.2539L21.6805 31.8808V31.8823Z" fill="#F7BA4B"/>
+<path d="M3.58493 21.2549V84.1202L21.6806 94.7472V31.8818L3.58493 21.2549Z" fill="#4EA9E4"/>
+<path d="M75.9683 84.1191L94.0623 94.7461L57.8727 116L21.6814 94.7461L39.7745 84.1191L57.871 94.7461L75.9683 84.1191Z" fill="#EDB55B"/>
+<path d="M112.159 21.2539V84.1193L94.0632 94.7462V31.8808L112.159 21.2539Z" fill="#287ABD"/>
+<path d="M75.9676 21.2541L57.8706 31.8808L39.7745 21.2541L21.6806 31.8808L3.58493 21.2539L39.7745 0L57.8706 10.6269L75.9676 0L112.159 21.2539L94.0615 31.8808L75.9676 21.2541Z" fill="#3490CD"/>
+
+
+  </g>
+</defs>
+<!-- Signal paths behind the board -->
+<g fill="none" stroke="#79bcea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M52 157h74l55 55h90M94 184h29l44 44h99M232 150v-35l-45-45h-52M252 146v-47l-42-42M407 154l72-72h49l32-32h41M431 154l54-54h73M502 205h50l52-52h97M512 221h48l52-52h48M552 332h54l48-48h51M516 360h75l45 45h60M490 372h89l61 61M474 390h76l35 35v51M392 431v47l37 37h54M297 399l-83 83H102M262 407l-52 52h-38M214 375h-61l-49 49H37M174 356h-36l-44 44H71M145 344H76l-42-42"/>
+  <g stroke="#2188db" opacity="0" class="signal" stroke-width="3">
+    <path pathLength="100" d="M52 157h74l55 55h90"/>
+    <path pathLength="100" d="M701 153h-97l-52 52h-50"/>
+    <path pathLength="100" d="M102 482h112l83-83"/>
+    <path pathLength="100" d="M490 372h89l61 61"/>
+    <path pathLength="100" d="M407 154l72-72h49l32-32h41"/>
+  </g>
+  <g fill="#eff9ff" stroke-width="3">
+    <circle cx="52" cy="157" r="5"/><circle cx="135" cy="70" r="5"/><circle cx="210" cy="57" r="4"/><circle cx="601" cy="50" r="5"/><circle cx="660" cy="169" r="5"/><circle cx="696" cy="405" r="5"/><circle cx="640" cy="433" r="4"/><circle cx="585" cy="476" r="5"/><circle cx="102" cy="482" r="5"/><circle cx="172" cy="459" r="4"/><circle cx="37" cy="424" r="5"/><circle cx="34" cy="302" r="5"/>
+  </g>
+  <path d="M94 184h29l44 44h99M431 154l54-54h73M516 360h75l45 45h60M392 431v47l37 37h54M174 356h-36l-44 44H71" stroke="#ffac20" stroke-width="3"/>
+</g>
+<g fill="#ffb01c"><circle cx="94" cy="184" r="5"/><circle cx="558" cy="100" r="5"/><circle cx="483" cy="515" r="5"/><circle cx="71" cy="400" r="5"/></g>
+<path class="board-shadow" d="M98 353L330 175 618 320 381 500Z" fill="#1370c0" opacity=".27" filter="url(#soft)"/>
+<!-- Laminated blue PCB -->
+<g class="board-pcb">
+<g transform="matrix(.91 .46 -.79 .59 355 288)">
+  <rect x="-135" y="-172" width="310" height="294" rx="22" fill="#80c7fc" opacity=".35" stroke="#3898ec" stroke-width="2" stroke-dasharray="6 6" transform="translate(0 45)"/>
+  <rect x="-139" y="-129" width="310" height="294" rx="20" fill="#0e356c"/>
+  <rect x="-142" y="-132" width="310" height="294" rx="20" fill="url(#edge)"/>
+  <rect x="-148" y="-139" width="310" height="294" rx="20" fill="#3289d5"/>
+  <rect x="-151" y="-142" width="310" height="294" rx="20" fill="#103c86"/>
+  <rect x="-155" y="-147" width="310" height="294" rx="20" fill="url(#pcb)" stroke="#87dcff" stroke-width="3"/>
+  <rect x="-149" y="-141" width="298" height="282" rx="15" fill="none" stroke="#bbecff" stroke-width="1.3"/>
+  <g color="#96e4ff">
+    <use href="#trace"/><use href="#trace" transform="rotate(90)"/><use href="#trace" transform="rotate(180)"/><use href="#trace" transform="rotate(270)"/>
+  </g>
+  <use href="#hole" x="-129" y="-122"/><use href="#hole" x="129" y="-122"/>
+  <use href="#hole" x="129" y="122"/><use href="#hole" x="-129" y="122"/>
+  <rect x="-92" y="-92" width="184" height="184" rx="11" fill="#144987" opacity=".52"/>
+  <rect x="-90" y="-90" width="180" height="180" rx="9" fill="none" stroke="#ecfbff" stroke-width="1.5"/>
+  <text x="10" y="134" fill="#fff" font-family="monospace" font-size="13" font-weight="bold" letter-spacing="2">MU-2027</text>
+</g>
+<use href="#header" x="354" y="172"/><use href="#header" x="438" y="214"/>
+<use href="#header" transform="translate(300 164) scale(-1 1.43)"/>
+<use href="#cap" x="175" y="259"/><use href="#cap" x="205" y="238"/>
+<use href="#res" x="162" y="279"/><use href="#res" x="183" y="289"/>
+<use href="#res" x="522" y="251"/><use href="#res" x="510" y="263"/>
+<!-- Processor and pins -->
+<g class="processor">
+<use href="#legs" transform="translate(217 269) scale(.94 1)"/>
+<use href="#legs" transform="translate(492 248) scale(-.84 1.27)"/>
+<path d="M211 257v-31l134-91 154 76v27l-130 97Z" fill="#081a3a" stroke="#0c2851" stroke-width="3" stroke-linejoin="round"/>
+<path d="M211 226l158 78v31l-158-78" fill="#203960"/>
+<path d="M211 226l134-95 154 79-130 96Z" fill="url(#silicon)" stroke="#6384a9" stroke-width="3" stroke-linejoin="round"/>
+<path d="M225 225l120-85 140 70-117 87Z" stroke="#8fb4da" fill="none" opacity=".63"/>
+<ellipse cx="248" cy="224" rx="5" ry="3" fill="#e9f9ff"/>
+<g transform="matrix(.94 .46 -.78 .58 346 154)">
+  <use href="#mark" x="4" y="5" opacity=".5"/>
+  <use href="#mark"/>
+</g>
+</g>
+<!-- USB connector -->
+<path d="M185 339v-36l52-39 66 33v38l-53 38" fill="#91b2d3"/>
+<path d="M185 303l52-39 66 33-53 40Z" fill="url(#metal)"/>
+<path d="M185 339v-36l65 34v36" fill="#e2f2ff"/>
+<path d="M191 334v-22l53 28v22Z" fill="#102a50"/>
+<path d="M196 327l42 22" stroke="#6886ab" stroke-width="6"/>
+<path d="M222 297l8-6 11 6-8 6m10 5 8-6 11 6-8 6" fill="#6887a7"/>
+<use href="#led" x="305" y="361"/><use href="#led" x="324" y="370"/><use href="#led" x="343" y="379"/>
+<g class="board-lights" fill="url(#led-halo)" opacity="0">
+    <circle cx="305" cy="359" r="21"/><circle cx="324" cy="368" r="21"/><circle cx="343" cy="377" r="21"/>
+</g>
+<use href="#header" transform="translate(564 288) scale(-1 1.4)"/>
+<use href="#res" x="461" y="349"/><use href="#res" x="445" y="361"/>
+<use href="#cap" x="411" y="382"/>
+</g>
+<g class="board-cubes">
+<use href="#cube" x="96" y="224"/><g><use href="#cube" transform="translate(603 348) scale(.83)"/></g>
+<g><use href="#cube" transform="translate(453 65) scale(.58)"/></g>
+</g>
+<g class="stars stars-cool" color="#2188db"><g transform="translate(148 119)"><use href="#star"/></g><g transform="translate(616 235)"><use href="#star"/></g><g transform="translate(281 494)"><use href="#star"/></g></g>
+<g class="stars" color="#ffb51b"><g transform="translate(544 452)"><use href="#star"/></g><g transform="translate(272 76)"><use href="#star"/></g></g>
+</svg>

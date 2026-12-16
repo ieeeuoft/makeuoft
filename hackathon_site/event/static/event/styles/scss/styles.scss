@@ -1,736 +1,565 @@
-@import "mixins";
 @import "variables";
+@font-face {
+    font-family: Manrope;
+    src: url("../../fonts/manrope-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
 
-// Note, Materialize classes are kebab and all the classes below are camel case
-// so you can distinguish its origin
-
-// General HTML stuff
-p {
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+html {
+    scroll-padding-top: 105px;
+}
+body {
+    @include grid-paper;
+    --masthead-height: 81px;
     margin: 0;
+    font-family: $font;
+    font-weight: 500;
+    font-size: $text-md;
+    line-height: 1.65;
+    color: $ink;
 }
-
-.icon-block {
-    padding: 0 15px;
-}
-.icon-block .material-icons {
-    font-size: inherit;
-}
-
-h3 {
-    font-weight: bold;
-    text-transform: uppercase;
+// Inner pages keep the footer at the bottom of short pages.
+body:not(.home) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    > main {
+        flex: 1 0 auto;
+    }
 }
 h1,
 h2,
-h3 {
-    font-family: font(header);
-}
-
-body {
-    font-size: size(lg);
-    color: color(font);
-    font-family: font(body);
-}
-
-strong {
-    font-weight: 700;
-}
-// End of general HTML stuff
-
-// Background color change
-.wrapper {
-    transition: background-color 0.3s ease-out;
-}
-
-.scrollColor {
-    transition: color 0.3s ease-out;
-}
-
-.ombreBackground {
-    background: linear-gradient(180deg, #48a0af 60%, #3386ba 120%);
-    min-height: 100vh;
-}
-// End of background color change
-
-// Colors
-.primaryColor {
-    background-color: color(primary) !important;
-}
-
-.secondaryColor {
-    background-color: color(secondary) !important;
-}
-
-.primaryText {
-    color: color(primary) !important;
-}
-
-.secondaryText {
-    color: color(secondary) !important;
-}
-
-.fontText {
-    color: color(font) !important;
-}
-
-.errorText {
-    color: color(error) !important;
-}
-
-.successText {
-    color: color(success) !important;
-}
-
-.colorBtn {
-    font-weight: bold !important;
-    text-align: center;
-    text-transform: uppercase;
-    color: color(font) !important;
-    background-color: color(secondary) !important;
-
-    &:hover {
-        background-color: color(secondaryOnHover) !important;
-    }
-}
-
-.redBtn {
-    font-weight: bold !important;
-    text-align: center;
-    text-transform: uppercase;
-    color: color(white) !important;
-    background-color: color(error) !important;
-
-    &:hover {
-        background-color: color(errorOnHover) !important;
-    }
-}
-.active {
-    color: color(secondary);
-}
-// End of colors
-
-// Formatting stuff
-.flexColCenter {
-    @include flexPosition($alIte: center, $dir: column);
-}
-
-.longText {
-    padding-right: 200px;
-
-    @include responsive(sm-down) {
-        padding-right: 0;
-    }
-}
-
-.hoverLink {
-    font-weight: 600;
-
-    &:hover {
-        text-decoration: underline;
-    }
-}
-
-.rowMarginPadding {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding: 0 !important;
-}
-
-.formPadding {
-    @include responsive(sm-down) {
-        padding: 0 !important;
-    }
-}
-// End of formatting stuff
-
-// Navbar stuff
-.logoNav {
-    height: 100%;
-    padding: 5px 0;
-}
-
-.logoNavSide {
-    padding: 30px;
-    height: 150px;
-
-    a,
-    img {
-        height: 100% !important;
-        padding: 0 !important;
-        font-family: font(header);
-
-        &:hover {
-            background-color: transparent !important;
-        }
-    }
-}
-
-.navbar {
-    position: sticky;
-    top: 0;
-    background-color: transparent;
-    box-shadow: none;
-    transition: background-color 200ms linear, top 200ms ease-in-out;
-    z-index: 998;
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.sidenav-trigger {
-    margin-left: 0 !important;
-}
-
-.scrolled {
-    background-color: rgba(66, 153, 178, 0.95);
-    box-shadow: 2px -5px 8px rgba(0, 0, 0, 0.14), 0 -1px 10px -2px rgba(0, 0, 0, 0.12),
-        0 -1px 15px 0 rgba(0, 0, 0, 0.2);
-}
-
-// Overwrite some Materialize so the the navbar can fit on one line
-nav ul a {
-    @media (max-width: 1080px) {
-        font-size: 13.5px !important;
-        padding: 0 12px !important;
-    }
-}
-// End of navbar stuff
-
-// Landing section
-.landingImg {
-    @include flexPosition($jusCon: center, $alIte: center);
-
-    img,
-    object {
-        width: 100%;
-    }
-
-    @include responsive(md-down) {
-        img,
-        object {
-            max-width: 300px;
-        }
-    }
-
-    @include responsive(sm-down) {
-        margin-top: 0;
-    }
-}
-
-.landingBackground {
-    background-image: url("../../images/landing-background.svg");
-    background-repeat: no-repeat;
-    background-size: 100% auto;
-    background-position: center bottom;
-    padding: 100px 0;
-    margin-top: -64px;
-    color: color(white);
-
-    h1 {
-        font-weight: 600;
-    }
-    h4,
-    h5 {
-        font-weight: 400;
-    }
-    h5 {
-        font-family: font(header);
-    }
-
-    @include responsive(md-down) {
-        padding: 60px 0 30px;
-        background-image: url("../../images/landing-background-mobile.svg");
-        h1 {
-            font-size: 50px;
-        }
-        h4 {
-            font-size: 25px;
-        }
-    }
-
-    @include responsive(sm-down) {
-        padding: 0 0 10px;
-        margin-top: -56px;
-        text-align: center;
-        h1 {
-            font-size: 40px;
-        }
-        h4 {
-            font-size: 22px;
-        }
-        h5 {
-            font-size: size(lg);
-        }
-    }
-}
-
-.definition {
-    @include flexPosition($alIte: flex-start);
-    padding: 5px 0 25px;
-    &-shape {
-        clip-path: polygon(0 0, 100% 0%, 90% 100%, 0% 100%);
-        background-color: color(secondary);
-        width: auto;
-        border-radius: 100px 14px 100px 100px;
-        padding: 2px 17px 2px 12px;
-        font-size: 18px;
-        font-size: size(lg);
-        font-style: italic;
-        color: color(font);
-        font-weight: 700;
-    }
-
-    > p {
-        font-weight: 400;
-        margin: 4px 20px 0 15px;
-        text-align: left !important;
-    }
-
-    @include responsive(sm-down) {
-        padding: 5px 0 15px;
-        &-shape {
-            padding: 2px 17px 2px 12px;
-            font-size: 16px;
-        }
-        > p {
-            margin: 2.5px 0 2px 10px;
-            font-size: 16px;
-        }
-    }
-}
-// End of landing section
-
-// "About" section
-#aboutText {
-    p {
-        margin: 20px 0;
-    }
-}
-.countdown {
-    @include flexPosition($jusCon: center, $alIte: center);
-
-    &Days {
-        margin-top: 20px;
-        font-size: 30px;
-    }
-
-    &Num {
-        width: 78px;
-        height: 129px;
-        border-radius: 10px;
-        font-weight: bold;
-        font-size: 106px;
-        text-align: center;
-        background-color: color(secondary);
-        @include flexPosition($dir: column);
-        margin: 0 5px;
-        padding: 0 !important;
-        font-family: font(header);
-    }
-
-    &WhiteLine {
-        position: relative;
-        top: 50%;
-        width: 100%;
-        border: 2px solid color(white);
-    }
-}
-
-#day1,
-#day2,
-#day3 {
-    margin: -20px 0 0;
-}
-// End of "About" section
-
-// "Schedule" section
-.schedule {
-    margin: 10px 0 30px;
-
-    h5 {
-        font-family: font(header);
-        font-weight: 500;
-    }
-
-    p {
-        font-size: size(xl);
-        margin: 0;
-    }
-
-    &Time {
-        margin-right: 20px !important;
-        font-weight: bold;
-        white-space: nowrap;
-    }
-
-    &Row {
-        display: flex;
-        margin: 10px 0 25px;
-        justify-content: center;
-    }
-
-    @include responsive(md-down) {
-        p {
-            font-size: size(lg);
-        }
-        &Time {
-            width: 70px;
-        }
-    }
-}
-// End of "Schedule" section
-
-// "Hackathon stats" section
-.stat {
-    @include flexPosition($alIte: center, $dir: column);
-    &-number {
-        margin: 10px 0;
-        font-weight: 700;
-    }
-
-    @include responsive(sm-down) {
-        margin-bottom: 25px;
-    }
-}
-// End of "Hackathon stats" section
-
-// "Sponsors" section
-.sponsorImgs {
-    margin-top: 50px;
-    @include flexPosition($jusCon: center);
-
-    img {
-        width: 100%;
-        padding: 0 20px;
-        max-width: 600px;
-    }
-}
-
-.sponsors-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 900px;
-    margin: 50px auto;
-    padding: 0 20px;
-
-    @include responsive(md-down) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-    }
-
-    @include responsive(sm-down) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-}
-
-.sponsor-card {
-    background-color: white;
-    border-radius: 12px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 150px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-    &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    }
-
-    img {
-        max-width: 100%;
-        max-height: 100px;
-        object-fit: contain;
-        width: auto;
-        height: auto;
-    }
-}
-
-.sponsor-card-empty {
-    background-color: transparent;
-    box-shadow: none;
-    cursor: default;
-
-    &:hover {
-        transform: none;
-        box-shadow: none;
-    }
-}
-
-.sponsor-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #666;
-    font-size: 14px;
-    text-align: center;
-    padding: 10px;
-}
-// End of "Sponsors" section
-
-// "FAQ" section
-.collapsible .active {
-    color: inherit;
-}
-
-.active .collapsible-header {
-    font-weight: bold;
-}
-
-.collapsible,
-.collapsible-body,
-.collapsible-header {
-    border: none;
-    box-shadow: none;
+h3,
+h4,
+p,
+ul {
     margin: 0;
 }
-.collapsible-header {
-    background-color: transparent;
+h1,
+h2,
+h3,
+h4,
+.brand {
+    font-weight: 800;
+    line-height: $leading-display;
+    letter-spacing: $tracking-heading;
+    color: $ink;
+}
+h2 {
+    font-size: $h2-section;
+    margin: 12px 0 $heading-gap;
+}
+p + p {
+    margin-top: 1em;
+}
+strong,
+b {
+    font-weight: 800;
+}
+a {
+    color: $blue;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+    transition: color $fast $ease, text-decoration-color $fast $ease;
+}
+a:hover {
+    color: $blue-700;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+button,
+summary {
+    cursor: pointer;
+}
+img,
+object {
+    max-width: 100%;
+    display: block;
+}
+:focus-visible {
+    outline: 3px solid $focus;
+    outline-offset: 4px;
+}
+main:focus {
+    outline: none;
+}
+.sr-only {
+    @include visually-hidden;
+}
+.skip {
+    position: fixed;
+    z-index: 100;
+    left: 12px;
+    top: -100px;
+    background: white;
+    padding: 12px;
+}
+.skip:focus {
+    top: 12px;
+}
+.wrap {
+    width: $wrap;
+    margin-inline: auto;
+}
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-transform: uppercase;
+    font-family: $mono;
+    font-weight: 700;
+    font-size: $text-sm;
+    line-height: 1.4;
+    letter-spacing: $tracking-mono;
+    color: $blue;
+    &::before {
+        @include eyebrow-mark(left);
+    }
 }
 
-// End of "FAQ" section
+// ---------- Icons ----------
+// Inline SVGs share one 2px stroke style.
+svg {
+    vertical-align: middle;
+}
+.icon,
+.event-info svg,
+.menu-toggle svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.event-info svg,
+.menu-toggle svg {
+    width: 22px;
+    height: 22px;
+}
 
-// Video section
-.video {
-    max-width: 1000px;
-    width: 90%;
-    height: 557px;
-
-    // iframe heights are static so I have to set the height every time
-    @include responsive(lg-down) {
-        height: 400px;
+// ---------- Buttons ----------
+// .colorBtn is the primary action. Modifiers: --gold (headline call to action),
+// --secondary (outline) and --danger (outline, for destructive actions).
+.colorBtn,
+.account-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 23px;
+    min-height: 46px;
+    border: 1.5px solid transparent;
+    border-radius: $radius-control;
+    background: $blue;
+    color: white;
+    font-family: $font;
+    font-weight: 800;
+    font-size: $text-md;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-transform: none;
+    text-decoration: none;
+    @include ledge($blue-700);
+    transition: background-color $fast $ease, color $fast $ease,
+        border-color $fast $ease, transform $fast $ease, box-shadow $fast $ease;
+    &:hover:not(:disabled) {
+        background: $blue-600;
+        color: white;
+        transform: $lift;
     }
-
-    @include responsive(md-down) {
-        height: 360px;
+    &:active:not(:disabled) {
+        transform: none;
     }
-
-    @include responsive(sm-down) {
-        height: 250px;
-    }
-
-    @include responsive(xs-down) {
-        height: 200px;
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
     }
 }
-// End of video section
+.colorBtn--gold {
+    background: $gold;
+    color: $ink;
+    @include ledge($gold-ledge, 4px, 0 8px 15px #58390013);
+    &:hover:not(:disabled) {
+        background: $gold-300;
+        color: $ink;
+    }
+}
+.colorBtn--secondary,
+.account-link {
+    background: transparent;
+    color: var(--btn-ink, #{$ink});
+    border-color: var(--btn-line, currentColor);
+    box-shadow: none;
+    &:hover:not(:disabled) {
+        background: var(--btn-hover, #{$tint});
+        color: var(--btn-ink, #{$ink});
+    }
+}
+.colorBtn--danger {
+    background: transparent;
+    color: $danger;
+    border-color: currentColor;
+    box-shadow: none;
+    &:hover:not(:disabled) {
+        background: $danger-bg;
+        color: $danger-600;
+    }
+}
+// A standalone action link, with an arrow icon after the label.
+.learn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    color: $ink;
+    font-weight: 800;
+    font-size: $text-md;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: color $fast $ease, transform $fast $ease;
+    &:hover {
+        color: $blue;
+        transform: $lift;
+    }
+    &:active {
+        transform: none;
+    }
+}
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid $line;
+    border-radius: 50%;
+    background: white;
+    color: $ink;
+    transition: background-color $fast $ease, color $fast $ease, transform $fast $ease;
+    &:hover {
+        background: $gold;
+        transform: $lift;
+    }
+    &:active {
+        transform: none;
+    }
+}
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+    margin-top: 22px;
+}
 
-// Carousel section
-.carousel {
-    height: 333px !important;
+// ---------- Disclosure ----------
+summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    font-weight: 800;
+    gap: 20px;
+    transition: color $fast $ease;
+    &:hover {
+        color: $blue;
+    }
+}
+summary::-webkit-details-marker {
+    display: none;
+}
+.faq-arrow {
+    color: $blue;
+    margin-right: 2px;
+    transition: transform $base $ease;
+}
+[open] > summary .faq-arrow {
+    transform: rotate(180deg);
+}
 
-    .carousel-item {
-        opacity: 1 !important;
-        height: 333px !important;
-
-        > img {
-            width: auto !important;
-            height: 100%;
-            transform: translateX(-120px);
+// ---------- Masthead ----------
+.masthead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--nav-color, #{$harbour});
+    border-bottom: 1px solid transparent;
+    --nav-ink: white;
+    --nav-accent: #{$gold-200};
+    --nav-border: #a7d7eb;
+    --btn-ink: var(--nav-ink);
+    --btn-line: var(--nav-border);
+    --btn-hover: #ffffff1f;
+    &.on-light {
+        --nav-ink: #{$ink};
+        --nav-accent: #{$blue-700};
+        --nav-border: #{$muted-strong};
+        --btn-hover: #{rgba($ink, 0.06)};
+        .brand img {
+            filter: none;
+        }
+        .colorBtn--gold {
+            background: $ink;
+            color: white;
+            @include ledge($ink-deep);
+            &:hover:not(:disabled) {
+                background: $blue-700;
+                color: white;
+            }
         }
     }
+    &.mid-tone {
+        --nav-accent: var(--nav-ink);
+        --nav-border: var(--nav-ink);
+    }
+    :focus-visible {
+        outline-color: var(--nav-accent);
+    }
 }
-// End of carousel section
-
-// Footer section
-.contactBtns {
+.navigation {
+    display: flex;
+    position: relative;
+    height: calc(var(--masthead-height) - 1px);
+    align-items: center;
+    gap: 32px;
+    background: none;
+    box-shadow: none;
+    line-height: 1.4;
     a {
-        border-radius: 100%;
-        height: 50px;
-        width: 50px;
-        margin: 10px 15px 20px;
-
-        img {
-            height: 100%;
-            width: 100%;
-        }
-
-        &:hover {
-            background-color: rgba(0, 0, 0, 0.2);
-        }
+        text-decoration: none;
     }
-}
-// End of section
-
-// Login stuff
-.login {
-    &Div {
+    ul {
+        margin-left: auto;
         display: flex;
-        background-color: color(white);
-        border-top: solid 10px color(secondary);
-        border-radius: 3px 3px 0 0;
-        padding: 50px 30px 30px;
-        margin: 50px auto 100px;
-        max-width: 900px;
-
-        @include responsive(md-down) {
-            padding: 40px 15px 30px;
-        }
-
-        @include responsive(sm-down) {
-            padding-bottom: 20px;
-            display: block;
-        }
-
-        .landingImg img {
-            max-width: 300px;
+        align-items: center;
+        gap: clamp(18px, 2.6vw, 42px);
+        list-style: none;
+        padding: 0;
+    }
+    li > a:not(.colorBtn):not(.account-link) {
+        color: var(--nav-ink);
+        font-size: $text-ui;
+        padding: 10px 0;
+        background: none;
+        &:hover,
+        &.active,
+        &[aria-current] {
+            color: var(--nav-accent);
+            text-decoration: underline;
+            text-decoration-color: currentColor;
+            text-underline-offset: 7px;
         }
     }
-
-    &Link {
-        @include flexPosition($jusCon: center, $alIte: center);
-        margin: 10px 0 15px;
-        font-size: size(sm);
-        padding: 0 !important;
-
-        i {
-            margin-right: 5px;
+    .colorBtn,
+    .account-link {
+        min-height: 42px;
+        padding: 0 19px;
+        font-size: $text-ui;
+    }
+}
+.brand {
+    color: var(--nav-ink);
+    &:hover {
+        color: var(--nav-accent);
+    }
+    img {
+        filter: brightness(1.2);
+    }
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: $text-2xl;
+}
+#mlh-trust-badge {
+    width: 59px;
+    align-self: start;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 4px #143c6521);
+}
+.menu-toggle {
+    display: none;
+}
+@media (max-width: 1040px) {
+    .wrap {
+        width: $wrap-narrow;
+    }
+    body {
+        --masthead-height: 71px;
+    }
+    .navigation {
+        gap: 19px;
+    }
+    .navigation ul {
+        gap: 18px;
+    }
+    .navigation:has(li:nth-child(7)) {
+        gap: 13px;
+    }
+}
+@media (max-width: 1010px) {
+    body {
+        --masthead-height: 69px;
+    }
+    .navigation {
+        height: auto;
+        min-height: calc(var(--masthead-height) - 1px);
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0;
+    }
+    .brand {
+        font-size: $text-xl;
+    }
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+    #mlh-trust-badge {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 46px;
+    }
+    .home .navigation {
+        padding-right: 60px;
+    }
+    .navigation ul {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .enhanced {
+        .menu-toggle {
+            display: grid;
+            place-items: center;
+            background: transparent;
+            color: var(--nav-ink);
+            border: 1px solid var(--nav-border);
+            border-radius: $radius-control;
+            width: 44px;
+            height: 44px;
+            margin-left: auto;
+            transition: background-color $fast $ease;
+            &:hover {
+                background: var(--btn-hover);
+            }
+        }
+        .navigation ul {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            padding: 16px 22px;
+            background: var(--nav-color, #{$harbour});
+            border: 1px solid #ffffff40;
+            box-shadow: $shadow-lg;
+            border-radius: $radius-card;
+            max-height: 75vh;
+            overflow: auto;
+        }
+        [aria-expanded="true"] + ul {
+            display: grid;
+            gap: 5px;
+        }
+        .navigation li a {
+            display: flex;
+            justify-content: start;
+            min-height: 44px;
+            align-items: center;
         }
     }
 }
 
-.form {
-    &H1 {
-        font-weight: bold;
-        text-align: center;
-        text-transform: uppercase;
-        margin: 0 auto 30px;
-        font-size: 50px;
+// ---------- Footer ----------
+.site-footer {
+    padding-bottom: 28px;
+    background: $amber;
+    .eyebrow,
+    a {
+        color: $ink;
     }
-
-    &H2 {
-        font-weight: normal;
-        font-size: 30px;
-        margin: 0 0 15px;
+    a:hover {
+        color: $ink;
+        text-decoration-thickness: 2px;
     }
-
-    &H3 {
-        font-weight: normal;
-        font-size: 24px;
-        text-transform: initial;
-        margin: 0 0 10px;
+    :focus-visible {
+        outline-color: $ink;
     }
-
-    @include responsive(md-down) {
-        &H1 {
-            font-size: 40px;
-            margin-bottom: 20px;
-        }
-        &H2 {
-            font-size: 24px;
-        }
-        &H3 {
-            font-size: size(xl);
-        }
-    }
-
-    &Checkbox span {
-        color: color(font);
-    }
-
-    &FieldError {
-        font-size: size(xs);
-        color: color(error);
+    // The edge takes the colour of the section above it.
+    &::before {
+        content: "";
         display: block;
+        height: clamp(44px, 6vw, 110px);
+        margin-top: -1px;
+        margin-bottom: 28px;
+        background: $workbench;
+        clip-path: ellipse(65% 96% at 37% 0%);
     }
-
-    &Error {
-        color: color(error);
-        display: block;
+    body:not(.home) &::before {
+        @include grid-paper;
+    }
+}
+.footer-main,
+.credits,
+.socials {
+    display: flex;
+    gap: 18px 32px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.footer-main {
+    justify-content: space-between;
+    padding-bottom: 36px;
+    div:first-child a {
+        display: inline-block;
+        font-size: clamp(23px, 3vw, 42px);
+        line-height: $leading-display;
+        letter-spacing: $tracking-heading;
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+.credits {
+    border-top: 1px solid rgba($ink, 0.22);
+    padding-top: 24px;
+    font-size: $text-sm;
+    span {
+        margin-right: auto;
     }
 }
 
-.input-field {
-    input:not([type]):focus:not([readonly]) + label,
-    input[type="text"]:focus:not([readonly]) + label,
-    input[type="password"]:focus:not([readonly]) + label,
-    input[type="email"]:focus:not([readonly]) + label,
-    input[type="date"]:focus:not([readonly]) + label,
-    input[type="tel"]:focus:not([readonly]) + label,
-    input[type="number"]:focus:not([readonly]) + label,
-    input[type="search"]:focus:not([readonly]) + label,
-    textarea.materialize-textarea:focus:not([readonly]) + label {
-        color: color(primary);
-    }
-
-    input:not([type]):focus:not([readonly]),
-    input[type="text"]:focus:not([readonly]),
-    input[type="password"]:focus:not([readonly]),
-    input[type="email"]:focus:not([readonly]),
-    input[type="date"]:focus:not([readonly]),
-    input[type="tel"]:focus:not([readonly]),
-    input[type="number"]:focus:not([readonly]),
-    input[type="search"]:focus:not([readonly]),
-    textarea.materialize-textarea:focus:not([readonly]) {
-        border-bottom: 1px solid color(primary);
-        -webkit-box-shadow: 0 1px 0 0 color(primary);
-        box-shadow: 0 1px 0 0 color(primary);
+@import "stats-component";
+@import "landing";
+@import "landing-motion";
+@import "sponsors-board";
+@import "applicant";
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }
-// End of form stuff
-
-// Dashboard stuff
-.borderTopDiv {
-    @include flexPosition($dir: column);
-    background-color: color(white);
-    border-top: solid 10px color(secondary);
-    border-radius: 3px 3px 0 0;
-    padding: 40px 30px 30px;
-    margin: 20px auto;
-    max-width: 950px;
-    font-size: size(md);
-
-    @include responsive(sm-down) {
-        padding: 25px 20px;
-    }
-}
-
-.faq {
-    &Question {
-        font-weight: bold;
-        margin: 10px 0 0;
-    }
-
-    &Answer {
-        margin: 5px 0 20px;
-    }
-}
-
-.banner {
-    width: 100%;
-    padding: 10px;
-    text-align: center;
-    border-radius: 5px;
-    border: 1px;
-    border-style: solid;
-    margin: 10px 0;
-
-    &success {
-        border-color: color(success);
-        background-color: color(successBackground);
-        color: color(success);
-    }
-
-    &error {
-        border-color: color(error);
-        background-color: color(errorBackground);
-        color: color(error);
-    }
-
-    &info {
-        border-color: color(info);
-        background-color: color(infoBackground);
-        color: color(info);
-    }
-
-    &warning {
-        border-color: color(warning);
-        background-color: color(warningBackground);
-        color: color(warning);
-    }
-}
-
-// End of dashboard stuff

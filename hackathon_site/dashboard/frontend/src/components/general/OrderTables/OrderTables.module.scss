@@ -2,100 +2,94 @@
 @import "./../../../assets/abstracts/variables";
 
 .table {
-    min-width: 700px;
+    min-width: 640px;
+
     &Container {
-        margin-top: 25px;
-        svg {
-            color: color(grey);
-        }
+        margin-top: 40px;
     }
 }
 
+// Section heading ("Pending orders", "Checked out items", ...)
 .title {
-    @include flexPosition($jusCon: space-between, $alIte: flex-end);
+    @include flexPosition($jusCon: space-between, $alIte: center);
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid color(line);
+
     &Text {
-        margin-bottom: 10px;
-    }
-    &Chip {
-        margin: 20px 0 5px 0;
-        display: flex;
-        &Space {
-            @include flexPosition($jusCon: space-between);
-        }
-        &Text {
-            min-width: fit-content;
-            padding-top: 7px;
-        }
+        margin: 0;
     }
 }
 
+// Per-order heading: "Order #12" + status chip, timestamps underneath.
 .titleChip {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    margin: 20px 0 5px 0;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin: 24px 0 10px;
 
-    @include responsive(sm-down) {
-        width: 100%;
-        flex-direction: column;
-        justify-content: flex-start;
+    &Heading {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        min-width: 0;
+    }
+
+    &Text {
+        margin: 0;
+    }
+
+    &Meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 18px;
+        margin: 0;
+        color: color(muted);
+        font-size: 14px;
+        font-weight: 500;
     }
 }
 
-.titleChipText {
-    margin-bottom: 4px;
+.chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.creditsNote {
+    margin: 0 0 8px;
+    color: color(muted);
+    font-size: 14px;
+    text-align: right;
+
+    strong {
+        color: color(ink);
+    }
+}
+
+.creditsRefunded {
+    color: color(success);
+    font-weight: 800;
 }
 
 .itemImg {
-    height: 80px;
-    width: 80px;
-}
-
-.chip {
-    margin-bottom: 4px;
-    margin-left: 15px;
-    &Red {
-        background-color: color(redLight);
-        svg {
-            color: color(secondary);
-        }
-    }
-    &Green {
-        background-color: color(greenLight);
-        svg {
-            color: color(green);
-        }
-    }
-    &Orange {
-        background-color: color(orangeLight);
-        svg {
-            color: color(orange);
-        }
-    }
-    &Purple {
-        background-color: color(purpleLight);
-        svg {
-            color: color(purple);
-        }
-    }
-
-    &Blue {
-        background-color: color(blueLight);
-        svg {
-            color: color(blue);
-        }
-    }
-}
-
-.chipPadding {
-    position: relative;
-    left: 630px;
+    display: block;
+    height: 64px;
+    width: 64px;
+    object-fit: contain;
+    background-color: color(white);
+    border: 1px solid color(line);
+    border-radius: radius(control);
 }
 
 .noWrap {
     white-space: nowrap;
 }
+
 .width {
     &1 {
         width: calc(100% / 12);
@@ -141,6 +135,61 @@
 }
 
 .empty {
-    padding: 20px 30px;
+    margin-top: 12px;
+    padding: 20px 24px;
+    color: color(muted);
     font-size: size(sm);
+}
+
+// Plain section heading with the same rule as .title
+.heading {
+    padding-bottom: 12px;
+    border-bottom: 1px solid color(line);
+}
+
+// Admin order tables (team detail)
+.creditsNoteBelow {
+    margin: 10px 0 0;
+}
+
+.creditsCell {
+    color: color(muted);
+}
+
+.qtyGranted {
+    margin: 0;
+    padding: 2px 6px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.qtyReduced {
+    font-weight: 800;
+    color: color(success);
+    background-color: color(successBg);
+}
+
+// An order this admin is packing
+.packingMine {
+    border: 2px solid color(gold) !important;
+    background-color: color(warningBg) !important;
+}
+
+.packingNote {
+    color: color(warning);
+    font-weight: 800;
+}
+
+.orderActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 12px;
+    margin-top: 12px;
+
+    &Note {
+        flex: 1 1 260px;
+        color: color(muted);
+    }
 }

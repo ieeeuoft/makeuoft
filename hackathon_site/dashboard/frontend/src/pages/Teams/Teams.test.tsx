@@ -78,7 +78,7 @@ describe("Teams Page", () => {
         await waitFor(() => {
             expect(get).toHaveBeenCalledWith(teamsUri, { limit: NUM_TEAM_LIMIT });
             expect(
-                getByText(`SHOWING ${mockTeams.length} OF ${mockTeams.length} TEAMS`)
+                getByText(`Showing ${mockTeams.length} of ${mockTeams.length} teams`)
             ).toBeInTheDocument();
         });
 
@@ -89,7 +89,7 @@ describe("Teams Page", () => {
             expect(get).toHaveBeenCalledWith(teamsUri, expectedFilters);
             expect(
                 getByText(
-                    `SHOWING ${filteredTeams.length} OF ${filteredTeams.length} TEAMS`
+                    `Showing ${filteredTeams.length} of ${filteredTeams.length} teams`
                 )
             ).toBeInTheDocument();
             mockTeams.forEach((team) => {
@@ -126,7 +126,7 @@ describe("Teams Page", () => {
         await waitFor(() => {
             expect(get).toHaveBeenCalledWith(teamsUri, { limit: NUM_TEAM_LIMIT });
             expect(
-                getByText(`SHOWING ${mockTeams.length} OF ${mockTeams.length} TEAMS`)
+                getByText(`Showing ${mockTeams.length} of ${mockTeams.length} teams`)
             ).toBeInTheDocument();
         });
 
@@ -135,7 +135,7 @@ describe("Teams Page", () => {
 
         await waitFor(() => {
             expect(get).toHaveBeenCalledWith(teamsUri, expectedFilters);
-            expect(getByText("NO TEAMS FOUND")).toBeInTheDocument();
+            expect(getByText("No teams found")).toBeInTheDocument();
         });
     });
 

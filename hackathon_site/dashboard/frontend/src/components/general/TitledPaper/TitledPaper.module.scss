@@ -1,13 +1,16 @@
 @import "./../../../assets/abstracts/variables";
 
 .title {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    font-size: 20px;
 }
 
 .paper {
     flex-grow: 1;
-    padding: 8px 0px;
+    padding: 8px 0;
+    overflow: hidden;
+
     svg {
-        color: color(grey);
+        color: color(muted);
     }
 }

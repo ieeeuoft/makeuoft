@@ -60,6 +60,7 @@ class CustomSignUpViewTestCase(TestCase):
             email_body_template = (
                 "registration/test_emails/test_activation_email_body.txt"
             )
+            html_email_body_template = None
             email_subject_template = (
                 "registration/test_emails/test_activation_email_subject.txt"
             )

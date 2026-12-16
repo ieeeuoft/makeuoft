@@ -1,0 +1,338 @@
+// Fade the middle of each gradient while its illustrated edges stay the same colour.
+@media (prefers-reduced-motion: no-preference) {
+    .home:not(.motion-off) {
+        .overview,
+        .weekend,
+        .showcase {
+            transition: background-color $slow ease-in-out;
+        }
+        &[data-section="about"] .overview {
+            background-color: #d4f2fc;
+        }
+        &[data-section="schedule"] .weekend {
+            background-color: $deep-blue;
+        }
+        &[data-section="faq"] .weekend {
+            background-color: $midnight;
+        }
+        &[data-section="highlights"] .showcase {
+            background-color: #ffd372;
+        }
+    }
+}
+
+// The board moves independently of its shadow and background traces.
+.motion-toggle {
+    position: absolute;
+    bottom: calc(var(--skyline) * 0.72);
+    right: 0;
+    z-index: 1;
+    .play {
+        display: none;
+    }
+}
+.motion-off {
+    .pause {
+        display: none;
+    }
+    .play {
+        display: block;
+    }
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+.home .board {
+    overflow: visible;
+    .board-pcb {
+        animation: levitate 5s ease-in-out infinite;
+    }
+    .board-shadow {
+        animation: lift-shadow 5s ease-in-out infinite;
+    }
+    .processor {
+        animation: chip-lift 5s ease-in-out infinite;
+    }
+    .board-lights {
+        opacity: 1;
+    }
+    .board-lights circle {
+        opacity: 0;
+        animation: led-chase 2.5s ease-in-out infinite;
+        &:nth-child(2) {
+            animation-delay: 0.22s;
+        }
+        &:last-child {
+            animation-delay: 0.44s;
+        }
+    }
+    .board-cubes > * {
+        animation: levitate 4s ease-in-out infinite;
+        &:nth-child(2) {
+            animation-delay: -1.8s;
+        }
+        &:last-child {
+            animation-delay: -2.6s;
+        }
+    }
+    .stars use {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: twinkle 3.8s ease-in-out infinite;
+    }
+    .stars g:nth-child(even) use {
+        animation-delay: -1.9s;
+    }
+    .signal {
+        stroke-dasharray: 15 115;
+        animation: trace 2.5s ease-in-out infinite;
+    }
+}
+@keyframes levitate {
+    0%,
+    100% {
+        transform: translateY(6px);
+    }
+    50% {
+        transform: translateY(-12px);
+    }
+}
+@keyframes lift-shadow {
+    50% {
+        opacity: 0.13;
+    }
+}
+@keyframes chip-lift {
+    0%,
+    100%,
+    12% {
+        transform: translateY(0);
+    }
+    55% {
+        transform: translateY(-9px);
+    }
+}
+@keyframes led-chase {
+    0%,
+    55%,
+    100% {
+        opacity: 0;
+    }
+    25% {
+        opacity: 1;
+    }
+}
+@keyframes twinkle {
+    50% {
+        transform: scale(0.55) rotate(32deg);
+        opacity: 0.48;
+    }
+}
+@keyframes trace {
+    from {
+        stroke-dashoffset: 16;
+        opacity: 0;
+    }
+    20%,
+    75% {
+        opacity: 1;
+    }
+    to {
+        stroke-dashoffset: -100;
+        opacity: 0;
+    }
+}
+.intro h1 path {
+    stroke-dasharray: 260;
+    animation: draw-accent $slow 0.2s ease-out backwards;
+}
+@keyframes draw-accent {
+    from {
+        stroke-dashoffset: 260;
+    }
+}
+
+// Backlight, traces and a single scan across the display during startup.
+#about {
+    position: relative;
+}
+.lcd-definition::before {
+    content: "";
+    position: absolute;
+    inset: -12% -5%;
+    background: radial-gradient(ellipse, #6fceffad 10%, transparent 70%);
+    animation: backlight 4.5s ease-in-out infinite;
+}
+.lcd-wires {
+    position: absolute;
+    left: 98%;
+    top: 10%;
+    width: 13%;
+    height: 80%;
+    fill: none;
+    stroke: $trace;
+    stroke-width: 5;
+    use {
+        stroke: $gold;
+        stroke-dasharray: 55 320;
+        animation: lcd-signal 2.8s linear infinite;
+    }
+}
+@media (max-width: 1040px) {
+    .lcd-wires {
+        width: 9%;
+    }
+}
+@keyframes lcd-signal {
+    to {
+        stroke-dashoffset: 375;
+    }
+}
+@keyframes backlight {
+    50% {
+        opacity: 0.5;
+    }
+}
+.lcd-screen {
+    position: relative;
+    overflow: hidden;
+}
+.lcd-board.typing {
+    animation: lcd-start $slow ease-out;
+}
+@keyframes lcd-start {
+    from {
+        transform: translateY(8px) rotate(-1deg);
+    }
+}
+.typing .lcd-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 60%, #6eceff22 98%, #99e8ff4d);
+    animation: scan 1.1s ease-out both;
+}
+@keyframes scan {
+    from {
+        transform: translateY(-100%);
+    }
+    to {
+        transform: translateY(100%);
+    }
+}
+.typing [aria-hidden]::after {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 0.55em;
+    height: 1em;
+    background: currentColor;
+    animation: caret $slow steps(2) infinite;
+}
+@keyframes caret {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+// A fixed top face and the previous bottom face sit behind the turning halves.
+.flip-display {
+    display: flex;
+    justify-content: center;
+    font: 700 min(10.4cqw, 50px) / 1.52 $mono;
+    margin-bottom: 8px;
+    color: white;
+    gap: 0.045em;
+    perspective: 14em;
+}
+.flap {
+    position: relative;
+    width: 0.88em;
+    border-radius: 0.15em;
+    background: linear-gradient(#193a66 49%, #061932 49% 51%, $ink 51%);
+    box-shadow: 0 3px 0 #081d3b, 0 5px 6px #17345838;
+    &::before,
+    &::after,
+    > span {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: inherit;
+        backface-visibility: hidden;
+        pointer-events: none;
+    }
+    // Without animation the real, current digit always shows.
+    > span {
+        display: none;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .home:not(.motion-off) .flap[data-from] {
+        &::before {
+            content: attr(data-from);
+            clip-path: inset(0 0 50% 0);
+            animation: fold-up 0.22s ease-in forwards;
+        }
+        > span {
+            display: block;
+            clip-path: inset(50% 0 0);
+            animation: old-face 0.22s steps(1) forwards;
+        }
+        &::after {
+            content: attr(data-to);
+            clip-path: inset(50% 0 0);
+            animation: fold-down 0.27s 0.22s ease-out both;
+        }
+    }
+}
+@keyframes fold-up {
+    to {
+        transform: rotateX(-90deg);
+        filter: brightness(0.45);
+    }
+}
+@keyframes fold-down {
+    from {
+        transform: rotateX(90deg);
+        filter: brightness(0.55);
+    }
+    to {
+        transform: rotateX(0);
+    }
+}
+@keyframes old-face {
+    to {
+        visibility: hidden;
+    }
+}
+
+.faq-panel::after {
+    animation: binary-glow 5s ease-in-out infinite;
+}
+.faq-panel:has(details[open])::after {
+    animation-play-state: paused;
+}
+@keyframes binary-glow {
+    50% {
+        opacity: 0.33;
+    }
+}
+.faq-card[open] .faq-answer,
+.gallery img:not([hidden]) {
+    animation: fade-in $base ease-out;
+}
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+}
+// Leave ambient animations idle when their section is out of view.
+.offscreen *,
+.offscreen::after,
+.offscreen::before {
+    animation-play-state: paused !important;
+}

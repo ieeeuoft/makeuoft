@@ -1,10 +1,79 @@
 @import "./../../../assets/abstracts/mixins";
 @import "./../../../assets/abstracts/variables";
 
+// The main site's amber footer.
 .footer {
-    text-align: center;
-    background-color: color(footer);
-    color: color(white);
-    padding: 10px;
     width: 100%;
+    padding: 36px 50px 28px;
+    background-color: color(amber);
+    color: color(ink);
+
+    @include responsive(md-down) {
+        padding: 32px 25px 24px;
+    }
+
+    @include responsive(sm-down) {
+        padding: 28px 16px 22px;
+    }
+
+    a {
+        color: color(ink);
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            text-decoration-thickness: 2px;
+        }
+    }
+
+    :focus-visible {
+        outline-color: color(ink);
+    }
+
+    &Inner {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    &Main,
+    &Links,
+    &Credits {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px 32px;
+    }
+
+    &Main {
+        justify-content: space-between;
+        padding-bottom: 24px;
+    }
+
+    &Eyebrow {
+        @include eyebrow(#0d2851);
+        margin-bottom: 6px;
+    }
+
+    .footerHome {
+        font-size: clamp(23px, 2.4vw, 32px);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        line-height: 1.2;
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    &Credits {
+        padding-top: 20px;
+        border-top: 1px solid #0d285137;
+        font-size: 14px;
+
+        span {
+            margin-right: auto;
+        }
+    }
 }

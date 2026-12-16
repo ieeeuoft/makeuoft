@@ -1,6 +1,7 @@
-import React from "react";
+import React, { ReactNode } from "react";
 import styles from "./OrderCard.module.scss";
-import { Typography, Container, Card } from "@material-ui/core";
+import { Card } from "@material-ui/core";
+import { OrderStatusChip } from "components/general/StatusChip/StatusChip";
 
 interface OrderProps {
     teamCode: string;
@@ -27,9 +28,9 @@ const OrderCard = ({
         ":" +
         ((date.getMinutes() < 10 ? "0" : "") + date.getMinutes());
 
-    const orderDetails = [
+    const orderDetails: { title: string; value: ReactNode }[] = [
         { title: "Team", value: teamCode },
-        { title: "Status", value: status },
+        { title: "Status", value: <OrderStatusChip status={status} /> },
         { title: "Order Qty", value: orderQuantity },
         { title: "Time", value: `${month} ${day}, ${hoursAndMinutes}` },
         { title: "ID", value: id },
@@ -40,19 +41,15 @@ const OrderCard = ({
     ];
 
     return (
-        <Card>
-            <Container className={styles.container} data-testid={`order-item-${id}`}>
-                {orderDetails.map((item, idx) => (
-                    <Container className={styles.contentContainer} key={idx}>
-                        <Typography variant="body2" className={styles.title}>
-                            {item.title}
-                        </Typography>
-                        <Typography variant="body2" style={{ textAlign: "end" }}>
-                            {item.value}
-                        </Typography>
-                    </Container>
+        <Card className={styles.card}>
+            <dl className={styles.container} data-testid={`order-item-${id}`}>
+                {orderDetails.map((item) => (
+                    <div className={styles.contentContainer} key={item.title}>
+                        <dt className={styles.title}>{item.title}</dt>
+                        <dd className={styles.value}>{item.value}</dd>
+                    </div>
                 ))}
-            </Container>
+            </dl>
         </Card>
     );
 };

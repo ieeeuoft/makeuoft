@@ -24,7 +24,7 @@ describe("TeamCard", () => {
             expect(getByTestId("teamCardBtn")).toBeInTheDocument();
         });
 
-        const editBtn = getByText("Edit");
+        const editBtn = getByText("Edit team");
         fireEvent.click(editBtn);
 
         await waitFor(() => {

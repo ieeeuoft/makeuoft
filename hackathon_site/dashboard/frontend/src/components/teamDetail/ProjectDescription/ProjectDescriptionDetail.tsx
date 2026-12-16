@@ -11,13 +11,13 @@ const ProjectDescriptionDetail = () => {
     const isTeamInfoLoading = useSelector(isTeamInfoLoadingSelector);
 
     return (
-        <div>
+        <div className={styles.title}>
             {isTeamInfoLoading ? (
                 <LinearProgress data-testid="project-description-linear-progress" />
             ) : (
                 <>
-                    <Typography variant="h2" gutterBottom>
-                        Project Description
+                    <Typography variant="h2" className={styles.heading}>
+                        Project description
                     </Typography>
                     <Paper className={styles.projectDescriptionDetail}>
                         <Typography variant="body1">{projectDescription}</Typography>

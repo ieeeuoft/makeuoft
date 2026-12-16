@@ -1,0 +1,14 @@
+.alert {
+    width: 100%;
+    margin: 0 0 12px;
+
+    // A title-only banner shouldn't keep the gap meant for body text.
+    :global(.MuiAlertTitle-root:last-child) {
+        margin-bottom: 0;
+    }
+}
+
+.list {
+    margin: 0;
+    padding-left: 20px;
+}

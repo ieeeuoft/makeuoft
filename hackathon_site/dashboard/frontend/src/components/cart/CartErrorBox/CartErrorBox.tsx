@@ -5,12 +5,12 @@ import {
     errorSelector,
     subtotalCreditsSelector,
 } from "slices/hardware/cartSlice";
-import Grid from "@material-ui/core/Grid";
 import { teamSizeSelector, teamSelector } from "slices/event/teamSlice";
 import { getCreditsUsedSelector } from "slices/order/orderSlice";
 import { maxTeamSize, minTeamSize } from "constants.js";
 import AlertBox from "components/general/AlertBox/AlertBox";
 import { Link } from "@material-ui/core";
+import { Link as RouterLink } from "react-router-dom";
 import DateRestrictionAlert from "components/general/DateRestrictionAlert/DateRestrictionAlert";
 import ProjectDescriptionAlert from "components/teamDetail/ProjectDescription/ProjectDescriptionAlert";
 
@@ -30,50 +30,46 @@ const CartErrorBox = () => {
         : 0;
 
     return (
-        <Grid direction="row" container>
-            <Grid xs={12} sm={12} md={2} item />
-            <Grid xs={12} sm={12} md={8} item>
-                <DateRestrictionAlert />
-                <ProjectDescriptionAlert />
-                {orderSubmissionError && cartQuantity > 0 && (
-                    <AlertBox
-                        error={orderSubmissionError}
-                        type="error"
-                        title="Unable to submit your order because:"
-                    />
-                )}
-                {(teamSizeTooLarge || teamSizeTooSmall) && (
-                    <AlertBox
-                        body={
-                            <>
-                                {`There are too ${errorMessage} people on your team to place an
-                            order. We only allow teams between ${minTeamSize} to ${maxTeamSize} 
-                            people to checkout items. To join or leave a team please
+        <>
+            <DateRestrictionAlert />
+            <ProjectDescriptionAlert />
+            {orderSubmissionError && cartQuantity > 0 && (
+                <AlertBox
+                    error={orderSubmissionError}
+                    type="error"
+                    title="Unable to submit your order because:"
+                />
+            )}
+            {(teamSizeTooLarge || teamSizeTooSmall) && (
+                <AlertBox
+                    body={
+                        <>
+                            {`There are too ${errorMessage} people on your team to place an
+                            order. Teams must have ${minTeamSize} to ${maxTeamSize} people
+                            to check out items. To join or leave a team please
                             go to your `}
-                                <Link href="/" underline="always">
-                                    {"Dashboard"}
-                                </Link>
-                                {` and click the EDIT
-                            button under your team.`}
-                            </>
-                        }
-                        type="warning"
-                        title={`Team Size Too ${errorTitle}!`}
-                    />
-                )}
-                {projectedCredits < 0 && (
-                    <AlertBox
-                        body={
-                            <>
-                                {`You have exceeded your available credits. Please adjust your order.`}
-                            </>
-                        }
-                        type="error"
-                        title="Insufficient Credits"
-                    />
-                )}
-            </Grid>
-        </Grid>
+                            <Link component={RouterLink} to="/" underline="always">
+                                Dashboard
+                            </Link>
+                            {` and select "Edit team" on your team card.`}
+                        </>
+                    }
+                    type="warning"
+                    title={`Team Size Too ${errorTitle}!`}
+                />
+            )}
+            {projectedCredits < 0 && (
+                <AlertBox
+                    body={
+                        <>
+                            {`You have exceeded your available credits. Please adjust your order.`}
+                        </>
+                    }
+                    type="error"
+                    title="Insufficient Credits"
+                />
+            )}
+        </>
     );
 };
 

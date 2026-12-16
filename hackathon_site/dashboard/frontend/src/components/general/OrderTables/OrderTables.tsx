@@ -4,13 +4,6 @@ import Button from "@material-ui/core/Button";
 import React, { ReactElement } from "react";
 import Container from "@material-ui/core/Container";
 import { OrderInTable, OrderStatus, ReturnOrderInTable } from "api/types";
-import Chip from "@material-ui/core/Chip";
-import CheckCircle from "@material-ui/icons/CheckCircle";
-import WatchLater from "@material-ui/icons/WatchLater";
-import Error from "@material-ui/icons/Error";
-import MoneyOff from "@material-ui/icons/MoneyOff";
-import EditIcon from "@material-ui/icons/Edit";
-import UpdateIcon from "@material-ui/icons/Update";
 import {
     Paper,
     Table,
@@ -25,6 +18,11 @@ import { useSelector } from "react-redux";
 import { hardwareSelectors } from "slices/hardware/hardwareSlice";
 import { formatDateTime } from "api/helpers";
 import { userTypeSelector } from "slices/users/userSlice";
+import {
+    OrderStatusChip,
+    OverLimitChip,
+    VisitTechStationChip,
+} from "components/general/StatusChip/StatusChip";
 
 // Extend the props to include an optional "overLimit" boolean.
 export const ChipStatus = ({
@@ -34,51 +32,13 @@ export const ChipStatus = ({
     status: OrderStatus | "Error";
     overLimit?: boolean;
 }) => {
-    switch (status) {
-        case "Ready for Pickup":
-            return (
-                <Chip
-                    icon={<CheckCircle />}
-                    label="Ready for pickup"
-                    className={`${styles.chipGreen} ${styles.chip}`}
-                />
-            );
-        case "Submitted":
-            return (
-                <>
-                    <Chip
-                        icon={<WatchLater />}
-                        label="Submitted"
-                        className={`${styles.chipOrange} ${styles.chip}`}
-                    />
-                    {overLimit && (
-                        <Chip
-                            icon={<MoneyOff />}
-                            label="Over credit limit"
-                            className={`${styles.chipRed} ${styles.chip}`}
-                        />
-                    )}
-                </>
-            );
-        case "In Progress":
-            return (
-                <Chip
-                    icon={<WatchLater />}
-                    label="Being Packed"
-                    className={`${styles.chipBlue} ${styles.chip}`}
-                />
-            );
-        case "Error":
-            return (
-                <Chip
-                    icon={<Error />}
-                    label="Visit the tech station"
-                    className={`${styles.chipRed} ${styles.chip}`}
-                />
-            );
-        default:
-            return null;
-    }
+    if (status === "Error") return <VisitTechStationChip />;
+    return (
+        <span className={styles.chips}>
+            <OrderStatusChip status={status} />
+            {status === "Submitted" && overLimit && <OverLimitChip />}
+        </span>
+    );
 };
 
 interface GeneralOrderTitleProps {
@@ -112,7 +72,6 @@ interface GeneralOrderTableTitleProps {
     orderStatus?: OrderStatus;
     createdTime?: string;
     updatedTime?: string;
-    additionalChipFormatting?: boolean;
     overLimit?: boolean;
 }
 
@@ -121,44 +80,22 @@ export const GeneralOrderTableTitle = ({
     orderStatus,
     createdTime,
     updatedTime,
-    additionalChipFormatting,
     overLimit,
 }: GeneralOrderTableTitleProps) => (
-    <Container className={styles.titleChip} maxWidth={false} disableGutters={true}>
-        <Typography variant="h2" className={styles.titleChipText}>
-            Order #{orderId}
-        </Typography>
-
-        {orderStatus && (
-            <Container
-                className={styles.titleChipSpace}
-                maxWidth={false}
-                disableGutters={true}
-            >
-                <ChipStatus status={orderStatus} overLimit={overLimit} />
-            </Container>
-        )}
-
+    <div className={styles.titleChip}>
+        <div className={styles.titleChipHeading}>
+            <Typography variant="h3" className={styles.titleChipText}>
+                Order #{orderId}
+            </Typography>
+            {orderStatus && <ChipStatus status={orderStatus} overLimit={overLimit} />}
+        </div>
         {createdTime && updatedTime ? (
-            <Container>
-                <Chip
-                    label={[<b>Created at: </b>, formatDateTime(createdTime)]}
-                    icon={<EditIcon />}
-                    className={`${styles.chipPurple} ${styles.chip} ${
-                        additionalChipFormatting ? styles.chipPadding : ""
-                    }`}
-                />
-                {"    "}
-                <Chip
-                    label={[<b>Updated at: </b>, formatDateTime(updatedTime)]}
-                    icon={<UpdateIcon />}
-                    className={`${styles.chipBlue} ${styles.chip} ${
-                        additionalChipFormatting ? styles.chipPadding : ""
-                    }`}
-                />
-            </Container>
+            <p className={styles.titleChipMeta}>
+                <span>Created {formatDateTime(createdTime)}</span>
+                <span>Updated {formatDateTime(updatedTime)}</span>
+            </p>
         ) : null}
-    </Container>
+    </div>
 );
 
 export const GeneralPendingTable = ({
@@ -181,7 +118,7 @@ export const GeneralPendingTable = ({
                 createdTime={pendingOrder.createdTime}
                 updatedTime={pendingOrder.updatedTime}
             />
-            <TableContainer component={Paper} elevation={2} square={true}>
+            <TableContainer component={Paper} elevation={2}>
                 <Table className={styles.table} size="small" aria-label="pending table">
                     <TableHead>
                         <TableRow>
@@ -193,13 +130,13 @@ export const GeneralPendingTable = ({
                                 className={`${styles.width1} ${styles.noWrap}`}
                                 align="right"
                             >
-                                Requested Qty
+                                Requested qty
                             </TableCell>
                             <TableCell
                                 className={`${styles.width1} ${styles.noWrap}`}
                                 align="right"
                             >
-                                Granted Qty
+                                Granted qty
                             </TableCell>
                             {extraColumn?.header}
                             {!extraColumn && (
@@ -273,7 +210,7 @@ export const GeneralReturnTable = ({
 
             {isVisible &&
                 (!orders.length || fetchOrdersError ? (
-                    <Paper elevation={2} className={styles.empty} square={true}>
+                    <Paper elevation={2} className={styles.empty}>
                         {fetchOrdersError
                             ? `Unable to view returned items.`
                             : "Please bring items to the tech table and a tech team member will assist you."}
@@ -304,22 +241,12 @@ export const GeneralReturnTable = ({
                                 <GeneralOrderTableTitle orderId={order.id} />
                                 {/* Only show the credit subtotal if the user is admin */}
                                 {isAdmin && (
-                                    <Typography
-                                        variant="subtitle1"
-                                        color="textPrimary"
-                                        style={{
-                                            textAlign: "right",
-                                        }}
-                                    >
-                                        Total Credits Refunded: 💳{" "}
-                                        {orderRefundedCredits}
-                                    </Typography>
+                                    <p className={styles.creditsNote}>
+                                        Credits refunded{" "}
+                                        <strong>{orderRefundedCredits}</strong>
+                                    </p>
                                 )}
-                                <TableContainer
-                                    component={Paper}
-                                    elevation={2}
-                                    square={true}
-                                >
+                                <TableContainer component={Paper} elevation={2}>
                                     <Table
                                         className={styles.table}
                                         size="small"
@@ -341,7 +268,7 @@ export const GeneralReturnTable = ({
                                                         className={styles.width4}
                                                         align="right"
                                                     >
-                                                        💳 Credits
+                                                        Credits
                                                     </TableCell>
                                                 )}
                                                 <TableCell
@@ -410,10 +337,9 @@ export const GeneralReturnTable = ({
                                                         {isAdmin && (
                                                             <TableCell
                                                                 align="right"
-                                                                style={{
-                                                                    fontWeight: "bold",
-                                                                    color: "#28a745", // Green for refunded credits
-                                                                }}
+                                                                className={
+                                                                    styles.creditsRefunded
+                                                                }
                                                             >
                                                                 {totalCredits}
                                                             </TableCell>
