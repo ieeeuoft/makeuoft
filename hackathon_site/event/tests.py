@@ -305,6 +305,14 @@ class NavbarTestCase(TestCase):
         response = self.client.get(reverse("event:login"))
         self.assertNotContains(response, LOGIN_NAV_LINK)
 
+    def test_no_google_analytics(self):
+        """Universal Analytics stopped in 2023, and it saw activation links"""
+        for view in ("event:index", "event:login"):
+            with self.subTest(view=view):
+                response = self.client.get(reverse(view))
+                self.assertNotContains(response, "googletagmanager")
+                self.assertNotContains(response, "gtag(")
+
 
 class InterestSubmissionViewTestCase(TestCase):
     """Tests for the public MLH interest form on the landing page, which is only

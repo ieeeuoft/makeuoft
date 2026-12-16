@@ -6,10 +6,12 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db.models.query import QuerySet
 from django.forms.models import model_to_dict
+from django.templatetags.static import static
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -653,6 +655,14 @@ class ApplicationAdminTestCase(SetupUserMixin, TestCase):
             reverse("admin:registration_team_changelist"),
             fetch_redirect_response=False,
         )
+
+    def test_charts_load_chart_js_from_this_site(self):
+        """No third-party script runs on a page full of applicants' details"""
+        script = "event/vendor/chartjs-3.8.0/chart.min.js"
+        self.assertIsNotNone(finders.find(script))
+        response = self.client.get(reverse("admin:registration_application_changelist"))
+        self.assertContains(response, static(script))
+        self.assertNotContains(response, "cdn.jsdelivr.net")
 
 
 class MiscRegistrationViewsTestCase(TestCase):
