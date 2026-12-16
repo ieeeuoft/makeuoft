@@ -575,7 +575,7 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         school = re.search(r'<input[^>]*name="school"[^>]*>', response.content.decode())
         self.assertIsNotNone(school)
         self.assertIn('value="Queen&#39;s A&amp;M"', school.group(0))
-        self.assertIn('list="schools"', school.group(0))
+        self.assertIn("data-school-search", school.group(0))
         # Escaped once, not twice
         self.assertNotIn("&amp;#39;", school.group(0))
 

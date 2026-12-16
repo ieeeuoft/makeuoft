@@ -305,7 +305,12 @@ class ApplicationForm(forms.ModelForm):
         ]
         widgets = {
             "school": forms.TextInput(
-                attrs={"list": "schools", "autocomplete": "organization"}
+                attrs={
+                    # Searched by event/js/school-search.js; any school can be typed
+                    "data-school-search": True,
+                    "autocomplete": "organization",
+                    "placeholder": "Start typing to search",
+                }
             ),
             "resume": MaterialFileInput(),
             "free_response_pronouns": forms.Textarea(attrs={"data-length": 200}),

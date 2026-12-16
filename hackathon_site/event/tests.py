@@ -95,10 +95,10 @@ class ProfileSignalTestCase(TestCase):
 
 LOGIN_NAV_LINK = f'<a class="account-link" href="{reverse("event:login")}">Log in</a>'
 APPLICATIONS_CLOSED_HERO = "Applications have closed."
-# The interest form and the datalist the school suggestions are loaded into
+# The interest form and the script that searches its school field
 INTEREST_PANEL = 'id="updates"'
 INTEREST_LINK = 'href="#updates"'
-SCHOOL_LIST = '<datalist id="schools">'
+SCHOOL_LIST = "event/js/school-search.js"
 INTEREST_SUCCESS_MESSAGE = "recorded your interest"
 INTEREST_OPEN_MESSAGE = "Applications for MakeUofT 2027 are now open!"
 INTEREST_CLOSED_MESSAGE = "Your interest registration was not saved because"
@@ -193,7 +193,7 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, 'name="conduct_agree"')
         self.assertContains(response, 'name="logistics_agree"')
         self.assertContains(response, 'name="email_agree"')
-        self.assertContains(response, 'list="schools"')
+        self.assertContains(response, "data-school-search")
 
     @patch("event.views.is_registration_upcoming", return_value=False)
     @patch("event.views.is_registration_open", return_value=False)
@@ -408,7 +408,7 @@ class InterestSubmissionViewTestCase(TestCase):
         school = re.search(r'<input[^>]*name="school"[^>]*>', response.content.decode())
         self.assertIsNotNone(school)
         self.assertIn('value="Queen&#39;s A&amp;M \\"', school.group(0))
-        self.assertIn('list="schools"', school.group(0))
+        self.assertIn("data-school-search", school.group(0))
         # Escaped once, not twice
         self.assertNotIn("&amp;#39;", school.group(0))
 

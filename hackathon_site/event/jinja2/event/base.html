@@ -8,7 +8,7 @@
 
         <link rel="preload" href="{{ static('event/fonts/manrope-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
         <title>{% block title %}{{ hackathon_name }} 2027{% endblock %}</title>
-        <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/styles.css') }}?v=2027-consistency" />
+        <link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/styles.css') }}?v=2027-school-search" />
 
         <!-- Favicon -->
         <link rel="icon" type="image/png" sizes="32x32" href="{{ static('event/images/favicon/favicon-32x32.png') }}">
@@ -62,7 +62,7 @@
         {% block footer %}
         {% include "event/footer.html" %}
         {% endblock %}
-        <script src="{{ static('event/js/main.js') }}?v=2027-consistency"></script>
+        <script src="{{ static('event/js/main.js') }}?v=2027-school-search"></script>
         {% if request.user.is_staff %}
         <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
         {% endif %}

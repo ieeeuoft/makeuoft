@@ -12,7 +12,7 @@
             {% endif %}
         {% endif %}
         {{ field }}
-        {% if field.name == 'school' %}<datalist id="schools"></datalist>{% endif %}
+        {% if field.name == 'school' %}<script src="{{ static('event/js/school-search.js') }}?v=2027-school-search" defer></script>{% endif %}
         {% if show_help_text %}
             <span class="helper-text">{{ field.help_text|safe }}</span>
         {% endif %}
