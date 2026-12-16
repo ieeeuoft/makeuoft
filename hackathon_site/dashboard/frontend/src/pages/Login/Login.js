@@ -14,7 +14,7 @@ export const LoginPage = () => {
             <Container maxWidth="sm">
                 <Paper className={styles.paper} elevation={3}>
                     <Typography className={styles.title} variant="h1">
-                        LOGIN
+                        Login
                     </Typography>
                     <LoginForm />
                 </Paper>

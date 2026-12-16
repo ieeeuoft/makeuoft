@@ -30,11 +30,9 @@
 
 {% block form_bottom %}
 <div class="col s12 loginLink">
-    <i class="material-icons primaryText">exit_to_app</i>
     <a href="{{ url("event:login") }}" class="primaryText hoverLink">Back to Login</a>
 </div>
-<br />
 <div class="center col s12 ">
-    Something wrong? <a href="#" class="primaryText hoverLink">Contact us</a>.
+    Something wrong? <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">Contact us</a>.
 </div>
 {% endblock %}

@@ -1,7 +1,25 @@
-// Sponsors data configuration
-// Easy to extend - just add more objects to this array
-// Note: Logo paths should be relative to the static files directory
-// The static URL prefix will be set from the template
+// Sponsors data configuration: the single list the landing page's sponsor board
+// (sponsors-board.js) reads. Order = left to right along the breadboard; each sponsor
+// becomes a DIP chip that links to its website (opens in a new tab). Two empty
+// "open socket" chips that point to the sponsorship email are always added at the end.
+//
+// Fields:
+//   name     (required) Company name, used for the link label and as a fallback if
+//            the logo is missing or fails to load.
+//   logo     Path relative to the static files directory (the static URL prefix is
+//            set from the template), or an absolute URL. Use a tightly cropped,
+//            transparent PNG or SVG: the logo is fitted to the chip face.
+//   website  Where the chip links to.
+// Optional:
+//   pins     Pins per side of the chip (default 16, i.e. a DIP-32; allowed 4-30).
+//            Bigger chips are longer, so the board (and the scroll) gets longer.
+//   etch     How the logo is printed on the black chip:
+//              (omitted)     etched in light grey; light/white areas of the logo are
+//                            left unprinted (works for dark, coloured or
+//                            white-background logos)
+//              "silhouette"  the logo's whole shape etched in grey (use for
+//                            white/light logos on a transparent background)
+//              false         printed in the logo's own colours
 window.SPONSORS_DATA = [
     {
         name: "Qualcomm",

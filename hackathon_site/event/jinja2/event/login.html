@@ -5,7 +5,7 @@
 
 {% block nav_logout_login_links %}{% endblock %}
 
-{% block form_img %}<object type="image/svg+xml" data="{{ static('event/images/login.svg') }}"></object>{% endblock %}
+{% block form_img %}<img alt="" src="{{ static('event/images/login.svg') }}">{% endblock %}
 
 {% set form_action=url("event:login") %}
 
@@ -18,7 +18,7 @@
     <input
         id="{{ form.username.id_for_label }}"
         name="username"
-        type="email"
+        type="email" autocomplete="username" required
         class="{% if form.username.errors %}invalid{% endif %}"
         value="{{ form.username.value() or ""}}"
     >
@@ -36,7 +36,7 @@
     <input
         id="{{ form.password.id_for_label }}"
         name="password"
-        type="password"
+        type="password" autocomplete="current-password" required
         class="{% if form.password.errors %}invalid{% endif %}"
     >
     <label for="{{ form.password.id_for_label }}">Password</label>
@@ -65,12 +65,10 @@
 
 {% block form_bottom %}
 <div class="row col s12 rowMarginPadding">
+    {% if is_registration_open() %}
+    <div class="loginLink"><a href="{{ url('registration:signup') }}">Create account</a></div>
+    {% endif %}
     <div class="col m6 s12 loginLink">
-        <i class="material-icons primaryText">person_add</i>
-        <a href="{{ url("registration:signup") }}" class="primaryText hoverLink">Create Account</a>
-    </div>
-    <div class="col m6 s12 loginLink">
-        <i class="material-icons primaryText">lock_open</i>
         <a href="{{ url("event:reset_password") }}" class="primaryText hoverLink">Forgot Password</a>
     </div>
 </div>

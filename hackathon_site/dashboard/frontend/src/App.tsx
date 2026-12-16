@@ -45,7 +45,20 @@ export const makePalette = (): Palette => {
 };
 
 const theme = createTheme({
-    palette: makePalette(),
+    palette: {
+        ...makePalette(),
+        text: { primary: "#0d2851", secondary: "#48617d" },
+    },
+    typography: {
+        fontFamily: "Manrope, Arial, sans-serif",
+        h1: { fontWeight: 800, letterSpacing: "-0.045em" },
+        h6: { fontWeight: 800, letterSpacing: "-0.03em" },
+        button: { textTransform: "none", fontWeight: 800 },
+    },
+    shape: { borderRadius: 10 },
+    props: {
+        MuiButton: { disableElevation: true },
+    },
 });
 
 const persistor = persistStore(store);

@@ -1,572 +1,226 @@
 {% extends "event/base.html" %}
 {% from "event/form_macros.html" import render_field, render_checkbox_field %}
 
-{% block nav_background_color %}{% endblock %}
-
-{% block body_class %}landing-page-loading{% endblock %}
-
-{% block page_loader %}
-<div class="landingPageLoader" role="status" aria-label="Loading MakeUofT 2027">
-    <span class="landingPageLoader-icon" aria-hidden="true"></span>
-</div>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        window.setTimeout(function () {
-            document.body.classList.remove("landing-page-loading");
-        }, 0);
-    });
-</script>
-{% endblock %}
-
+{% block body_class %}home{% endblock %}
 {% block head_extends %}
-{% include "event/lcd_styles.html" %}
-<script defer src="{{ static('event/scripts/lcd-typewriter.js') }}"></script>
-<script defer src="{{ static('event/scripts/lcd-glow.js') }}"></script>
-<script>
-    const registrationOpenDate = {% if registration_open_date is not none %}new Date("{{ localtime(registration_open_date)|strftime('%b %-d, %Y, %H:%M:%S') }}"){% else %}null{% endif %};
-    const registrationCloseDate = new Date("{{ localtime(registration_close_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
-    const eventStartDate = new Date("{{ localtime(event_start_date)|strftime('%b %-d, %Y, %H:%M:%S') }}");
-</script>
-{% include "event/faq_styles.html" %}
-<!-- Select2 CSS (MLH interest form) -->
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/css/select2.min.css" rel="stylesheet"/>
-<link rel="stylesheet" type="text/css" href="{{ static('event/styles/css/select2.css') }}"/>
-<style>
-    /* Fade each section's text colour in step with the wrapper's 0.3s background
-       fade, so the text never momentarily mismatches its background (e.g. white
-       text appearing before the blue background has finished fading in). */
-    .colorScroll {
-        transition: color 0.3s ease-out;
-    }
-    /* Interest form collapsible: centre the title + arrow and flip the arrow when open. */
-    #interest .collapsible-header {
-        justify-content: center;
-        align-items: center;
-        cursor: pointer;
-    }
-    #interest .interest-title {
-        margin: 0.5rem 0;
-    }
-    #interest .interest-toggle {
-        font-size: 1.4rem;
-        font-weight: 600;
-    }
-    #interest .interest-arrow {
-        margin-left: 0.5rem;
-        transition: transform 0.2s ease;
-    }
-    #interest .active .interest-arrow {
-        transform: rotate(180deg);
-    }
-</style>
+<meta name="description" content="Join MakeUofT, Canada’s largest makeathon, at the University of Toronto on February 13–14, 2027. Build a hardware project with a team of students and industry mentors.">
 {% endblock %}
-
 {% block nav_links %}
-    <li><a href="#about">About</a></li>
-    <li><a href="#schedule">Schedule</a></li>
-    <li><a href="#faq">FAQ</a></li>
-    <li><a href="#sponsors">Sponsors</a></li>
-    <li><a href="#contact">Contact</a></li>
+    {% for id, name in [('about','About'), ('schedule','Schedule'), ('faq','FAQ'), ('sponsors','Sponsors'), ('contact','Contact')] %}
+        <li><a href="#{{ id }}">{{ name }}</a></li>
+    {% endfor %}
     {% if request.user.is_authenticated %}
-        <li><a href="{{ url("event:dashboard") }}">Dashboard</a></li>
+        <li><a href="{{ url('event:dashboard') }}">Dashboard</a></li>
     {% endif %}
+{% endblock %}
+{% block badge %}
+<a id="mlh-trust-badge" href="https://mlh.io/seasons/2027/events" target="_blank" rel="noopener">
+    <img src="{{ static('event/images/mlh-2027.svg') }}" alt="Major League Hacking 2027 Hackathon Season">
+</a>
 {% endblock %}
 
 {% block body %}
-<!-- MLH Badge -->
-<a id="mlh-trust-badge" style="display:block;max-width:100px;min-width:60px;position:fixed;right:50px;top:0;width:10%;z-index:10000" href="https://mlh.io/seasons/2027/events" target="_blank"><img src="https://s3.amazonaws.com/logged-assets/trust-badge/2027/mlh-trust-badge-2027-white.svg" alt="Major League Hacking 2027 Hackathon Season" style="width:100%"></a>
-<div class="wrapper">
-    <div class="landingBackground">
-        <img class="hero-chip" src="{{ static('event/images/hero-chip.svg') }}" alt="" aria-hidden="true" />
-        <div class="container">
-            <div class="section row" id="landing">
-                <div class="col container s12 m12 l7">
-                    <h1 class="row header">MakeUofT <span>2027</span></h1>
-                    <div class="row">
-                        <h4 class="header s12">Canada's Largest Makeathon</h4>
-                    </div>
-                    <div class="row">
-                        <h5>University of Toronto</h5>
-                        <h5>
-                            February 13 - 14, 2027
-                        </h5>
-                        <button
-                            class="btn-small waves-effect waves-light colorBtn mlhCodeOfConductBtn"
-                            onclick="window.open('https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md', '_blank')">
-                            View MLH Code of Conduct
-                        </button>
-                    </div>
-                    <div class="row">
-                        {% if request.user.is_authenticated %}
-                            {% if application is none and is_registration_open() %}
-                                <a href="{{ url("registration:application") }}" class="btn-large waves-effect waves-light colorBtn">Continue Application</a>
-                            {% else %}
-                                <a href="{{ url("event:dashboard") }}" class="btn-large waves-effect waves-light colorBtn">Go to Dashboard</a>
-                            {% endif %}
-                        {% elif is_registration_open() %}
-                            <a href="{{ url("registration:signup") }}" class="btn-large waves-effect waves-light colorBtn">Apply</a>
-                        {% endif %}
-                    </div>
-                </div>
+{% set open = is_registration_open() %}
+{% set upcoming = not open and not registration_ended %}
+<section class="hero" id="welcome">
+    <div class="wrap hero-inner">
+        <div class="intro">
+            <p class="eyebrow">IEEE UofT presents</p>
+            <h1>MakeUofT <span>2027<svg aria-hidden="true" viewBox="0 0 260 24"><path d="M5 19Q106 -1 255 10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="9"/></svg></span></h1>
+            <p class="tagline">Canada’s largest makeathon</p>
+            <div class="event-info">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M8 15h2m4 0h2"/></svg>February 13–14, 2027</span>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>University of Toronto</span>
             </div>
-        </div>
-        <div class="lcd-definition" role="group" aria-label="Makeathon definition">
-            <div class="lcd-glow" aria-hidden="true"></div>
-            <svg class="lcd-wires" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
-                <g fill="none" stroke="#c5b94d" stroke-width="2">
-                    <path d="M0 109 H170 L300 20" />
-                    <path d="M0 174 H300" />
-                    <path d="M0 237 H300" />
-                    <path d="M0 301 H170 L300 390" />
-                </g>
-            </svg>
-            <div class="lcd-board">
-                <img class="lcd-art" src="{{ static('event/images/lcd.png') }}" alt="MAKE A THON" />
-                <p class="lcd-text" data-lcd-typewriter>a hackathon where hardware-based projects are manifested.</p>
+            <div class="actions">
+                {% if request.user.is_authenticated %}
+                    {% if application is none and open %}
+                        <a class="colorBtn" href="{{ url('registration:application') }}">Continue Application</a>
+                    {% else %}
+                        <a class="colorBtn" href="{{ url('event:dashboard') }}">Go to Dashboard</a>
+                    {% endif %}
+                {% elif open %}
+                    <a href="{{ url('registration:signup') }}" class="btn-small waves-effect waves-light colorBtn">Apply</a>
+                {% elif upcoming %}
+                    <a class="colorBtn" href="#updates">Get notified</a>
+                {% else %}
+                    <a class="colorBtn" href="{{ url('event:login') }}">Applicant login</a>
+                {% endif %}
+                <a href="#about" class="learn">Learn more <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a>
             </div>
+            {% if not request.user.is_authenticated %}
+                <p class="availability">
+                    {% if open %}Apply by {{ localtime(registration_close_date)|strftime('%B %-d, %Y') }}.
+                    {% elif upcoming %}Applications open {% if registration_open_date %}{{ localtime(registration_open_date)|strftime('%B %-d') }}{% else %}soon{% endif %}.
+                    {% else %}Applications have closed.{% endif %}
+                </p>
+            {% endif %}
         </div>
+        {% include "event/maker-board.html" %}
+        <button class="motion-toggle" type="button" hidden aria-label="Pause animations" title="Pause animations">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M6 4h4v16H6zm8 0h4v16h-4z"/><path class="play" d="M6 3v18l15-9z"/></svg>
+        </button>
     </div>
-    <br />
+</section>
 
-    {% if not is_registration_open() %}
-    <div class="container colorScroll" data-background-color="#f2f4f1">
-        <div class="section scrollspy" id="interest">
-            {% set msgs = get_messages(request) %}
-            {# Open the panel automatically when there's feedback to show. #}
-            {% set open_form = form.errors or msgs %}
-            <div class="row">
-                <div class="col s12 center">
-                    <h3 class="center interest-title">Register Your Interest</h3>
-                    <p class="center">
-                        MakeUofT 2027 is on its way! Leave your info below and we'll email you as soon as applications open.
-                    </p>
-                </div>
-                <div class="col s12">
-                    <ul class="collapsible expandable">
-                        <li {% if open_form %}class="active"{% endif %}>
-                            <div class="collapsible-header">
-                                <span class="interest-toggle">Sign up for updates</span>
-                                <i class="material-icons interest-arrow">expand_more</i>
-                            </div>
-                            <div class="collapsible-body">
-                                {% if msgs %}
-                                    {% for message in msgs %}
-                                        <p class="center primaryText">{{ message }}</p>
-                                    {% endfor %}
-                                {% endif %}
-
-                                <form action="{{ url('event:index') }}" method="post">
-                                    {{ csrf_input }}
-                                    <div class="row">
-                                        {% if form.non_field_errors() %}
-                                            <div class="col s12">
-                                                {% for error in form.non_field_errors() %}
-                                                    <span class="formError">{{ error }}</span>
-                                                {% endfor %}
-                                            </div>
-                                        {% endif %}
-
-                                        {{ render_field(form.first_name, size="s12 m6") }}
-                                        {{ render_field(form.last_name, size="s12 m6") }}
-                                        {{ render_field(form.email, size="s12 m6") }}
-                                        {{ render_field(form.phone_number, size="s12 m6") }}
-                                        {{ render_field(form.age, size="s12 m6 select2-wrapper") }}
-                                        {{ render_field(form.study_level, show_help_text_as_label=True, size="s12 m6 select2-wrapper") }}
-                                        {{ render_field(form.school, size="s12 m6 select2-wrapper") }}
-                                        {{ render_field(form.country, size="s12 m6 select2-wrapper") }}
-
-                                        <div class="col s12">
-                                            <p>We are currently in the process of partnering with MLH. The following 3 checkboxes are for this partnership. If we do not end up partnering with MLH, your information will not be shared.</p>
-                                            <br/>
-                                        </div>
-
-                                        {{ render_checkbox_field(form.conduct_agree) }}
-                                        {{ render_checkbox_field(form.logistics_agree) }}
-                                        {{ render_checkbox_field(form.email_agree) }}
-
-                                        <div class="input-field col s12 center">
-                                            <button type="submit" class="btn-small waves-effect waves-light colorBtn">Submit</button>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </li>
-                    </ul>
-                </div>
+<div class="overview">
+    {% if upcoming %}
+        {% set msgs = get_messages(request) %}
+        <details class="wrap signup-panel" id="updates" {% if form.errors or msgs %}open data-feedback{% endif %}>
+            <summary><span>Register Your Interest</span><span class="faq-arrow"></span></summary>
+            <div class="interest-body">
+                {% for message in msgs %}<p class="banner bannersuccess" role="status">{{ message }}</p>{% endfor %}
+                {% if not msgs or form.errors %}
+                <p>We’ll email you when applications open. Fields marked with an asterisk are required.</p>
+                <form action="{{ url('event:index') }}#updates" method="post">
+                    {{ csrf_input }}
+                    {% for error in form.non_field_errors() %}<p class="formError">{{ error }}</p>{% endfor %}
+                    <div class="fields">
+                        {% for field in [form.first_name, form.last_name, form.email, form.phone_number, form.age, form.study_level, form.school, form.country] %}
+                            {{ render_field(field, size="m6", show_help_text_as_label=field.name=='study_level') }}
+                        {% endfor %}
+                        <p>We’re working on a partnership with MLH. If it doesn’t go ahead, we won’t share your information with MLH.</p>
+                        {{ render_checkbox_field(form.conduct_agree) }}
+                        {{ render_checkbox_field(form.logistics_agree) }}
+                        {{ render_checkbox_field(form.email_agree) }}
+                    </div>
+                    <button type="submit" class="colorBtn">Sign up for updates</button>
+                </form>
+                {% endif %}
             </div>
-        </div>
-    </div>
+        </details>
     {% endif %}
 
-    <div class="container colorScroll" data-background-color="#f2f4f1">
-        <div class="section scrollspy" id="about">
-            <div class="row">
-                <div class="col m12 l7" id="aboutText">
-                    <h3 class="center">About us</h3>
-
-                    <p class="center">
-                        Join us at MakeUofT to transform your ideas into reality! This year (2027), the themes for MakeUofT are: TBD!
-                    </p>
-                    <p class="center">
-                        Our in-person makeathon is designed for everyone to participate, from beginners to experts. To help facilitate your learning experience, we will have mentors available throughout the event to assist you! You will also be able to interact with some of the top companies in the industry through our networking booths.
-                    </p>
-                </div>
-
-               <div class="col m12 l5 flexColCenter" id="countdown">
-                    <h3 class="center" id="countdownTitle"></h3>
-                    <div class="countdown">
-                        <div class="col countdownNum">
-                            <div class="countdownWhiteLine"></div>
-                            <p id="day1"></p>
-                        </div>
-                        <div class="col countdownNum">
-                            <div class="countdownWhiteLine"></div>
-                            <p id="day2"></p>
-                        </div>
-                        <div class="col countdownNum">
-                            <div class="countdownWhiteLine"></div>
-                            <p id="day3"></p>
-                        </div>
-                    </div>
-                    <div class="col center countdownDays" id="countdownUnit">Days</div>
+    <section id="about" class="wrap block duo">
+        <div>
+            <p class="eyebrow">About MakeUofT</p>
+            <h2>What’s a makeathon?</h2>
+            <p>Take a hackathon and add hardware. In one weekend, you and your team will wire up circuits, write code and demo a working prototype.</p>
+            <p>Never picked up a soldering iron? Start here. Borrow hardware, get help from mentors and meet engineers at our networking booths.</p>
+        </div>
+        <div class="lcd-definition">
+            <svg class="lcd-wires" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                <path id="lcd-traces" d="M0 109H170L272 20M0 174H272M0 237H272M0 301H170L272 380"/>
+                <use href="#lcd-traces"/>
+                {% for y in [20, 174, 237, 380] %}
+                    <circle cx="272" cy="{{ y }}" r="8" fill="#ffbf3e"/>
+                {% endfor %}
+            </svg>
+            <div class="lcd-board">
+                <div class="lcd-screen">
+                    <strong>MAKE·A·THON</strong>
+                    <small>/ˈmeɪkəθɒn/ &nbsp; noun</small>
+                    <p data-lcd-typewriter>A hackathon where code meets hardware.</p>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
+    {% include "event/stats-component.html" %}
 
-    <div class="container colorScroll" data-background-color="#1f3a2d">
-        <div class="section scrollspy" id="schedule">
-            <div class="row schedule">
-                <div class="m12 center">
-                    <h3 class="center">Schedule (2027)</h3>
-                </div>
+    <div class="pcb-edge" aria-hidden="true"></div>
+</div>
 
-                <div class="m12 center">
-                    <h4 class="center">TBD</h4>
-                </div>
-                <!-- <div class="col s12 m6 l6">
-                    <h4 class="white-text" style="text-align:center; flex-grow:1;">
-                            Saturday
-                    </h4>
-
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">8:30AM</p>
-                        <p>Participant Registration</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">10AM</p>
-                        <p>Hacking Begins!</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">10AM</p>
-                        <p>Hardware Component Distribution</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">12PM</p>
-                        <p>Lunch</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">6PM</p>
-                        <p>3D printing submissions close</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">6PM</p>
-                        <p>Dinner</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">8PM</p>
-                        <p>Hardware room closes for Saturday (Orders after 8 PM can be picked up 7 AM on Sunday)</p>
-                    </div>
-                </div> -->
-
-                <!-- <div class="col s12 m6 l6">
-                    <h4 class="white-text" style="text-align:center; flex-grow:1;">
-                            Sunday
-                    </h4>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">7AM</p>
-                        <p>Hardware room opens for Sunday</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">8AM</p>
-                        <p>Breakfast</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">9AM</p>
-                        <p>Hardware room closes for Sunday</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">10AM</p>
-                        <p>Hacking Ends!</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">11AM</p>
-                        <p>Lunch</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">12PM</p>
-                        <p>Judging Begins</p>
-                    </div>
-                    <div class="scheduleRow">
-                        <p class="scheduleTime">3PM</p>
-                        <p>Closing Ceremony</p>
-                    </div>
-                </div> -->
-
-
-            </div>
-            <!-- <div class="m12 center">
-                <a href="https://docs.google.com/document/d/1Ui_ymFZ0fvkTWReaLKW9xdoBdV8rvJ56uL9ls9XOkmk/edit?usp=sharing" class="btn-large waves-effect waves-light colorBtn" rel="noopener" target="_blank">Full schedule</a>
-            </div> -->
+<div class="weekend">
+    <section id="schedule" class="wrap block duo">
+        <div>
+            <p class="eyebrow">February 13–14, 2027</p>
+            <h2>Weekend schedule</h2>
+            <p>Join us in person at the Myhal Centre for Engineering Innovation &amp; Entrepreneurship, University of Toronto, St. George campus.</p>
+            <p>We’ll post the full schedule here closer to the event.</p>
+            <a class="learn" href="https://maps.google.com/?q=Myhal+Centre+University+of+Toronto" target="_blank" rel="noopener">View on map ↗</a>
         </div>
-    </div>
-    <br /><br /><br />
+        <div class="countdown">
+            <h3>MakeUofT 2027</h3>
+            <div class="timer" data-start="2027-02-13T00:00:00-05:00" hidden>
+                {% for unit in ['Days','Hours','Minutes','Seconds'] %}
+                <div>
+                    <strong class="flip-display" aria-hidden="true"></strong>
+                    <span class="sr-only">00</span>{{ unit }}
+                </div>
+                {% endfor %}
+            </div>
+            <p>Saturday, February 13 – Sunday, February 14</p>
+        </div>
+    </section>
 
-    <div class="container colorScroll" data-background-color="#141617">
-        <section class="section scrollspy faq-panel" id="faq" aria-labelledby="faq-title">
-            <div class="faq-binary" aria-hidden="true"></div>
-            <h3 class="center" id="faq-title">FAQ</h3>
+    <section id="faq" class="faq-panel block" aria-labelledby="faq-title">
+        <div class="wrap">
+            <p class="eyebrow">FAQ</p>
+            <h2 id="faq-title">Frequently asked questions</h2>
+            {% macro question(title) %}
+                <details class="faq-card">
+                    <summary>{{ title }}<span class="faq-arrow" aria-hidden="true"></span></summary>
+                    <div class="faq-answer">{{ caller() }}</div>
+                </details>
+            {% endmacro %}
             <div class="faq-grid">
                 <div class="faq-column">
-                    <details class="faq-card">
-                        <summary>
-                            <span>What is a makeathon?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            A makeathon is like a hackathon but more hands-on. It involves the integration of hardware and software to build a working device that could be used in any application from gaming to solving a real life problem! As such, we require all participants to build some sort of physical device that is at the very least electrically powered or computer programmed.
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>What if I have no experience? Can I still come?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            Yes! MakeUofT is for everyone, from beginners to veterans. You will have the opportunity to learn technical skills from industry mentors. Also, if you ever get stuck on your project just ask one of the mentors!
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>Will we receive hardware for the project?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            Yes! Once you are accepted, each team will be able to select and sign out a wide range of hardware on our Hardware Signout Site <a href="https://hardware.makeuoft.ca" target="_blank">hardware.makeuoft.ca</a>. The site opens for ordering on the first day of the hackathon, you must be in a team of 2 to 4 to order from our inventory.
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>How do I apply with a team?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            You only need to fill out your individual application, receive an acceptance, and form a team with other accepted hackers. Teams are not required in advance; you're welcome to form a team with other hackers on the first day of the event! When you demo, you will provide the names of all of your team members.
-                        </div>
-                    </details>
+                    {% call question('Who can apply?') %}MakeUofT welcomes post-secondary students of all experience levels. You must be at least 17 to participate.{% endcall %}
+                    {% call question('Do I need hardware experience?') %}No. Mentors can teach you new skills and help you troubleshoot throughout the weekend.{% endcall %}
+                    {% call question('How do I get hardware?') %}Accepted participants can borrow components through our <a href="{{ hss_url }}">hardware sign-out site</a>. You’ll need a team of two to four to order hardware.{% endcall %}
+                    {% call question('Where is MakeUofT held?') %}The makeathon is fully in person at the Myhal Centre on the University of Toronto’s St. George campus.{% endcall %}
                 </div>
                 <div class="faq-column">
-                    <details class="faq-card">
-                        <summary>
-                            <span>Who can apply? When is the deadline to apply?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            We're welcoming any students pursuing post-secondary education! Applications will open later this year. Acceptances will be internally decided on a rolling basis, so apply early to maximize your chances of getting accepted!
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>What size of team is allowed?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            Feel free to make a team with 2 to 4 members, including yourself.
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>When can I expect to hear back?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            Acceptances will be sent out on a rolling basis, so apply early!
-                        </div>
-                    </details>
-                    <details class="faq-card">
-                        <summary>
-                            <span>Is the makeathon in-person?</span>
-                            <span class="faq-arrow" aria-hidden="true"></span>
-                        </summary>
-                        <div class="faq-answer">
-                            This year (2027), MakeUofT will be fully in person. The event will be hosted at the University of Toronto St.George Campus in Myhal Centre for Engineering Innovation and Entrepreneurship (MY).
-                        </div>
-                    </details>
+                    {% call question('When can I apply?') %}
+                        {% if open %}Applications are open until {{ localtime(registration_close_date)|strftime('%B %-d, %Y') }}. We review applications on a rolling basis, so apply early.
+                        {% elif upcoming %}<a href="#updates">Sign up for updates</a> and we’ll email you when applications open.
+                        {% else %}Applications for 2027 have closed.{% endif %}
+                    {% endcall %}
+                    {% call question('Can I apply without a team?') %}Yes. Submit your own application. You can meet teammates on the first day. {% if using_teams %}If you already know who you want to work with, share your team code after applying.{% endif %}{% endcall %}
+                    {% call question('How big can my team be?') %}Teams have two to four members, including you. You’ll provide everyone’s name when you demo your project.{% endcall %}
+                    {% call question('When will I hear back?') %}Decisions go out by email on a rolling basis. You can also <a href="{{ url('event:dashboard') }}">check your dashboard</a> for updates.{% endcall %}
                 </div>
             </div>
-        </section>
-    </div>
-    <br /><br /><br />
-
-    {% include "event/stats-component.html" %}
-    <br /><br /><br />
-
-    <div class="container section colorScroll" data-background-color="#1f3a2d">
-        <div class="s12 m8 flexColCenter">
-            <h3 class="center">Check out our previous Hacks!</h3>
-            <iframe class="video center" src="https://www.youtube.com/embed/KPeTfGlh9DE" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
-        <br /><br />
-    </div>
-    <br /><br /><br />
+    </section>
 
-    <div class="carousel">
-        <!-- IMAGES MUST ALL BE THE SAME SIZE -->
-        <a class="carousel-item" ><img src="https://i.imgur.com/u9JEte7.jpg" alt="2020-image-1"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/Y95LgjJ.jpg" alt="2020-image-2"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/gkTya6z.jpg" alt="2020-image-3"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/sV9kcJ0.jpg" alt="2020-image-4"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/OphvNr1.jpg" alt="2020-image-5"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/2l2xp7E.jpg" alt="2020-image-6"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/jzCFrUA.jpg" alt="2020-image-7"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/cchUGUe.jpg" alt="2020-image-8"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/TbeTufj.jpg" alt="2020-image-9"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/B4vfSWL.jpg" alt="2020-image-10"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/iBbFyns.jpg" alt="2020-image-11"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/pv6NmC4.jpg" alt="2020-image-12"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/HjNbGhK.jpg" alt="2020-image-13"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/U33ZyB2.jpg" alt="2020-image-14"/></a>
-        <a class="carousel-item" ><img src="https://i.imgur.com/Ig49uvq.jpg" alt="2020-image-15"/></a>å
-    </div>
-</div>
-<br /><br />
-
-<div class="container sponsorsBand">
-    <div class="section scrollspy" id="sponsors">
-        <div class="row">
-            <h3 class="center">Sponsors</h3>
-            <div id="sponsors-react-container"></div>
-            <p class="center">
-                If you would like to sponsor us, feel free to reach out:
-                <a href="mailto:{{ contact_email }}" class="hoverLink">{{ contact_email }}</a>
-            </p>
-        </div>
-    </div>
+    <div class="sunrise" aria-hidden="true"></div>
 </div>
 
-<footer class="page-footer contactFooter">
-    <div class="container scrollspy" id="contact">
-        <h3 class="row center">Contact Us</h3>
-
-        <div class="row center contactBtns">
-            <a href="mailto:{{ contact_email }}" class="waves-effect waves-light" rel="noopener" target="_blank"><img src="{{ static('event/images/social/email.svg') }}" alt="Email" /></a>
-            <a href="https://www.ieee.utoronto.ca" class="waves-effect waves-light" rel="noopener" target="_blank"><img src="{{ static('event/images/social/website.svg') }}" alt="ieee.utoronto.ca" /></a>
-            <a href="https://www.facebook.com/makeuoft" class="waves-effect waves-light" rel="noopener" target="_blank"><img src="{{ static('event/images/social/facebook.svg') }}" alt="Facebook" /></a>
-            <a href="https://www.instagram.com/ieee_uoft" class="waves-effect waves-light" rel="noopener" target="_blank"><img src="{{ static('event/images/social/instagram.svg') }}" alt="Instagram"/></a>
+<section class="showcase" id="highlights">
+    <div class="wrap block">
+        <p class="eyebrow">From the archives</p>
+        <h2>Inside MakeUofT</h2>
+        <div class="media-grid">
+            <a class="video-cover" href="https://www.youtube.com/watch?v=KPeTfGlh9DE">
+                <img loading="lazy" src="{{ static('event/images/gallery/TbeTufj.webp') }}" alt="">
+                <span>▶ &nbsp; Watch highlights</span>
+            </a>
+            <div class="gallery" role="group" aria-label="Event photos" aria-live="polite">
+                {% include "event/photos.html" %}
+                <button type="button" aria-label="Previous photo">←</button>
+                <button type="button" aria-label="Next photo">→</button>
+            </div>
         </div>
-
-        <p class="center">Need a platform for your hackathon? We're <a class="hoverLink" href="https://github.com/ieeeuoft/hackathon-template/" rel="noopener" target="_blank">open source</a>!</p>
     </div>
-    <div class="footer-copyright center">
-        <div class="container">
-            Copyright © {% if localtime(event_end_date).year > 2020 %}2020 -{% endif %}
-            {{ localtime(event_end_date).strftime("%Y") }} IEEE University of Toronto Student Branch
+</section>
+
+{% include "event/sponsors-board.html" %}
+
+<footer id="contact">
+    <div class="wrap">
+        <div class="footer-main">
+            <div>
+                <p class="eyebrow">Contact us</p>
+                <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+            </div>
+            <div class="socials">
+                <a href="https://www.ieee.utoronto.ca">IEEE UofT</a>
+                <a href="https://www.instagram.com/ieee_uoft">Instagram</a>
+                <a href="https://www.facebook.com/makeuoft">Facebook</a>
+            </div>
+        </div>
+        <div class="credits">
+            <span>© 2020–2027 IEEE University of Toronto Student Branch</span>
+            <a href="https://github.com/MLH/mlh-policies/blob/main/code-of-conduct.md">MLH Code of Conduct</a>
+            <a href="https://github.com/ieeeuoft/hackathon-template/">Open source</a>
         </div>
     </div>
 </footer>
 {% endblock %}
 
 {% block scripts %}
-<!-- React and ReactDOM from CDN -->
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<!-- Sponsors configuration -->
-<script>
-    window.STATIC_URL = "{{ static('') }}";
-</script>
-<script src="{{ static('event/js/sponsors-data.js') }}"></script>
-<script src="{{ static('event/js/sponsors-component.js') }}"></script>
-<script src="{{ static('event/js/landing.js') }}?v=faq-slide-13"></script>
-<script src="{{ static('event/js/stats-component.js') }}"></script>
-
-<!-- Select2 JS for the MLH interest form -->
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-beta.1/dist/js/select2.min.js"></script>
-<script>
-    $(document).ready(function () {
-        const selects = $("#interest select");
-        // width:'100%' so Select2 sizes from CSS, not the (initially hidden,
-        // zero-width) collapsible body it lives in.
-        selects.not(".select2-school-select").select2({width: "100%"});
-        $(".select2-school-select").select2({tags: true, width: "100%"});  // Allow custom school options
-
-        // Properly style any pre-filled selects
-        $.each(selects, (i, e) => {
-            if (e.value) {
-                $(e).siblings("label").addClass("label-active");
-            }
-        });
-
-        selects.on("select2:opening", function () {
-            $(this).siblings("label").addClass("label-active");
-        });
-
-        selects.on("select2:closing", function (e) {
-            if (!this.value) {
-                $(this).siblings("label").removeClass("label-active");
-            }
-            // steal focus during close - only capture once and stop propagation
-            // https://stackoverflow.com/a/49261426/3882202
-            $(e.target).data("select2").$selection.one("focus focusin", function (e) {
-                e.stopPropagation();
-            });
-        });
-
-        // on first focus (bubbles up to document), open the menu
-        $(document).on('focus', '#interest .select2-selection.select2-selection--single', function () {
-            $(this).closest(".select2-container").siblings('select:enabled').select2('open');
-        });
-
-        {% if open_form %}
-        // Expand the interest form when there are validation errors or a
-        // success message so the feedback isn't hidden behind the collapsed panel.
-        $("#interest .collapsible").collapsible("open", 0);
-        {% endif %}
-    });
-
-    $.get("https://raw.githubusercontent.com/MLH/mlh-policies/master/schools.csv", (data) => {
-        /* Populate the school list with MLH's list of recognized schools.
-        *  Because `tags: true` is set, applicants can enter a custom option as well. */
-        let schools = data.split("\n").slice(1);
-        let select2Data = [];
-
-        for (let school of schools) {
-            school = school.trim().replace(/["]/g, "");
-            select2Data.push({
-                id: school,
-                text: school
-            });
-        }
-
-        let select2Elem = $(".select2-school-select");
-
-        select2Elem.select2({
-            data: select2Data,
-            tags: true,
-            width: "100%",
-        });
-
-        {% if form.school.value() is not none and form.school.value() %}
-            const selectedSchool = "{{ form.school.value() }}";
-
-            if (select2Elem.find(`option[value='${selectedSchool}']`).length) {
-                select2Elem.val(selectedSchool).trigger("change");
-            } else {
-                const newOption = new Option(selectedSchool, selectedSchool, true, true);
-                select2Elem.append(newOption).trigger("change");
-            }
-
-            select2Elem.siblings("label").addClass("label-active");
-        {% endif %}
-    });
-</script>
+{% for script in ['js/landing', 'scripts/lcd-typewriter', 'js/stats-component', 'js/sponsors-data', 'js/sponsors-board'] %}
+<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-viewport"></script>
+{% endfor %}
 {% endblock %}

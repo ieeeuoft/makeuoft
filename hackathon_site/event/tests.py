@@ -141,7 +141,11 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, 'href="#interest"')
 
     @patch("event.views.is_registration_open")
-    def test_interest_form_renders(self, mock_is_registration_open):
+    @patch(
+        "event.views._now",
+        return_value=settings.REGISTRATION_CLOSE_DATE - timedelta(days=60),
+    )
+    def test_interest_form_renders(self, mock_now, mock_is_registration_open):
         """The public MLH interest form and its checkboxes render on the page."""
         mock_is_registration_open.return_value = False
         response = self.client.get(self.view)
@@ -150,6 +154,15 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, 'name="conduct_agree"')
         self.assertContains(response, 'name="logistics_agree"')
         self.assertContains(response, 'name="email_agree"')
+        self.assertContains(response, 'list="schools"')
+
+    @patch("event.views.is_registration_open", return_value=False)
+    @patch("event.views._now", return_value=settings.REGISTRATION_CLOSE_DATE)
+    def test_home_after_registration(self, mock_now, mock_is_registration_open):
+        response = self.client.get(self.view)
+        self.assertContains(response, "Applications have closed")
+        self.assertNotContains(response, "Register Your Interest")
+        self.assertContains(response, reverse("event:login"))
 
 
 class InterestSubmissionViewTestCase(TestCase):
@@ -564,7 +577,10 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             pass
 
     @patch("event.views.is_registration_open")
-    def test_when_not_applied_and_applications_closed(self, mock_is_registration_open):
+    @patch("event.views._now", return_value=settings.REGISTRATION_CLOSE_DATE)
+    def test_when_not_applied_and_applications_closed(
+        self, mock_now, mock_is_registration_open
+    ):
         mock_is_registration_open.return_value = False
         self._login()
         response = self.client.get(self.view)
@@ -572,6 +588,20 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, "Complete your application")
         if settings.TEAMS:
             self.assertNotContains(response, "Apply as a team")
+
+    @patch("event.views.is_registration_open", return_value=False)
+    @patch(
+        "event.views._now",
+        return_value=settings.REGISTRATION_CLOSE_DATE - timedelta(days=60),
+    )
+    def test_dashboard_before_applications_open(
+        self, mock_now, mock_is_registration_open
+    ):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Applications have not opened yet")
+        self.assertContains(response, reverse("event:index") + "#updates")
+        self.assertNotContains(response, "Applications have closed")
 
     @patch("event.views.is_registration_open")
     def test_shows_submitted_application_after_applications_closed(

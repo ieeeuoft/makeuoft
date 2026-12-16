@@ -5,250 +5,198 @@
 <li><a href="{{ url("event:change_password") }}">Change Password</a></li>
 {% endblock %}
 
+{% block title %}Dashboard · MakeUofT 2027{% endblock %}
 {% block body %}
-<div class="ombreBackground">
-    <div class="container">
-        <div class="section">
-            <div class="borderTopDiv z-depth-3">
-                <h1 class="formH1">Dashboard</h1>
-
-                {% if application is none %}
-                    {% if not is_registration_open() %}
-                        <h2 class="formH2">Applications have closed</h2>
-                        <p>Unfortunately, the deadline to apply for {{ hackathon_name }} was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}.</p>
-                        <br />
-                        <p>If you have any questions or concerns, please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a>.</p>
-                    {% else %}
-                        <h2 class="formH2">Complete your application</h2>
-                        <p><strong>Status</strong>: {{ status }}</p>
-                        <br />
-                        <a
-                            href="{{ url("registration:application") }}"
-                            class="btn-small waves-effect waves-light colorBtn"
-                            style="margin-right: auto;"
-                        >
-                            Get started
-                        </a>
-                    {% endif %}
-                {% elif application is not none and review is not none %}
-                    <br />
-                    {% if review.status == "Accepted" %}
-                        {% if application.rsvp and using_rsvp %}
-                            <h4 class="formH2"><b>Thanks for RSVP'ing!</b> See you at {{ hackathon_name }}!</h4>
-                        {% elif application.rsvp is sameas false and using_rsvp%}
-                            <h4 class="formH2"><b>Thanks for letting us know.</b> Hope to see you next year at {{ hackathon_name }}</h4>
-                        {% else %}
-                            <h4 class="formH2"><b>Congratulations!</b> You've been accepted into {{ hackathon_name }}!</h4>
-                        {% endif %}
-
-                        {% if using_rsvp %}
-                            <p style="display: flex;">
-                                <strong>Status:&nbsp;</strong>
-                                {% if application.rsvp is sameas false %}
-                                    <span class="material-icons errorText" style="margin-right: 3px;">
-                                        highlight_off
-                                    </span>
-                                {% elif application.rsvp %}
-                                    <span class="material-icons successText" style="margin-right: 3px;">
-                                        check_circle_outline
-                                    </span>
-                                {% endif %}
-                                {{ status }}
-                            </p>
-                            <br>
-                            {% if not rsvp_passed %}
-                                {% if application.rsvp is none %}
-                                    <p>To confirm your attendance at {{ hackathon_name }}, please RSVP using the accept or decline buttons below.</p> <br />
-                                    <p>RSVP by <b>{{ rsvp_deadline }}</b>, otherwise your spot will be given to other applicants.
-                                        Alternatively you can decline the offer. You can change your response at any time before <b>{{ rsvp_deadline }}</b>.
-                                    </p> <br />
-                                {% else %}
-                                    <p>You can change your response at any time before <b>{{ rsvp_deadline }}</b>.</p> <br />
-                                {% endif %}
-                            {% endif %}
-                        {% endif %}
-
-                        {% if (application.rsvp and using_rsvp) or not using_rsvp %}
-                            <p>Make sure you read the <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for all the info regarding
-                                the event, and join our <a class="primaryText hoverLink" href="{{ chat_room_link }}" rel="noopener" target="_blank">{{ chat_room_name }}</a>. Stay tuned for more updates regarding detailed event logistics, and we hope to see you soon!</p> <br />
-                            <div style="margin-bottom: 15px; display: flex; flex-direction: column; align-items: center">
-                                <p>Please show the QR code below to the front desk to sign-in. .</p>
-                                <canvas id="qrcode" style="width: 150px; height: 150px; margin: 10px auto"></canvas>
-                            </div>
-                        {% endif %}
-                        <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or feel free to contact us.</p> <br />
-
-                        {% if using_rsvp %}
-                            {% if not rsvp_passed %}
-                                <div style="display: flex; width: auto">
-                                    {% if application.rsvp is sameas false or application.rsvp is none %}
-                                    <a
-                                        href="{{ url("registration:rsvp", kwargs={"rsvp": "yes"}) }}"
-                                        class="btn-small waves-effect waves-light colorBtn"
-                                        style="margin-right: 30px;"
-                                    >
-                                        Will Attend (Accept)
-                                    </a>
-                                    {% endif %}
-                                    {% if application.rsvp or application.rsvp is none %}
-                                    <a
-                                        href="{{ url("registration:rsvp", kwargs={"rsvp": "no"})}}"
-                                        class="btn-small waves-effect waves-light redBtn"
-                                    >
-                                        Cannot Attend (Decline)
-                                    </a>
-                                    {% endif %}
-                                </div>
-
-                            {% elif rsvp_passed and application.rsvp %}
-                                <p><b>The RSVP deadline has passed. Thanks for confirming your position at {{ hackathon_name }}! We look forward to seeing you there. Note that you cannot change your RSVP at this time.</b></p>
-                            {% elif rsvp_passed and application.rsvp is sameas false %}
-                                <p><b>The RSVP deadline has passed. We regret to see that you will not be joining us this year at {{ hackathon_name }}. Unfortunately you cannot change your RSVP at this time.</b></p>
-                            {% else %}
-                                <p><b>It appears you haven't RSVPed. Unfortunately the RSVP deadline has passed and you cannot change your RSVP at this time.</b></p>
-                            {% endif %}
-                        {% endif %}
-
-                    {% elif review.status == "Waitlisted" %}
-                        <h4 class="formH2">You've been waitlisted for {{ hackathon_name }}</h4>
-                        <p>The {{ hackathon_name }} team has reviewed your application, and have decided not to grant you a guaranteed spot
-                            at {{ hackathon_name }} and to place you in our waitlist. On {{ waitlisted_acceptance_start_time|strftime("%B %-d, %Y, at %-I:%M %p") }}, we will begin allowing
-                            people from the waitlist into the event on a first-come, first-serve basis if there is still room. We offer no
-                            guarantee that you will be allowed into the event, regardless of how early you arrive. Please read our 
-                            <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for all the info regarding the event if you plan on 
-                            waiting to see if any spots become available.
-                        </p> <br />
-                        <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or feel free to contact us.</p> <br />
-
-                        <p><strong>Status</strong>: {{ status }}</p>
-
-                    {% elif review.status == "Rejected" %}
-                        <h4 class="formH2">You've been rejected from {{ hackathon_name }}</h4>
-                        <p>Thank you for your interest in {{ hackathon_name }}. While we appreciate your time and energy,
-                            we are not able to offer you a spot in the event this year. We hope that this decision does not
-                            prevent you from applying next year! Every year we look to increase the number of attendees. If
-                            you have any questions or concerns, feel free to contact us!
-                        </p> <br />
-                        <p><strong>Status</strong>: {{ status }}</p>
-                    {% endif %}
-
+<div class="wrap applicant-dashboard">
+    <p class="eyebrow">MakeUofT 2027</p>
+    <h1 class="formH1">Dashboard</h1>
+    <section class="borderTopDiv decision {% if not review %}with-board{% endif %}">
+        {% if not review %}{% include "event/maker-board.html" %}{% endif %}
+        {% if application or is_registration_open() %}
+            <p class="status">{{ status }}</p>
+        {% endif %}
+        {% if application is none %}
+            {% if is_registration_open() %}
+                <h2 class="formH2">Complete your application</h2>
+                <p>Apply by {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. You’ll need your résumé as a PDF.</p>
+                <a href="{{ url('registration:application') }}" class="colorBtn">Get started →</a>
+            {% elif registration_ended %}
+                <h2 class="formH2">Applications have closed</h2>
+                <p>The deadline to apply was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. Please <a href="mailto:{{ contact_email }}">contact us</a> if you need help.</p>
+            {% else %}
+                <h2 class="formH2">Applications have not opened yet</h2>
+                <a href="{{ url('event:index') }}#updates">Sign up for updates</a>
+            {% endif %}
+        {% elif review %}
+            {% if review.status == "Accepted" %}
+                {% if application.rsvp and using_rsvp %}
+                    <h2 class="formH2"><b>Thanks for RSVP'ing!</b> See you at {{ hackathon_name }}!</h2>
+                {% elif application.rsvp is sameas false and using_rsvp%}
+                    <h2 class="formH2"><b>Thanks for letting us know.</b> Hope to see you next year at {{ hackathon_name }}</h2>
                 {% else %}
-                    <h2 class="formH2">Your application has been submitted!</h2>
-                    <p><strong>Status</strong>: {{ status }}</p>
-                    <br />
-                    <p>We're in the process of reviewing your application. Watch for an email from {{ from_email }}, and check back here for updates.</p>
+                    <h2 class="formH2"><b>Congratulations!</b> You've been accepted into {{ hackathon_name }}!</h2>
                 {% endif %}
-            </div>
-
-            {% if using_teams and (is_registration_open() or application is not none) %}
-            <div class="borderTopDiv z-depth-3">
-                <h2 class="formH2">Apply as a team</h2>
-                <div style="background-color: #ffffcc; border-left: 6px solid #ffeb3b; margin-bottom: 15px; padding: 4px 12px">
-                    <p>Note: when accessing our <a href="https://hardware.makeuoft.ca" target="_blank">Hardware Sign out Site</a> to borrow items from our inventory, you'll have to re-create your team on that portal.</p>
-                </div>
-                <p>Have friends you want to work with? Create a team with up to 4 people and we’ll review your applications together.</p>
-                <br />
-                {% if application is none %}
-                    <p><strong>You must complete your application before you can form a team. Return here once you've submitted your application.</strong></p>
-                {% else %}
-                    <p>Your team code is: <strong>{{ application.team.team_code }}</strong></p>
-                    {% set num_members = application.team.applications.count() %}
-                    {% if is_registration_open() %}
-                        <p>
-                            {% if join_team_form and num_members < application.team.MAX_MEMBERS%}
-                                Share your team code with your teammates, or join their team instead.
-                            {% endif %}
-                        </p>
+                {% if using_rsvp %}
+                    {% if not rsvp_passed %}
+                        {% if application.rsvp is none %}
+                            <p>To confirm your attendance at {{ hackathon_name }}, please RSVP using the accept or decline buttons below.</p>
+                            <p>Confirm or change your response by <b>{{ rsvp_deadline }}</b>. After that, unclaimed spots go to other applicants.
+                            </p>
+                        {% else %}
+                            <p>You can change your response at any time before <b>{{ rsvp_deadline }}</b>.</p>
+                        {% endif %}
                     {% endif %}
-
-                    <br />
+                {% endif %}
+                {% if (application.rsvp and using_rsvp) or not using_rsvp %}
+                    <p>Make sure you read the <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for all the info regarding
+                        the event, and join our <a class="primaryText hoverLink" href="{{ chat_room_link }}" rel="noopener" target="_blank">{{ chat_room_name }}</a>. Stay tuned for more updates regarding detailed event logistics, and we hope to see you soon!</p>
+                    <div style="margin-bottom: 15px; display: flex; flex-direction: column; align-items: center">
+                        <p>Please show the QR code below to the front desk to check in.</p>
+                        <canvas id="qrcode" aria-label="Your event check-in QR code" style="width: 150px; height: 150px; margin: 10px auto"></canvas>
+                    </div>
+                {% endif %}
+                <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
+                {% if using_rsvp %}
+                    {% if not rsvp_passed %}
+                        <div class="rsvp-actions">
+                            {% if application.rsvp is sameas false or application.rsvp is none %}
+                            <a
+                                href="{{ url("registration:rsvp", kwargs={"rsvp": "yes"}) }}"
+                                class="btn-small waves-effect waves-light colorBtn"
+                            >
+                                Will Attend (Accept)
+                            </a>
+                            {% endif %}
+                            {% if application.rsvp or application.rsvp is none %}
+                            <a
+                                href="{{ url("registration:rsvp", kwargs={"rsvp": "no"})}}"
+                                class="btn-small waves-effect waves-light redBtn"
+                            >
+                                Cannot Attend (Decline)
+                            </a>
+                            {% endif %}
+                        </div>
+                    {% elif rsvp_passed and application.rsvp %}
+                        <p><b>The RSVP deadline has passed. Thanks for confirming your position at {{ hackathon_name }}! We look forward to seeing you there. Note that you cannot change your RSVP at this time.</b></p>
+                    {% elif rsvp_passed and application.rsvp is sameas false %}
+                        <p><b>The RSVP deadline has passed. We regret to see that you will not be joining us this year at {{ hackathon_name }}. Unfortunately you cannot change your RSVP at this time.</b></p>
+                    {% else %}
+                        <p><b>It appears you haven't RSVPed. Unfortunately the RSVP deadline has passed and you cannot change your RSVP at this time.</b></p>
+                    {% endif %}
+                {% endif %}
+            {% elif review.status == "Waitlisted" %}
+                <h2 class="formH2">You've been waitlisted for {{ hackathon_name }}</h2>
+                <p>On the first morning of the event, we’ll offer any remaining spots in order of arrival. A spot isn’t guaranteed. Before coming to campus, please read the
+                    <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for details.
+                </p>
+                <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
+            {% elif review.status == "Rejected" %}
+                <h2 class="formH2">You've been rejected from {{ hackathon_name }}</h2>
+                <p>Thank you for taking the time to apply. We can’t offer you a spot this year, and we hope you’ll apply again next year. Please <a href="mailto:{{ contact_email }}">contact us</a> if you have questions.
+                </p>
+            {% endif %}
+        {% else %}
+            <h2 class="formH2">Your application has been submitted!</h2>
+            <p>We’re reviewing your application. Watch for an email from {{ from_email }} or check back here for updates.</p>
+        {% endif %}
+    </section>
+    <div class="dash-grid">
+        <div>
+            {% if using_teams and (is_registration_open() or application) %}
+            <section class="borderTopDiv" id="team">
+                <h2 class="formH2">Apply as a team</h2>
+                {% if not application %}
+                    <p>You must complete your application before you can form a team. Then return here to apply with up to three teammates.</p>
+                {% else %}
+                    {% set num_members = application.team.applications.count() %}
+                    <p>Your team code</p>
+                    <div class="team-code">
+                        <strong>{{ application.team.team_code }}</strong>
+                        <button type="button" hidden>Copy code</button>
+                    </div>
+                    {% if join_team_form and num_members < application.team.MAX_MEMBERS %}
+                        <p>Share this code with your teammates or join their team instead.</p>
+                    {% endif %}
                     <h3 class="formH3">Team members ({{ num_members }}/{{ application.team.MAX_MEMBERS }})</h3>
-                    <ul class="browser-default">
-                        {% for application in application.team.applications.all() %}
-                        <li>{{ application.user.first_name }} {{ application.user.last_name }}</li>
+                    <ul class="members">
+                        {% for member in application.team.applications.all() %}
+                        <li>{{ member.user.first_name }} {{ member.user.last_name }}</li>
                         {% endfor %}
                     </ul>
                     {% if join_team_form %}
-                        <a
-                            href="{{ url("registration:leave-team") }}"
-                            class="btn-small waves-effect waves-light colorBtn"
-                            style="margin-right: auto; margin-top: 15px;"
-                        >
-                            Leave team
-                        </a>
-                        <br />
-                        <br />
+                        <a class="leave" href="{{ url('registration:leave-team') }}">Leave team</a>
                         <h3 class="formH3">Join a different team</h3>
-                        <form class="valign-wrapper" style="margin-left: 0;" method="post">
+                        <form class="join" action="#team" method="post">
                             {{ csrf_input }}
                             <div class="input-field">
-                                {{ join_team_form.team_code }}
                                 {{ join_team_form.team_code.label_tag() }}
-
-                                {% if join_team_form.team_code.errors %}
-                                    <span class="formFieldError">
-                                    {% for error in join_team_form.team_code.errors %}
-                                        {{ error }}
-                                        <br />
-                                    {% endfor %}
-                                    </span>
-                                {% endif %}
+                                {{ join_team_form.team_code }}
+                                {% for error in join_team_form.team_code.errors %}
+                                    <span role="alert" class="formFieldError">{{ error }}</span>
+                                {% endfor %}
                             </div>
-                            <div style="margin-left: 20px;">
-                                <button class="btn-small waves-effect waves-light secondaryColor colorBtn center" type="submit">Submit</button>
-                            </div>
+                            <button class="colorBtn" type="submit">Join team</button>
                         </form>
                     {% endif %}
-
                 {% endif %}
-            </div>
+            </section>
             {% endif %}
-            <div class="borderTopDiv z-depth-3">
-                <h2 class="formH2" id="faq">Browse Our Hardware</h2>
-                <p>Once your team is set up, feel free to preview our hardware selection at <a href="http://hardware.makeuoft.ca" target="_blank">hardware.makeuoft.ca</a>. <br> <br>
-                This site will serve as the central hub for all hardware-related logistics during the makeathon. You'll be able to view our inventory starting <b>February 10th at 11:59 PM</b>, allowing you to familiarize yourself with what's available. When you're ready to order, the site will accept submissions from <b>February 12 at 11:59 PM</b> until <b>February 16 at 11:00 AM</b>. Our team will then review and approve your order, taking into account the availability of supplies and your described purpose for the hardware. You'll find more detailed information in the participant package.
-                </p>
-            </div>
+            <section class="borderTopDiv">
+                <h2 class="formH2">Browse hardware</h2>
+                <p>Explore the inventory and request components for your project. You’ll need to set up your team again on the hardware site.</p>
+                <a href="{{ hss_url }}" class="learn">Hardware sign-out ↗</a>
+            </section>
+        </div>
+        <section class="borderTopDiv" id="faq">
+            <h2 class="formH2">Application FAQs</h2>
+            <details><summary>When can I expect to hear back?<span class="faq-arrow"></span></summary><p>We send decisions by email on a rolling basis. You can also check your status here.</p></details>
 
-
-            <div class="borderTopDiv z-depth-3">
-                <h2 class="formH2" id="faq">Application FAQs</h2>
-
-                <p class="faqQuestion">When can I expect to hear back?</p>
-                <p class="faqAnswer">Decisions will be sent out on a rolling basis. Please keep an eye on your inbox for any decisions!</p>
-
-                <p class="faqQuestion">Can I compete with a different team than the one I applied with?</p>
-                <p class="faqAnswer">Your team number is just for your application so we can review your team together. It is not deciding and not needed during the event. You have until the event to choose a team and must submit to Devpost with the final team.</p>
+            <details><summary>Can I compete with a different team than the one I applied with?<span class="faq-arrow"></span></summary><p>Yes. The application team only helps us review your submissions together. You can choose a different team for the event. Submit to Devpost with your final team.</p></details>
 
                 {% if using_teams %}
-                <p class="faqQuestion">I don’t have a team. What can I do?</p>
-                <p class="faqAnswer">All teams competing must have 3 to 4 members, but you do not need a full team in order to apply. We have a channel on {{ chat_room_name }} dedicated to team formation as well as an event scheduled before hacking starts at the event. The Discord link will be included in your acceptance email.</p>
+            <details><summary>I don’t have a team. What can I do?<span class="faq-arrow"></span></summary><p>You can apply on your own. Build a team of two to four at the event or find teammates in the {{ chat_room_name }} channel linked in your acceptance email.</p></details>
 
-                <p class="faqQuestion">Are decisions unanimous for a team?</p>
-                <p class="faqAnswer">Due to the large number of applicants and limited number of spots for {{ hackathon_name }}, decisions may not be unanimous. Each member should expect an email regarding their individual decisions.</p>
+            <details><summary>Are decisions unanimous for a team?<span class="faq-arrow"></span></summary><p>Each member gets an individual decision by email. Some teammates may receive different decisions.</p></details>
                 {% endif %}
 
-                <p class="faqQuestion">Who can I contact if I’ll be late?</p>
-                <p class="faqAnswer">Please send an email to <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a> with your name, email you used to apply, expected arrival time, and reason as to why you’re arriving late and we’ll save your spot for you.</p>
+            <details><summary>Who can I contact if I’ll be late?<span class="faq-arrow"></span></summary><p>Email <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a> with your name, application email, expected arrival time and reason for arriving late so we can save your spot.</p></details>
 
-                <p class="faqQuestion">How does the waitlist work the day of?</p>
-                <p class="faqAnswer">The rank on the waitlist is first-come first serve, meaning the sooner you arrive at the event on {{ waitlisted_acceptance_start_time.strftime("%A") }}, the higher your placement on our waitlist. At {{ waitlisted_acceptance_start_time|strftime("%-I:%M %p") }}, if we have any spots remaining, we will be letting waitlisted people in.</p>
+            <details><summary>How does the waitlist work the day of?<span class="faq-arrow"></span></summary><p>On the first morning, we’ll offer any unclaimed spots to waitlisted students in order of arrival. A spot isn’t guaranteed.</p></details>
 
-                <p class="faqQuestion">Other questions?</p>
-                <p class="faqAnswer">If you have any questions or concerns, feel free to contact us at <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a>.</p>
-            </div>
-        </div>
+            <details><summary>Other questions?<span class="faq-arrow"></span></summary><p>If you have any questions or concerns, feel free to contact us at <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a>.</p></details>
+        </section>
     </div>
 </div>
 {% endblock %}
 
 {% block scripts %}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
-    <script type="text/javascript">
-        var qrcode = new QRious({
-            element: document.getElementById("qrcode"),
-            value: "{{ user.first_name }};{{ user.last_name }};{{ user.email }}",
-            size: 150,
-        });
+    {% if review and review.status == 'Accepted' and (application.rsvp or not using_rsvp) %}
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+        <script>
+            if (window.QRious) {
+                new QRious({
+                    element: document.getElementById("qrcode"),
+                    value: {{ (user.first_name ~ ";" ~ user.last_name ~ ";" ~ user.email)|tojson }},
+                    size: 300
+                });
+            } else {
+                document.getElementById("qrcode").replaceWith("QR code unavailable. Please reload the page or contact the check-in team.");
+            }
+        </script>
+    {% endif %}
+    <script>
+        const copyButton = document.querySelector(".team-code button");
+        if (copyButton && navigator.clipboard) {
+            copyButton.hidden = false;
+            copyButton.setAttribute("aria-live", "polite");
+            copyButton.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(copyButton.previousElementSibling.textContent);
+                    copyButton.textContent = "Copied!";
+                } catch {
+                    copyButton.textContent = "Select code to copy";
+                }
+            });
+        }
     </script>
 {% endblock %}

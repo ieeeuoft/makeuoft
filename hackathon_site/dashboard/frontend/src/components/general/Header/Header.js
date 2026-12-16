@@ -26,7 +26,7 @@ const HackathonTitle = () => (
         <Typography
             variant="h6"
             data-testid="hackathonName"
-            style={{ marginTop: 4, marginLeft: -20 }}
+            className={styles.headerLogoTitle}
         >
             {hackathonName}
         </Typography>

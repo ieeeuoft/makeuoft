@@ -1,810 +1,404 @@
-@import "mixins";
 @import "variables";
+@font-face {
+    font-family: Manrope;
+    src: url("../../fonts/manrope-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+$ink: #0d2851;
+$blue: #106cb5;
+$gold: #ffbf3e;
+$line: #c4ddef;
+$paper: #eef8ff;
+$harbour: #07537d;
+$mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
-// Note, Materialize classes are kebab and all the classes below are camel case
-// so you can distinguish its origin
+@mixin grid-paper {
+    background-color: #e4f5fc;
+    background-image: linear-gradient(#4696ce10 1px, transparent 1px),
+        linear-gradient(90deg, #4696ce10 1px, transparent 1px);
+    background-size: 36px 36px;
+    background-position: center top;
+}
 
-// General HTML stuff
-p {
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+html {
+    scroll-padding-top: 105px;
+}
+body {
+    @include grid-paper;
+    --masthead-height: 81px;
     margin: 0;
-}
-
-.icon-block {
-    padding: 0 15px;
-}
-.icon-block .material-icons {
-    font-size: inherit;
-}
-
-h3 {
-    font-weight: bold;
-    text-transform: uppercase;
+    font: 500 16px/1.65 Manrope, Arial, sans-serif;
+    color: $ink;
 }
 h1,
 h2,
-h3 {
-    font-family: font(header);
-}
-
-body {
-    font-size: size(lg);
-    color: color(font);
-    font-family: font(body);
-}
-
-strong {
-    font-weight: 700;
-}
-// End of general HTML stuff
-
-// Background color change
-.wrapper {
-    transition: background-color 0.3s ease-out;
-}
-
-.scrollColor {
-    transition: color 0.3s ease-out;
-}
-
-.colorScroll {
-    color: #333;
-}
-
-.landingPageLoader {
-    display: none;
-    position: fixed;
-    inset: 0;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
-    background: color(white);
-    color: #333;
-}
-
-.landingPageLoader-icon {
-    width: 48px;
-    height: 48px;
-    border: 4px solid #dce8ed;
-    border-top-color: color(primary);
-    border-radius: 50%;
-    animation: landingPageLoaderSpin 0.8s linear infinite;
-}
-
-@keyframes landingPageLoaderSpin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .landingPageLoader-icon {
-        animation: none;
-    }
-}
-
-.landing-page-loading {
-    .landingPageLoader {
-        display: flex;
-    }
-
-    .wrapper,
-    .colorScroll {
-        transition: none !important;
-    }
-}
-
-.ombreBackground {
-    background: linear-gradient(180deg, #1f3a2d 60%, #141617 120%);
-    min-height: 100vh;
-}
-// End of background color change
-
-// Colors
-.primaryColor {
-    background-color: color(primary) !important;
-}
-
-.secondaryColor {
-    background-color: color(secondary) !important;
-}
-
-.primaryText {
-    color: color(primary) !important;
-}
-
-.secondaryText {
-    color: color(secondary) !important;
-}
-
-.fontText {
-    color: color(font) !important;
-}
-
-.errorText {
-    color: color(error) !important;
-}
-
-.successText {
-    color: color(success) !important;
-}
-
-.colorBtn {
-    font-weight: bold !important;
-    text-align: center;
-    text-transform: uppercase;
-    color: color(font) !important;
-    background-color: color(secondary) !important;
-
-    &:hover {
-        background-color: color(secondaryOnHover) !important;
-    }
-}
-
-.mlhCodeOfConductBtn {
-    color: color(white) !important;
-    background-color: #1f3a2d !important;
-
-    &:hover {
-        background-color: #1f3a2d !important;
-    }
-}
-
-.redBtn {
-    font-weight: bold !important;
-    text-align: center;
-    text-transform: uppercase;
-    color: color(white) !important;
-    background-color: color(error) !important;
-
-    &:hover {
-        background-color: color(errorOnHover) !important;
-    }
-}
-.active {
-    color: color(secondary);
-}
-
-.navbar .active {
-    color: color(success);
-}
-// End of colors
-
-// Formatting stuff
-.flexColCenter {
-    @include flexPosition($alIte: center, $dir: column);
-}
-
-.longText {
-    padding-right: 200px;
-
-    @include responsive(sm-down) {
-        padding-right: 0;
-    }
-}
-
-.hoverLink {
-    font-weight: 600;
-
-    &:hover {
-        text-decoration: underline;
-    }
-}
-
-.rowMarginPadding {
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    padding: 0 !important;
-}
-
-.formPadding {
-    @include responsive(sm-down) {
-        padding: 0 !important;
-    }
-}
-// End of formatting stuff
-
-// Navbar stuff
-.logoNav {
-    height: 100%;
-    padding: 5px 0;
-}
-
-.logoNavSide {
-    padding: 30px;
-    height: 150px;
-
-    a,
-    img {
-        height: 100% !important;
-        padding: 0 !important;
-        font-family: font(header);
-
-        &:hover {
-            background-color: transparent !important;
-        }
-    }
-}
-
-.navbar {
-    position: sticky;
-    top: 0;
-    background-color: transparent;
-    box-shadow: none;
-    transition: background-color 200ms linear, top 200ms ease-in-out;
-    z-index: 998;
-    font-weight: 600;
-    text-transform: uppercase;
-}
-
-.sidenav-trigger {
-    margin-left: 0 !important;
-}
-
-.scrolled {
-    background-color: rgba(20, 22, 23, 0.95);
-    box-shadow: 2px -5px 8px rgba(0, 0, 0, 0.14), 0 -1px 10px -2px rgba(0, 0, 0, 0.12),
-        0 -1px 15px 0 rgba(0, 0, 0, 0.2);
-}
-
-// Overwrite some Materialize so the the navbar can fit on one line
-nav ul a {
-    @media (max-width: 1080px) {
-        font-size: 13.5px !important;
-        padding: 0 12px !important;
-    }
-}
-// End of navbar stuff
-
-// Landing section
-.landingImg {
-    @include flexPosition($jusCon: center, $alIte: center);
-
-    img,
-    object {
-        width: 100%;
-    }
-
-    @include responsive(md-down) {
-        img,
-        object {
-            max-width: 300px;
-        }
-    }
-
-    @include responsive(sm-down) {
-        margin-top: 0;
-    }
-}
-
-.landingBackground {
-    background-image: linear-gradient(
-            to bottom,
-            rgba(242, 244, 241, 0) 91.7%,
-            rgba(142, 146, 147, 0.12) 93.8%,
-            rgba(170, 174, 174, 0.3) 95.9%,
-            rgba(202, 206, 205, 0.58) 97.9%,
-            rgba(228, 231, 229, 0.82) 99.2%,
-            #f2f4f1 99.8%,
-            #f2f4f1 100%
-        ),
-        url("../../images/hero-background.png?v=20261214-1");
-    background-repeat: no-repeat;
-    background-size: 100% 100%, cover;
-    background-position: center center, center center;
-    border-bottom: 1px solid #f2f4f1;
-    padding: 100px 0;
-    margin-top: -64px;
-    color: color(white);
-
-    h1 {
-        font-weight: 600;
-    }
-    h4,
-    h5 {
-        font-weight: 400;
-    }
-    h5 {
-        font-family: font(header);
-    }
-
-    @include responsive(md-down) {
-        padding: 60px 0 30px;
-        background-image: linear-gradient(
-                to bottom,
-                rgba(242, 244, 241, 0) 91.7%,
-                rgba(142, 146, 147, 0.12) 93.8%,
-                rgba(170, 174, 174, 0.3) 95.9%,
-                rgba(202, 206, 205, 0.58) 97.9%,
-                rgba(228, 231, 229, 0.82) 99.2%,
-                #f2f4f1 99.8%,
-                #f2f4f1 100%
-            ),
-            url("../../images/hero-background.png?v=20261214-1");
-        h1 {
-            font-size: 50px;
-        }
-        h4 {
-            font-size: 25px;
-        }
-    }
-
-    @include responsive(sm-down) {
-        padding: 0 0 10px;
-        margin-top: -56px;
-        text-align: center;
-        h1 {
-            font-size: 40px;
-        }
-        h4 {
-            font-size: 22px;
-        }
-        h5 {
-            font-size: size(lg);
-        }
-    }
-}
-
-// End of landing section
-
-// "About" section
-#countdown {
-    visibility: hidden;
-
-    &.is-ready {
-        visibility: visible;
-    }
-}
-
-#aboutText {
-    p {
-        margin: 20px 0;
-    }
-}
-.countdown {
-    @include flexPosition($jusCon: center, $alIte: center);
-
-    &Days {
-        margin-top: 20px;
-        font-size: 30px;
-    }
-
-    &Num {
-        width: 78px;
-        height: 129px;
-        border-radius: 10px;
-        font-weight: bold;
-        font-size: 106px;
-        text-align: center;
-        background-color: color(secondary);
-        @include flexPosition($dir: column);
-        margin: 0 5px;
-        padding: 0 !important;
-        font-family: font(header);
-    }
-
-    &WhiteLine {
-        position: relative;
-        top: 50%;
-        width: 100%;
-        border: 2px solid color(white);
-    }
-}
-
-#day1,
-#day2,
-#day3 {
-    margin: -20px 0 0;
-}
-// End of "About" section
-
-// "Schedule" section
-.schedule {
-    margin: 10px 0 30px;
-
-    h5 {
-        font-family: font(header);
-        font-weight: 500;
-    }
-
-    p {
-        font-size: size(xl);
-        margin: 0;
-    }
-
-    &Time {
-        margin-right: 20px !important;
-        font-weight: bold;
-        white-space: nowrap;
-    }
-
-    &Row {
-        display: flex;
-        margin: 10px 0 25px;
-        justify-content: center;
-    }
-
-    @include responsive(md-down) {
-        p {
-            font-size: size(lg);
-        }
-        &Time {
-            width: 70px;
-        }
-    }
-}
-// End of "Schedule" section
-
-@import "stats-component";
-
-// "Sponsors" section
-.sponsorImgs {
-    margin-top: 50px;
-    @include flexPosition($jusCon: center);
-
-    img {
-        width: 100%;
-        padding: 0 20px;
-        max-width: 600px;
-    }
-}
-
-.sponsors-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-    max-width: 900px;
-    margin: 50px auto;
-    padding: 0 20px;
-
-    @include responsive(md-down) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
-    }
-
-    @include responsive(sm-down) {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-    }
-}
-
-.sponsorsBand {
-    background-color: #f2f4f1;
-    color: #141617;
-    max-width: none;
-    width: 100%;
-
-    > .section {
-        margin: 0 auto;
-        max-width: 1280px;
-        width: 90%;
-    }
-}
-
-.sponsor-card {
-    background-color: white;
-    border-radius: 12px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 150px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-    &:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    }
-
-    img {
-        max-width: 100%;
-        max-height: 100px;
-        object-fit: contain;
-        width: auto;
-        height: auto;
-    }
-}
-
-.sponsor-card-empty {
-    background-color: transparent;
-    box-shadow: none;
-    cursor: default;
-
-    &:hover {
-        transform: none;
-        box-shadow: none;
-    }
-}
-
-.sponsor-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #666;
-    font-size: 14px;
-    text-align: center;
-    padding: 10px;
-}
-// End of "Sponsors" section
-
-// "FAQ" section
-.collapsible .active {
-    color: inherit;
-}
-
-.active .collapsible-header {
-    font-weight: bold;
-}
-
-.collapsible,
-.collapsible-body,
-.collapsible-header {
-    border: none;
-    box-shadow: none;
+h3,
+h4,
+p,
+ul {
     margin: 0;
 }
-.collapsible-header {
-    background-color: transparent;
+h1,
+h2,
+h3,
+h4,
+.brand {
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+    color: $ink;
 }
-
-// End of "FAQ" section
-
-// Video section
-.video {
-    max-width: 1000px;
-    width: 90%;
-    height: 557px;
-
-    // iframe heights are static so I have to set the height every time
-    @include responsive(lg-down) {
-        height: 400px;
-    }
-
-    @include responsive(md-down) {
-        height: 360px;
-    }
-
-    @include responsive(sm-down) {
-        height: 250px;
-    }
-
-    @include responsive(xs-down) {
-        height: 200px;
+h2 {
+    font-size: clamp(32px, 3.5vw, 48px);
+    margin: 12px 0 25px;
+}
+p + p {
+    margin-top: 1em;
+}
+strong,
+b {
+    font-weight: 800;
+}
+a {
+    color: $blue;
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+}
+a:hover {
+    color: #064477;
+}
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+button,
+summary {
+    cursor: pointer;
+}
+img,
+object {
+    max-width: 100%;
+    display: block;
+}
+:focus-visible {
+    outline: 3px solid #0274cd;
+    outline-offset: 4px;
+}
+main:focus {
+    outline: none;
+}
+.skip {
+    position: fixed;
+    z-index: 100;
+    left: 12px;
+    top: -100px;
+    background: white;
+    padding: 12px;
+}
+.skip:focus {
+    top: 12px;
+}
+.wrap {
+    width: min(86%, 1190px);
+    margin-inline: auto;
+}
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    text-transform: uppercase;
+    font: bold 14px/1.4 $mono;
+    letter-spacing: 0.11em;
+    color: $blue;
+    &::before {
+        content: "";
+        width: 38px;
+        height: 10px;
+        background: linear-gradient(currentColor, currentColor) left center / 90% 2px
+                no-repeat,
+            radial-gradient(circle at 33px 50%, currentColor 4px, transparent 5px);
     }
 }
-// End of video section
-
-// Carousel section
-.carousel {
-    height: 333px !important;
-
-    .carousel-item {
-        opacity: 1 !important;
-        height: 333px !important;
-
-        > img {
-            width: auto !important;
-            height: 100%;
-            transform: translateX(-120px);
+.colorBtn,
+.redBtn,
+.account-link,
+.learn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 23px;
+    min-height: 46px;
+    border-radius: 11px;
+    background: $blue;
+    color: white;
+    border: 0;
+    text-decoration: none;
+    font: 800 16px/1.3 Manrope, Arial, sans-serif;
+    letter-spacing: 0;
+    text-transform: none;
+    transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+    &:hover,
+    &:focus-visible {
+        background: #085694;
+        color: white;
+        transform: translateY(-2px);
+    }
+    &:active {
+        transform: none;
+    }
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+.redBtn {
+    background: #b02140;
+    &:hover {
+        background: #8b1934;
+    }
+}
+.learn {
+    color: $ink;
+    background: transparent;
+    padding: 0 5px;
+    &:hover {
+        background: transparent;
+        color: $blue;
+    }
+}
+svg {
+    vertical-align: middle;
+}
+.learn svg,
+.event-info svg,
+.menu-toggle svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    width: 22px;
+    height: 22px;
+}
+.masthead {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--nav-color, #{$harbour});
+    border-bottom: 1px solid transparent;
+    --nav-ink: white;
+    --nav-accent: #ffda78;
+    --nav-border: #a7d7eb;
+    &.on-light {
+        --nav-ink: #{$ink};
+        --nav-accent: #074473;
+        --nav-border: #315878;
+        .brand img {
+            filter: none;
+        }
+        .colorBtn {
+            background: $ink;
+            color: white;
         }
     }
+    &.mid-tone {
+        --nav-accent: var(--nav-ink);
+        --nav-border: var(--nav-ink);
+        &.on-light {
+            --nav-ink: black;
+        }
+    }
+    :focus-visible {
+        outline-color: var(--nav-accent);
+    }
 }
-// End of carousel section
-
-// Footer section
-.contactFooter {
-    background-color: #141617;
-    color: #f2f4f1;
-
+.navigation {
+    display: flex;
+    position: relative;
+    height: calc(var(--masthead-height) - 1px);
+    align-items: center;
+    gap: 32px;
+    background: none;
+    box-shadow: none;
+    line-height: 1.4;
     a {
-        color: #f2f4f1;
+        text-decoration: none;
     }
-
-    .footer-copyright {
-        background-color: rgba(20, 22, 23, 0.16);
-        color: #f2f4f1;
-    }
-
-    .contactBtns img {
-        filter: brightness(0) invert(1);
-    }
-}
-
-.contactBtns {
-    a {
-        border-radius: 100%;
-        height: 50px;
-        width: 50px;
-        margin: 10px 15px 20px;
-
-        img {
-            height: 100%;
-            width: 100%;
-        }
-
-        &:hover {
-            background-color: rgba(0, 0, 0, 0.2);
-        }
-    }
-}
-// End of section
-
-// Login stuff
-.login {
-    &Div {
+    ul {
+        margin-left: auto;
         display: flex;
-        background-color: color(white);
-        border-top: solid 10px color(secondary);
-        border-radius: 3px 3px 0 0;
-        padding: 50px 30px 30px;
-        margin: 50px auto 100px;
-        max-width: 900px;
-
-        @include responsive(md-down) {
-            padding: 40px 15px 30px;
-        }
-
-        @include responsive(sm-down) {
-            padding-bottom: 20px;
-            display: block;
-        }
-
-        .landingImg img {
-            max-width: 300px;
+        align-items: center;
+        gap: clamp(18px, 2.6vw, 42px);
+        list-style: none;
+        padding: 0;
+    }
+    li {
+        float: none;
+    }
+    li > a:not(.colorBtn):not(.account-link) {
+        color: var(--nav-ink);
+        font-size: 15px;
+        padding: 10px 0;
+        background: none;
+        &:hover,
+        &.active,
+        &[aria-current] {
+            color: var(--nav-accent);
+            text-decoration: underline;
+            text-decoration-color: currentColor;
+            text-underline-offset: 7px;
         }
     }
-
-    &Link {
-        @include flexPosition($jusCon: center, $alIte: center);
-        margin: 10px 0 15px;
-        font-size: size(sm);
-        padding: 0 !important;
-
-        i {
-            margin-right: 5px;
+    .colorBtn {
+        background: $gold;
+        color: $ink;
+        &:hover {
+            background: #ffdc80;
+        }
+    }
+    .account-link {
+        color: var(--nav-ink);
+        background: none;
+        border: 1.5px solid var(--nav-border);
+        min-height: 42px;
+        font-size: 15px;
+        &:hover {
+            background: #ffffff19;
         }
     }
 }
-
-.form {
-    &H1 {
-        font-weight: bold;
-        text-align: center;
-        text-transform: uppercase;
-        margin: 0 auto 30px;
-        font-size: 50px;
+.brand {
+    color: var(--nav-ink);
+    &:hover {
+        color: var(--nav-accent);
     }
-
-    &H2 {
-        font-weight: normal;
-        font-size: 30px;
-        margin: 0 0 15px;
+    img {
+        filter: brightness(1.2);
     }
-
-    &H3 {
-        font-weight: normal;
-        font-size: 24px;
-        text-transform: initial;
-        margin: 0 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 23px;
+}
+#mlh-trust-badge {
+    width: 59px;
+    align-self: start;
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 4px #143c6521);
+}
+.menu-toggle {
+    display: none;
+}
+@media (max-width: 1040px) {
+    .wrap {
+        width: 90%;
     }
-
-    @include responsive(md-down) {
-        &H1 {
-            font-size: 40px;
-            margin-bottom: 20px;
+    body {
+        --masthead-height: 71px;
+    }
+    .navigation {
+        gap: 19px;
+    }
+    .navigation ul {
+        gap: 18px;
+    }
+    .navigation:has(li:nth-child(7)) {
+        gap: 13px;
+    }
+}
+@media (max-width: 1010px) {
+    body {
+        --masthead-height: 69px;
+    }
+    .navigation {
+        height: auto;
+        min-height: calc(var(--masthead-height) - 1px);
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 0;
+    }
+    .brand {
+        font-size: 20px;
+    }
+    .brand img {
+        width: 36px;
+        height: 36px;
+    }
+    #mlh-trust-badge {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 46px;
+    }
+    .home .navigation {
+        padding-right: 60px;
+    }
+    .navigation ul {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+    .enhanced {
+        .menu-toggle {
+            display: grid;
+            place-items: center;
+            background: transparent;
+            color: var(--nav-ink);
+            border: 1px solid var(--nav-border);
+            border-radius: 10px;
+            width: 44px;
+            height: 44px;
+            margin-left: auto;
         }
-        &H2 {
-            font-size: 24px;
+        .navigation ul {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            padding: 16px 22px;
+            background: var(--nav-color, #{$harbour});
+            border: 1px solid #ffffff40;
+            box-shadow: 0 18px 30px #153e6621;
+            border-radius: 15px;
+            max-height: 75vh;
+            overflow: auto;
         }
-        &H3 {
-            font-size: size(xl);
+        [aria-expanded="true"] + ul {
+            display: grid;
+            gap: 5px;
+        }
+        .navigation li a {
+            display: flex;
+            justify-content: start;
+            min-height: 44px;
+            align-items: center;
         }
     }
-
-    &Checkbox span {
-        color: color(font);
-    }
-
-    &FieldError {
-        font-size: size(xs);
-        color: color(error);
-        display: block;
-    }
-
-    &Error {
-        color: color(error);
-        display: block;
+}
+@import "stats-component";
+@import "landing";
+@import "landing-motion";
+@import "sponsors-board";
+@import "applicant";
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
     }
 }
-
-.input-field {
-    input:not([type]):focus:not([readonly]) + label,
-    input[type="text"]:focus:not([readonly]) + label,
-    input[type="password"]:focus:not([readonly]) + label,
-    input[type="email"]:focus:not([readonly]) + label,
-    input[type="date"]:focus:not([readonly]) + label,
-    input[type="tel"]:focus:not([readonly]) + label,
-    input[type="number"]:focus:not([readonly]) + label,
-    input[type="search"]:focus:not([readonly]) + label,
-    textarea.materialize-textarea:focus:not([readonly]) + label {
-        color: color(primary);
-    }
-
-    input:not([type]):focus:not([readonly]),
-    input[type="text"]:focus:not([readonly]),
-    input[type="password"]:focus:not([readonly]),
-    input[type="email"]:focus:not([readonly]),
-    input[type="date"]:focus:not([readonly]),
-    input[type="tel"]:focus:not([readonly]),
-    input[type="number"]:focus:not([readonly]),
-    input[type="search"]:focus:not([readonly]),
-    textarea.materialize-textarea:focus:not([readonly]) {
-        border-bottom: 1px solid color(primary);
-        -webkit-box-shadow: 0 1px 0 0 color(primary);
-        box-shadow: 0 1px 0 0 color(primary);
-    }
-}
-// End of form stuff
-
-// Dashboard stuff
-.borderTopDiv {
-    @include flexPosition($dir: column);
-    background-color: color(white);
-    border-top: solid 10px color(secondary);
-    border-radius: 3px 3px 0 0;
-    padding: 40px 30px 30px;
-    margin: 20px auto;
-    max-width: 950px;
-    font-size: size(md);
-
-    @include responsive(sm-down) {
-        padding: 25px 20px;
-    }
-}
-
-.faq {
-    &Question {
-        font-weight: bold;
-        margin: 10px 0 0;
-    }
-
-    &Answer {
-        margin: 5px 0 20px;
-    }
-}
-
-.banner {
-    width: 100%;
-    padding: 10px;
-    text-align: center;
-    border-radius: 5px;
-    border: 1px;
-    border-style: solid;
-    margin: 10px 0;
-
-    &success {
-        border-color: color(success);
-        background-color: color(successBackground);
-        color: color(success);
-    }
-
-    &error {
-        border-color: color(error);
-        background-color: color(errorBackground);
-        color: color(error);
-    }
-
-    &info {
-        border-color: color(info);
-        background-color: color(infoBackground);
-        color: color(info);
-    }
-
-    &warning {
-        border-color: color(warning);
-        background-color: color(warningBackground);
-        color: color(warning);
-    }
-}
-
-// End of dashboard stuff

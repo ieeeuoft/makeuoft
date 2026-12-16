@@ -173,10 +173,8 @@ class ApplicationForm(forms.ModelForm):
             "resume_sharing",
         ]
         widgets = {
-            "school": forms.Select(
-                # Choices will be populated by select2
-                attrs={"class": "select2-school-select"},
-                choices=((None, ""),),
+            "school": forms.TextInput(
+                attrs={"list": "schools", "autocomplete": "organization"}
             ),
             "resume": MaterialFileInput(),
             "free_response_pronouns": forms.Textarea(
@@ -223,7 +221,7 @@ class ApplicationForm(forms.ModelForm):
                 }
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
-            "graduation_year": forms.NumberInput(attrs={"placeholder": 2023}),
+            "graduation_year": forms.NumberInput(attrs={"placeholder": "YYYY"}),
         }
 
     def __init__(self, *args, **kwargs):

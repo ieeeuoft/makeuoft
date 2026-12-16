@@ -175,7 +175,7 @@
     }
 
     &-segment {
-        background: #f0f0f0;
+        background: #1a3d60;
         position: absolute;
 
         &--a,
@@ -300,28 +300,30 @@
     @each $digit, $segments in $digit-segments {
         @each $segment in $segments {
             &-digit[data-digit="#{$digit}"] .hackathonStats-segment--#{$segment} {
-                background: var(--stat-segment-color, #000);
-                box-shadow: var(--stat-segment-glow, none);
+                background: #ffce64;
             }
         }
     }
 
-    &-board.is-scroll-lit &-digit {
-        --stat-segment-color: #f0f0f0;
+    &-digits {
+        filter: drop-shadow(0 0 4px #ffb61e61);
     }
-
-    &-segment {
-        transition: background-color 180ms ease, box-shadow 180ms ease;
+    &-board.powering &-bus::after {
+        content: "";
+        position: absolute;
+        inset: -1px 0;
+        background: linear-gradient(90deg, transparent, $gold, #fff3a2) left / 18% 100%
+            no-repeat;
+        animation: bus-pulse 1.15s ease-in-out both;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-        &-segment {
-            transition: none;
-        }
+    &-board.powering &-pin {
+        animation: power-on 0.6s ease-out backwards;
     }
-
-    &-board.is-scroll-lit &-pin {
-        --pin-power: 0;
+    &-board.powering &-projects &-pin {
+        animation-delay: 0.25s;
+    }
+    &-board.powering &-sponsors &-pin {
+        animation-delay: 0.5s;
     }
 
     &-pin {
@@ -399,3 +401,20 @@
     }
 }
 // End of "Hackathon stats" section
+@keyframes bus-pulse {
+    from {
+        background-position-x: -23%;
+    }
+    to {
+        background-position-x: 123%;
+    }
+}
+@keyframes power-on {
+    from {
+        box-shadow: none;
+        background: #866031;
+    }
+    65% {
+        box-shadow: 0 0 15px 3px #ffc02c;
+    }
+}

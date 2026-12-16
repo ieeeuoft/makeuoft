@@ -1,0 +1,20 @@
+<section class="sponsorsBoard" id="sponsors" aria-labelledby="sponsors-title" data-base="{{ static('') }}">
+    <div class="sponsorsBoard-rig">
+        <div class="sponsorsBoard-stage">
+            <header class="sponsorsBoard-head">
+                <p class="eyebrow">Our partners</p>
+                <h2 class="sponsorsBoard-title" id="sponsors-title">Sponsors</h2>
+                <p class="sponsorsBoard-lede">Scroll to light up the board. Select a chip to visit a sponsor.</p>
+                <div class="sponsorsBoard-actions">
+                    <button class="sponsorsBoard-switch" type="button" hidden>Show all logos</button>
+                    <a class="sponsorsBoard-cta" href="mailto:{{ contact_email }}">Become a sponsor <span aria-hidden="true">↗</span></a>
+                </div>
+            </header>
+            <ul class="sponsorsBoard-list" aria-label="Our sponsors"></ul>
+            <div class="sponsorsBoard-bench" aria-hidden="true">
+                <div class="sponsorsBoard-track"><svg class="sponsorsBoard-svg" xmlns="http://www.w3.org/2000/svg" focusable="false"></svg></div>
+            </div>
+            <input class="sponsorsBoard-position" type="range" min="0" max="100" value="0" aria-label="Sponsor board position">
+        </div>
+    </div>
+</section>

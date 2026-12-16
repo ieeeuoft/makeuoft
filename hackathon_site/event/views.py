@@ -49,6 +49,7 @@ class IndexView(FormView):
         # it is reflected in templates for testing
         context["is_registration_open"] = is_registration_open
 
+        context["registration_ended"] = _now() >= settings.REGISTRATION_CLOSE_DATE
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
         return context
@@ -126,6 +127,7 @@ class DashboardView(LoginRequiredMixin, FormView):
         # it is reflected in templates for testing
         context["is_registration_open"] = is_registration_open
 
+        context["registration_ended"] = _now() >= settings.REGISTRATION_CLOSE_DATE
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
 

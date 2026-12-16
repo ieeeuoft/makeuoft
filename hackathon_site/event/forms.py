@@ -62,11 +62,8 @@ class InterestForm(forms.ModelForm):
             "email_agree",
         ]
         widgets = {
-            "school": forms.Select(
-                # Choices are populated client-side by Select2 from MLH's
-                # verified schools list (see landing.html).
-                attrs={"class": "select2-school-select"},
-                choices=((None, ""),),
+            "school": forms.TextInput(
+                attrs={"list": "schools", "autocomplete": "organization"}
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
         }

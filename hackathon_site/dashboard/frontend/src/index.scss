@@ -13,17 +13,17 @@ input,
 select,
 textarea {
     cursor: pointer;
-    outline: none;
+
     text-decoration: none;
 }
 
 body {
     margin: 0;
-    font-family: font(body);
+    font-family: font(body), Arial, sans-serif;
     background-color: color(backgroundC);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: rgba(0, 0, 0, 0.87);
+    color: color(font);
     font-size: size(md);
 
     @include responsive(sm-down) {
@@ -64,5 +64,20 @@ h3,
 }
 
 .MuiOutlinedInput-root {
-    border-radius: 0;
+    border-radius: 10px;
+}
+@font-face {
+    font-family: Manrope;
+    src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #e69d17;
+    outline-offset: 3px;
+}
+input,
+textarea {
+    cursor: text;
 }

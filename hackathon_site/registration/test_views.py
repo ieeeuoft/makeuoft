@@ -9,6 +9,7 @@ from django.urls import reverse
 from rest_framework import status
 
 from hackathon_site.tests import SetupUserMixin
+from hackathon_site.utils import strftime
 from registration.forms import ApplicationForm
 from registration.models import Application, Team, User
 from registration.views import SignUpView
@@ -82,7 +83,9 @@ class SignUpClosedViewTestCase(TestCase):
         self.view = reverse("registration:signup_closed")
 
     @override_settings(REGISTRATION_OPEN_DATE=None)
-    def test_opening_date_not_announced(self):
+    @patch("registration.views._now")
+    def test_opening_date_not_announced(self, mock_now):
+        mock_now.return_value = settings.REGISTRATION_CLOSE_DATE - timedelta(days=30)
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have not opened yet")
         self.assertContains(response, "will be announced soon")
@@ -99,7 +102,7 @@ class SignUpClosedViewTestCase(TestCase):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have not opened yet")
         self.assertContains(
-            response, settings.REGISTRATION_OPEN_DATE.strftime("%B %-d, %Y")
+            response, strftime(settings.REGISTRATION_OPEN_DATE, "%B %-d, %Y")
         )
 
     @override_settings(
@@ -127,7 +130,7 @@ class SignUpClosedViewTestCase(TestCase):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have closed")
         self.assertContains(
-            response, settings.REGISTRATION_CLOSE_DATE.strftime("%B %-d, %Y")
+            response, strftime(settings.REGISTRATION_CLOSE_DATE, "%B %-d, %Y")
         )
 
 

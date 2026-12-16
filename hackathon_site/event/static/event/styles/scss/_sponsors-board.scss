@@ -1,0 +1,554 @@
+// "Sponsors" section: a breadboard where each sponsor is a DIP chip
+// (markup: event/sponsors-board.html, behaviour: event/js/sponsors-board.js).
+// Everything is scoped to .sponsorsBoard; the SVG parts drawn by the script use sb- classes.
+.sponsorsBoard {
+    // Section + instruments, in the site's palette
+    --sb-mat: #{$workbench};
+    --sb-mat-dot: #c37a161c;
+    --sb-ink: #0d2851;
+    --sb-muted: #375471;
+    --sb-board: #f6faff;
+    --sb-board-hi: #fff;
+    --sb-board-lo: #d7e6f3;
+    --sb-board-edge: #afc3d7;
+    --sb-board-print: #698199;
+    --sb-trench-a: #afc0d1;
+    --sb-trench-b: #96adc4;
+    --sb-hole: #152b43;
+    --sb-hole-lip: #ffffff;
+    --sb-wire: #188ee4;
+    --sb-wire-hi: #97dfff;
+    --sb-wire-lo: #064b97;
+    --sb-wire-shadow: rgba(30, 20, 40, 0.18);
+    --sb-on-wire: #ffffff;
+    --sb-font-mono: #{$mono};
+    scroll-margin-top: calc(var(--masthead-height) - 105px);
+
+    position: relative;
+    overflow-x: clip; // clip (unlike hidden) keeps position: sticky working
+    background-color: var(--sb-mat);
+    background-image: linear-gradient(
+            var(--sb-mat),
+            transparent 86px,
+            transparent calc(100% - 86px),
+            var(--sb-mat)
+        ),
+        radial-gradient(var(--sb-mat-dot) 1px, transparent 1.3px);
+    background-size: 100% 100%, 14px 14px;
+    color: var(--sb-ink);
+
+    // ---------- pinned stage ----------
+    &-rig {
+        position: relative;
+    }
+
+    &-stage {
+        position: sticky;
+        top: var(--masthead-height);
+        height: calc(100vh - var(--masthead-height));
+        height: calc(100dvh - var(--masthead-height));
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(14px, 3vh, 32px);
+        padding: 16px 0;
+        overflow: hidden;
+        overflow: clip;
+    }
+
+    &-head {
+        width: min(90%, 1190px);
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+        .eyebrow {
+            justify-content: center;
+            margin-bottom: 6px;
+            &::before {
+                display: none;
+            }
+        }
+    }
+    &-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px clamp(12px, 2vw, 24px);
+        flex-wrap: wrap;
+        margin-top: 14px;
+        font-size: 14px;
+    }
+    .eyebrow,
+    &-cta {
+        color: #114f79;
+    }
+    &-cta {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        gap: 6px;
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+    &-switch {
+        color: $blue;
+        border: 1px solid #a0c3e1;
+        background: #ffffffd9;
+        padding: 8px clamp(10px, 2vw, 17px);
+        min-height: 42px;
+        font-size: 14px;
+        font-weight: 800;
+        border-radius: 10px;
+        &:hover {
+            background: white;
+            border-color: $blue;
+        }
+    }
+
+    &-title {
+        margin: 0 0 8px;
+        line-height: 1.1;
+        color: inherit;
+    }
+
+    &-lede {
+        max-width: 46ch;
+        text-wrap: balance;
+        margin: 0 auto;
+        color: var(--sb-muted);
+        font-size: clamp(15px, 1.25vw, 17px);
+        line-height: 1.5;
+    }
+
+    &.is-board &-list,
+    &-vhProbe {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    &-vhProbe {
+        width: 0;
+        height: 100vh;
+        height: 100svh;
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    &-bench {
+        position: relative;
+        width: 100%;
+        flex: none;
+    }
+
+    &-track {
+        position: absolute;
+        left: 0;
+        top: 0;
+        will-change: transform;
+    }
+
+    // Show the full directory on request, on short screens and with reduced motion.
+    &:not(.is-board) {
+        .sponsorsBoard-stage {
+            position: static;
+            height: auto;
+            padding: clamp(42px, 6vw, 85px) 0;
+        }
+        .sponsorsBoard-lede,
+        .sponsorsBoard-bench,
+        .sponsorsBoard-position {
+            display: none;
+        }
+        .sponsorsBoard-list {
+            display: flex;
+            width: min(90%, 1060px);
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 10px auto 0;
+            gap: 16px;
+            padding: 0;
+            list-style: none;
+            li {
+                width: calc(25% - 12px);
+            }
+            @media (max-width: 760px) {
+                li {
+                    width: calc(50% - 8px);
+                }
+            }
+        }
+        .sponsor-card {
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            background: white;
+            height: clamp(94px, 13vw, 145px);
+            box-shadow: 0 5px 12px #174f8010;
+            border: 1px solid $line;
+            border-radius: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            img {
+                width: 100%;
+                height: clamp(48px, 8vw, 84px);
+                object-fit: contain;
+            }
+            &:hover,
+            &:focus-visible {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 20px #174f801f;
+                border-color: $blue;
+            }
+        }
+    }
+
+    svg.sponsorsBoard-svg {
+        display: block;
+        overflow: visible;
+    }
+
+    // A single rail below the board, with a larger touch target than the visible track.
+    &-position {
+        --progress: 0%;
+        appearance: none;
+        width: min(66%, 320px);
+        margin: 0 auto;
+        flex: 0 0 44px;
+        background: transparent;
+        cursor: pointer;
+        border-radius: 12px;
+        &:disabled {
+            visibility: hidden;
+        }
+
+        @mixin rail {
+            height: 4px;
+            border-radius: 4px;
+            background: linear-gradient(
+                to right,
+                $blue var(--progress),
+                #7190ad var(--progress)
+            );
+        }
+        @mixin knob {
+            box-sizing: border-box;
+            width: 16px;
+            height: 16px;
+            background: $gold;
+            border: 3px solid $ink;
+            border-radius: 50%;
+        }
+        &::-webkit-slider-runnable-track {
+            @include rail;
+        }
+        &::-moz-range-track {
+            @include rail;
+        }
+        &::-webkit-slider-thumb {
+            appearance: none;
+            margin-top: -6px;
+            @include knob;
+        }
+        &::-moz-range-thumb {
+            @include knob;
+        }
+        @media (forced-colors: active) {
+            appearance: auto;
+        }
+    }
+
+    // ---------- SVG: board ----------
+    .sb-face {
+        fill: url(#sb-boardGrad);
+        stroke: var(--sb-board-edge);
+        stroke-width: 0.6;
+    }
+    .sb-under {
+        fill: var(--sb-wire-shadow);
+    }
+    .sb-groove {
+        stroke: var(--sb-board-lo);
+        stroke-width: 0.8;
+    }
+    .sb-trench {
+        fill: url(#sb-trenchGrad);
+    }
+    .sb-hole {
+        fill: var(--sb-hole);
+    }
+    .sb-lip {
+        fill: var(--sb-hole-lip);
+        opacity: 0.85;
+    }
+    .sb-red {
+        stroke: #d9443a;
+        stroke-width: 1.1;
+    }
+    .sb-blue {
+        stroke: #2e6fd8;
+        stroke-width: 1.1;
+    }
+    .sb-print {
+        fill: var(--sb-board-print);
+        font-family: var(--sb-font-mono);
+        font-size: 4.6px;
+    }
+    .sb-sign {
+        font-family: var(--sb-font-mono);
+        font-size: 7px;
+        font-weight: 500;
+    }
+
+    // ---------- SVG: wires ----------
+    .sb-wire path {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .sb-w-shadow {
+        stroke: var(--sb-wire-shadow);
+        stroke-width: 6;
+    }
+    .sb-wire .sb-w-metal {
+        stroke: #b9bfc4;
+        stroke-width: 1.5;
+        stroke-linecap: butt;
+    }
+    .sb-k-signal .sb-w-lo {
+        stroke: var(--sb-wire-lo);
+        stroke-width: 5.6;
+    }
+    .sb-k-signal .sb-w-body {
+        stroke: var(--sb-wire);
+        stroke-width: 4.5;
+    }
+    .sb-k-signal .sb-w-hi {
+        stroke: var(--sb-wire-hi);
+        stroke-width: 1.3;
+        opacity: 0.75;
+    }
+    .sb-k-red .sb-w-lo {
+        stroke: #8f1f18;
+        stroke-width: 5.6;
+    }
+    .sb-k-red .sb-w-body {
+        stroke: #d6382e;
+        stroke-width: 4.5;
+    }
+    .sb-k-red .sb-w-hi {
+        stroke: #f49a8f;
+        stroke-width: 1.3;
+        opacity: 0.7;
+    }
+    .sb-k-black .sb-w-lo {
+        stroke: #0a0b0c;
+        stroke-width: 5.6;
+    }
+    .sb-k-black .sb-w-body {
+        stroke: #2a2e31;
+        stroke-width: 4.5;
+    }
+    .sb-k-black .sb-w-hi {
+        stroke: #737b82;
+        stroke-width: 1.3;
+        opacity: 0.7;
+    }
+    .sb-cable .sb-w-lo {
+        stroke-width: 8.2;
+    }
+    .sb-cable .sb-w-body {
+        stroke-width: 7;
+    }
+    .sb-cable .sb-w-hi {
+        stroke-width: 1.8;
+    }
+    .sb-cable .sb-w-shadow {
+        stroke-width: 8.5;
+    }
+    .sb-w-cap {
+        fill: #151617;
+    }
+    .sb-w-flow {
+        stroke: var(--sb-on-wire);
+        stroke-width: 1.4;
+        stroke-dasharray: 1.4 12.6;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .sb-wire.is-live .sb-w-flow {
+        opacity: 0.6;
+        animation: sb-flow 1.1s linear infinite;
+    }
+    .sb-w-spark {
+        stroke-width: 2.6;
+        stroke-dasharray: 10 300;
+        stroke-dashoffset: 10;
+        opacity: 0;
+    }
+    .sb-wire.is-run .sb-w-spark {
+        animation: sb-spark 0.5s cubic-bezier(0.45, 0, 0.8, 1) forwards;
+    }
+    // no wire animation while the section is off screen
+    &.is-idle .sb-wire.is-live .sb-w-flow {
+        animation-play-state: paused;
+    }
+
+    // ---------- SVG: chips ----------
+    .sb-chip {
+        cursor: pointer;
+
+        &:focus {
+            outline: none;
+        }
+    }
+    .sb-chip--nolink {
+        cursor: default;
+    }
+    .sb-chip-shadow {
+        fill: #000;
+        opacity: 0.34;
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
+    }
+    .sb-chip-lift {
+        transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    a.sb-chip:hover .sb-chip-lift,
+    .sb-chip.is-focused .sb-chip-lift {
+        transform: translateY(-2.5px);
+    }
+    a.sb-chip:hover .sb-chip-shadow,
+    .sb-chip.is-focused .sb-chip-shadow {
+        transform: translate(1.5px, 3.5px);
+        opacity: 0.24;
+    }
+    .sb-chip-focus {
+        fill: none;
+        stroke: var(--sb-wire);
+        stroke-width: 1.6;
+        opacity: 0;
+    }
+    .sb-chip.is-focused .sb-chip-focus {
+        opacity: 1;
+    }
+    .sb-t-name {
+        font-family: Manrope, Arial, sans-serif;
+        font-weight: 600;
+        fill: #d3d6d8;
+        letter-spacing: -0.01em;
+    }
+    // the name stands in for a logo only when the image fails to load
+    .sb-t-fallback,
+    .is-logo-missing .sb-chip-logo {
+        display: none;
+    }
+    .is-logo-missing .sb-t-fallback {
+        display: inline;
+    }
+    .sb-t-etch {
+        font-family: var(--sb-font-mono);
+        font-size: 4.4px;
+        fill: #8d9296;
+    }
+    .sb-t-tape {
+        font-family: Manrope, Arial, sans-serif;
+        font-weight: 600;
+        font-size: 8px;
+        fill: #4b3f1c;
+        letter-spacing: 0.01em;
+    }
+    .sb-t-tape-sub {
+        font-family: var(--sb-font-mono);
+        font-size: 3.6px;
+        fill: #7b6c3d;
+    }
+
+    // ---------- SVG: LEDs ----------
+    .sb-led-lit,
+    .sb-led-bloom,
+    .sb-led-pool {
+        opacity: 0;
+        transition: opacity 0.25s;
+    }
+    .sb-led.is-on .sb-led-lit,
+    .sb-led.is-on .sb-led-bloom {
+        opacity: 1;
+    }
+    .sb-led.is-on .sb-led-pool {
+        opacity: 0.95;
+    }
+    .sb-led.is-on .sb-led-lit {
+        animation: sb-flick 0.36s linear;
+    }
+
+    @media (max-height: 680px) {
+        &-stage {
+            gap: 14px;
+        }
+        &-head .eyebrow {
+            display: none;
+        }
+        &-title {
+            font-size: 32px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sb-w-flow,
+        .sb-w-spark {
+            display: none;
+        }
+
+        .sb-led.is-on .sb-led-lit {
+            animation: none;
+        }
+
+        .sb-chip-lift,
+        .sb-chip-shadow,
+        .sb-led-lit,
+        .sb-led-bloom,
+        .sb-led-pool {
+            transition: none;
+        }
+    }
+}
+
+@keyframes sb-flow {
+    to {
+        stroke-dashoffset: -14;
+    }
+}
+
+@keyframes sb-spark {
+    0% {
+        stroke-dashoffset: 10;
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        stroke-dashoffset: -100;
+        opacity: 0;
+    }
+}
+
+@keyframes sb-flick {
+    from {
+        opacity: 0;
+    }
+    65% {
+        opacity: 1;
+        filter: brightness(1.35);
+    }
+}
+// End of "Sponsors" section

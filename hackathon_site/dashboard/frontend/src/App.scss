@@ -3,6 +3,17 @@
 
 .App {
     background-color: color(backgroundC);
+    background-image: linear-gradient(#4696ce10 1px, transparent 1px),
+        linear-gradient(90deg, #4696ce10 1px, transparent 1px);
+    background-size: 36px 36px;
+    .MuiPaper-rounded {
+        border: 1px solid #c4ddef;
+        border-radius: 16px;
+        box-shadow: 0 8px 26px #14487a10;
+    }
+    .MuiButton-containedPrimary {
+        min-height: 42px;
+    }
     @include flexPosition($jusCon: space-between, $dir: column);
     min-height: 100vh;
     width: 100%;
@@ -18,6 +29,6 @@
     }
 
     .MuiButton-label {
-        white-space: nowrap;
+        overflow-wrap: anywhere;
     }
 }

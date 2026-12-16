@@ -67,6 +67,7 @@ export const LoginForm = ({
                     label="Email"
                     onChange={handleChange}
                     name="email"
+                    autoComplete="username"
                     value={email}
                     variant="outlined"
                 />
@@ -81,6 +82,7 @@ export const LoginForm = ({
                     label="Password"
                     onChange={handleChange}
                     name="password"
+                    autoComplete="current-password"
                     type="password"
                     value={password}
                     variant="outlined"

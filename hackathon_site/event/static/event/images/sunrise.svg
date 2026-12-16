@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 210">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff5ae"/>
+      <stop offset=".5" stop-color="#ffbd42"/>
+      <stop offset="1" stop-color="#ec8c39"/>
+    </linearGradient>
+    <path id="spark" fill="#ffdb78" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>
+    <g id="ray" fill="none" stroke="#ffd373" stroke-width="2.5" stroke-linecap="round">
+      <path d="M941 89h-94l-31-31H696m51 22h58l22 22h91m0 14H810l-19-19h-77"/>
+      <circle cx="690" cy="58" r="5"/><circle cx="743" cy="80" r="4"/>
+      <circle cx="709" cy="97" r="4" fill="#ffcb57"/>
+    </g>
+  </defs>
+  <circle cx="1000" cy="139" r="134" fill="#febf60" opacity=".08"/>
+  <circle cx="1000" cy="139" r="113" fill="#febf60" opacity=".13"/>
+  <use href="#ray"/>
+  <use href="#ray" transform="translate(2000) scale(-1 1)"/>
+  <circle cx="1000" cy="139" r="94" fill="url(#sun)"/>
+  <path d="M890 104h55m-29 10h61m71-44h31m-47 20h93M380 62h62m12 0h17M1217 26h52" fill="none" stroke="#fff5c2" stroke-width="4" stroke-linecap="round"/>
+  <use href="#spark" x="534" y="35"/>
+  <use href="#spark" x="867" y="47"/>
+  <use href="#spark" x="1155" y="27"/>
+  <use href="#spark" x="1340" y="70"/>
+  <path d="M0 98Q223 12 483 95T992 126T1440 107V210H0Z" fill="#f0ab3a"/>
+  <path d="M0 112C250 25 402 99 628 146S1168 59 1440 131V210H0Z" fill="#ffc951"/>
+  <path d="M0 152C256 43 507 167 729 167S1192 80 1440 154V210H0Z" fill="#ffdf83"/>
+</svg>
