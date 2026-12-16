@@ -738,6 +738,37 @@ class LandingContentTestCase(TestCase):
         self.assertContains(response, 'data-start="2027-02-13T08:00:00-05:00"')
         self.assertContains(response, 'data-start-title="Countdown to February 13"')
 
+    @override_settings(
+        REGISTRATION_OPEN_DATE=OPEN_DATE,
+        REGISTRATION_CLOSE_DATE=CLOSE_DATE,
+        EVENT_START_DATE=datetime(2027, 2, 13, 8, 0, 0, tzinfo=settings.TZ_INFO),
+    )
+    def test_countdown_caption_names_the_date_counted_down_to(self):
+        """
+        While applications are open, the countdown runs to the deadline, so the
+        caption under it gives the deadline rather than the event dates
+        """
+        deadline = "Apply by January 21, 2027 at 11:59 PM ET"
+        event = "Saturday, February 13 – Sunday, February 14"
+        cases = [
+            (True, False, deadline),
+            (False, True, "Applications open December 16, 2026"),
+            (False, False, event),
+        ]
+        for is_open, is_upcoming, caption in cases:
+            with self.subTest(open=is_open, upcoming=is_upcoming), patch(
+                "event.views.is_registration_open", return_value=is_open
+            ), patch("event.views.is_registration_upcoming", return_value=is_upcoming):
+                response = self.client.get(self.view)
+                self.assertContains(response, f"<p>{caption}</p>", html=True)
+                # Each milestone's caption, for when the countdown moves on
+                self.assertContains(response, f'data-close-caption="{deadline}"')
+                self.assertContains(
+                    response,
+                    'data-open-caption="Applications open December 16, 2026"',
+                )
+                self.assertContains(response, f'data-start-caption="{event}"')
+
     @override_settings(REGISTRATION_OPEN_DATE=None)
     def test_no_application_countdown_until_opening_date_is_announced(self):
         response = self.client.get(self.view)

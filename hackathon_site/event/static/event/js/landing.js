@@ -78,12 +78,14 @@ const landingMotion = (() => {
     // from the opening date (inclusive) until the closing date (exclusive). The
     // application dates are left out until the opening date is announced.
     const milestones = [
-        [timer.dataset.open, "Applications open in"],
-        [timer.dataset.close, "Applications close in"],
-        [timer.dataset.start, timer.dataset.startTitle],
+        [timer.dataset.open, "Applications open in", timer.dataset.openCaption],
+        [timer.dataset.close, "Applications close in", timer.dataset.closeCaption],
+        [timer.dataset.start, timer.dataset.startTitle, timer.dataset.startCaption],
     ]
         .filter(([date]) => date)
-        .map(([date, title]) => ({ time: Date.parse(date), title }));
+        .map(([date, title, caption]) => ({ time: Date.parse(date), title, caption }));
+    // Says what the countdown is counting down to
+    const caption = timer.nextElementSibling;
     const displays = Array.from(timer.querySelectorAll(".flip-display"));
     let timeout;
     let visible = false;
@@ -130,10 +132,12 @@ const landingMotion = (() => {
         if (!next) {
             timer.hidden = true;
             title.textContent = "MakeUofT 2027";
+            caption.textContent = timer.dataset.startCaption;
             return;
         }
         const remaining = next.time - now;
         title.textContent = next.title;
+        caption.textContent = next.caption;
         const live = landingMotion.enabled;
         const seconds = live
             ? Math.ceil(remaining / 1000)

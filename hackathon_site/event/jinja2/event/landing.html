@@ -136,10 +136,16 @@
         </div>
         <div class="countdown">
             <h3>MakeUofT 2027</h3>
+            {# Each milestone's caption says what is being counted down to: the application dates while they matter, then the event #}
+            {% set event_caption = "Saturday, February 13 – Sunday, February 14" %}
+            {% if registration_open_date is not none %}
+                {% set open_caption = "Applications open " ~ localtime(registration_open_date)|strftime('%B %-d, %Y') %}
+                {% set close_caption = "Apply by " ~ localtime(registration_close_date)|strftime('%B %-d, %Y at %-I:%M %p') ~ " ET" %}
+            {% endif %}
             {# ISO 8601 with the real Toronto UTC offset, so the countdown is correct in any browser timezone. The application dates are left out until the opening date is announced. #}
             <div class="timer" hidden
-                {% if registration_open_date is not none %}data-open="{{ registration_open_date|local_isoformat }}" data-close="{{ registration_close_date|local_isoformat }}"{% endif %}
-                data-start="{{ event_start_date|local_isoformat }}" data-start-title="Countdown to {{ localtime(event_start_date)|strftime('%B %-d') }}">
+                {% if registration_open_date is not none %}data-open="{{ registration_open_date|local_isoformat }}" data-open-caption="{{ open_caption }}" data-close="{{ registration_close_date|local_isoformat }}" data-close-caption="{{ close_caption }}"{% endif %}
+                data-start="{{ event_start_date|local_isoformat }}" data-start-title="Countdown to {{ localtime(event_start_date)|strftime('%B %-d') }}" data-start-caption="{{ event_caption }}">
                 {% for unit in ['Days','Hours','Minutes','Seconds'] %}
                 <div>
                     <strong class="flip-display" aria-hidden="true"></strong>
@@ -147,7 +153,7 @@
                 </div>
                 {% endfor %}
             </div>
-            <p>Saturday, February 13 – Sunday, February 14</p>
+            <p>{% if open and close_caption is defined %}{{ close_caption }}{% elif upcoming and open_caption is defined %}{{ open_caption }}{% else %}{{ event_caption }}{% endif %}</p>
         </div>
     </section>
 
@@ -208,6 +214,6 @@
 
 {% block scripts %}
 {% for script in ['js/landing', 'scripts/lcd-typewriter', 'js/stats-component', 'js/sponsors-data', 'js/sponsors-board'] %}
-<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-release"></script>
+<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-landing"></script>
 {% endfor %}
 {% endblock %}
