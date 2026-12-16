@@ -159,7 +159,9 @@ class ActivationViewTestCase(SetupUserMixin, TestCase):
         response = self.client.get(self._build_view(self.activation_key))
         self.assertContains(response, "Account already activated")
         self.assertContains(response, reverse("event:login"))
-        self.assertNotContains(response, settings.CONTACT_EMAIL)
+        # The page itself doesn't ask for help (the site footer always lists the email)
+        main = response.content.decode().split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertNotIn(settings.CONTACT_EMAIL, main)
 
     @override_settings(ACCOUNT_ACTIVATION_DAYS=0)
     def test_activation_link_expired(self):

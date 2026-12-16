@@ -52,10 +52,10 @@ class SignUpForm(UserCreationForm):
         ]
         labels = {
             User.get_email_field_name(): _("Email"),
-            "first_name": _("First Name"),
-            "last_name": _("Last Name"),
+            "first_name": _("First name"),
+            "last_name": _("Last name"),
             "password1": _("Password"),
-            "password2": _("Confirm Password"),
+            "password2": _("Confirm password"),
         }
 
     def __init__(self, *args, **kwargs):
@@ -177,45 +177,35 @@ class ApplicationForm(forms.ModelForm):
                 attrs={"list": "schools", "autocomplete": "organization"}
             ),
             "resume": MaterialFileInput(),
-            "free_response_pronouns": forms.Textarea(
-                attrs={"class": "materialize-textarea", "data-length": 200}
-            ),
-            "free_response_gender": forms.Textarea(
-                attrs={"class": "materialize-textarea", "data-length": 200}
-            ),
-            "free_response_sexual_identity": forms.Textarea(
-                attrs={"class": "materialize-textarea", "data-length": 200}
-            ),
+            "free_response_pronouns": forms.Textarea(attrs={"data-length": 200}),
+            "free_response_gender": forms.Textarea(attrs={"data-length": 200}),
+            "free_response_sexual_identity": forms.Textarea(attrs={"data-length": 200}),
             "free_response_dietary_restrictions": forms.Textarea(
-                attrs={"class": "materialize-textarea", "data-length": 200}
+                attrs={"data-length": 200}
             ),
             "free_response_highest_formal_education": forms.Textarea(
-                attrs={"class": "materialize-textarea", "data-length": 200}
+                attrs={"data-length": 200}
             ),
             "past_hackathon_info": forms.Textarea(
                 attrs={
-                    "class": "materialize-textarea",
                     "placeholder": "Insert past hackathon description here...",
                     "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
             "community_problem": forms.Textarea(
                 attrs={
-                    "class": "materialize-textarea",
                     "placeholder": "I would use technology to solve...",
                     "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
             "proud_project": forms.Textarea(
                 attrs={
-                    "class": "materialize-textarea",
                     "placeholder": "One project I was especially proud of was...",
                     "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
             ),
             "deadline_plan": forms.Textarea(
                 attrs={
-                    "class": "materialize-textarea",
                     "placeholder": "My plan would be...",
                     "data-max-words": MAX_WRITTEN_RESPONSE_WORDS,
                 }
@@ -228,6 +218,11 @@ class ApplicationForm(forms.ModelForm):
         self.user = kwargs.pop("user")
         super().__init__(*args, **kwargs)
         self.label_suffix = ""
+        self.fields["tshirt_size"].label = _("T-shirt size")
+        self.fields["program"].help_text = _("Program or major")
+        self.fields["linkedin"].help_text = _("LinkedIn profile (optional)")
+        self.fields["github"].help_text = _("GitHub profile (optional)")
+        self.fields["devpost"].help_text = _("Devpost profile (optional)")
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
         for field_name in WRITTEN_RESPONSE_FIELDS:

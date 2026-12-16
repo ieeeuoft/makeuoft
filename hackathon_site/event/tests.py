@@ -95,12 +95,13 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
     def test_index_view(self):
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # The Apply button appears in the header and the hero
         self.assertContains(
             response,
-            'class="btn-small waves-effect waves-light colorBtn">Apply</a>',
+            f'href="{reverse("registration:signup")}" class="colorBtn colorBtn--gold">Apply',
             count=2,
         )
-        self.assertNotContains(response, "Register Your Interest")
+        self.assertNotContains(response, "Register your interest")
         self.assertContains(response, "Apply")
         self.assertContains(response, reverse("registration:signup"))
 
@@ -108,12 +109,12 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self._login()
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertContains(response, "Logout")
+        self.assertContains(response, "Log out")
 
     def test_links_to_application_when_not_applied_and_registration_open(self):
         self._login()
         response = self.client.get(self.view)
-        self.assertContains(response, "Continue Application")
+        self.assertContains(response, "Continue application")
         self.assertContains(response, reverse("registration:application"))
 
     @patch("event.views.is_registration_open")
@@ -123,14 +124,14 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         mock_is_registration_open.return_value = False
         self._login()
         response = self.client.get(self.view)
-        self.assertContains(response, "Go to Dashboard")
+        self.assertContains(response, "Go to dashboard")
         self.assertContains(response, reverse("event:dashboard"))
 
     def test_links_to_dashboard_when_applied(self):
         self._login()
         self._apply()
         response = self.client.get(self.view)
-        self.assertContains(response, "Go to Dashboard")
+        self.assertContains(response, "Go to dashboard")
         self.assertContains(response, reverse("event:dashboard"))
 
     @patch("event.views.is_registration_open")
@@ -149,7 +150,7 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         """The public MLH interest form and its checkboxes render on the page."""
         mock_is_registration_open.return_value = False
         response = self.client.get(self.view)
-        self.assertContains(response, "Register Your Interest")
+        self.assertContains(response, "Register your interest")
         self.assertContains(response, "MLH Code of Conduct")
         self.assertContains(response, 'name="conduct_agree"')
         self.assertContains(response, 'name="logistics_agree"')
@@ -161,7 +162,7 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
     def test_home_after_registration(self, mock_now, mock_is_registration_open):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have closed")
-        self.assertNotContains(response, "Register Your Interest")
+        self.assertNotContains(response, "Register your interest")
         self.assertContains(response, reverse("event:login"))
 
 
@@ -825,7 +826,7 @@ class PasswordResetTestCase(SetupUserMixin, TestCase):
             reverse("event:reset_password_confirm", args=[uid_hash, "set-password"]),
         )
         redirected_response = response.client.get(response.url)
-        self.assertContains(redirected_response, "Reset Password")
+        self.assertContains(redirected_response, "Reset password")
 
     def test_reset_password_confirm_valid_submit_redirect(self):
         user_data = {"email": self.user.email}

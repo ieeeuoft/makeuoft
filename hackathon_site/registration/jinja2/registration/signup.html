@@ -1,14 +1,14 @@
 {% extends "event/form_base.html" %}
 
-{% block title %}Sign Up - MakeUofT 2027{% endblock %}
+{% block title %}Sign up · MakeUofT 2027{% endblock %}
 {% block form_title %}Sign up{% endblock %}
 
-{% block nav_logout_login_links %}{% endblock %}
+{% set hide_apply_link = true %}
 
-{% block form_img %}<img src="{{ static('event/images/signup.svg') }}"  alt="Signup image" />{% endblock %}
+{% block form_img %}{% include "event/maker-board.html" %}{% endblock %}
 
 {% set form_action=url("registration:signup") %}
-               
+
 {% block form_inputs %}
     {{ render_field(form.email) }}
     {{ render_field(form.first_name) }}
@@ -16,23 +16,15 @@
     {{ render_field(form.password1, show_help_text=True) }}
     {{ render_field(form.password2) }}
     {{ render_field(form.captcha) }}
-
-    {% if form.non_field_errors() %}
-        {% for error in form.non_field_errors() %}
-            {{ error }}
-        {% endfor %}
-    {% endif %}
 {% endblock %}
 
 {% block form_button %}
-<button type="submit" class="btn-small waves-effect waves-light colorBtn">Sign up</button>
+<button type="submit" class="colorBtn">Sign up</button>
 {% endblock %}
 
 {% block form_bottom %}
-<div class="col s12 loginLink">
-    <a href="{{ url("event:login") }}" class="primaryText hoverLink">Back to Login</a>
+<div class="loginLink">
+    <a class="learn" href="{{ url("event:login") }}">Already have an account? Log in{{ icon("arrow-right") }}</a>
 </div>
-<div class="center col s12 ">
-    Something wrong? <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">Contact us</a>.
-</div>
+<p class="center">Something wrong? <a href="mailto:{{ contact_email }}">Contact us</a>.</p>
 {% endblock %}

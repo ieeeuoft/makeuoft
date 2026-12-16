@@ -1,11 +1,11 @@
 {% extends "event/form_base.html" %}
 
-{% block title %}Login - MakeUofT 2027{% endblock %}
-{% block form_title %}Login{% endblock %}
+{% block title %}Log in · MakeUofT 2027{% endblock %}
+{% block form_title %}Log in{% endblock %}
 
-{% block nav_logout_login_links %}{% endblock %}
+{% set hide_login_link = true %}
 
-{% block form_img %}<img alt="" src="{{ static('event/images/login.svg') }}">{% endblock %}
+{% block form_img %}{% include "event/maker-board.html" %}{% endblock %}
 
 {% set form_action=url("event:login") %}
 
@@ -14,17 +14,16 @@
 {% endif %}
 
 {% block form_inputs %}
-<div class="input-field row col s12" style="margin-bottom: 0;">
+<div class="input-field">
     <input
         id="{{ form.username.id_for_label }}"
         name="username"
         type="email" autocomplete="username" required
-        class="{% if form.username.errors %}invalid{% endif %}"
         value="{{ form.username.value() or ""}}"
     >
     <label for="{{ form.username.id_for_label }}">Email</label>
     {% if form.username.errors %}
-        <span class="formFieldError col s12">
+        <span class="formFieldError">
         {% for error in form.username.errors %}
             {{ error }}
             <br />
@@ -32,16 +31,15 @@
         </span>
     {% endif %}
 </div>
-<div class="input-field row col s12">
+<div class="input-field">
     <input
         id="{{ form.password.id_for_label }}"
         name="password"
         type="password" autocomplete="current-password" required
-        class="{% if form.password.errors %}invalid{% endif %}"
     >
     <label for="{{ form.password.id_for_label }}">Password</label>
     {% if form.password.errors %}
-        <span class="formFieldError col s12">
+        <span class="formFieldError">
         {% for error in form.password.errors %}
             {{ error }}
             <br />
@@ -49,30 +47,18 @@
         </span>
     {% endif %}
 </div>
-{% if form.non_field_errors() %}
-    {% for error in form.non_field_errors() %}
-        <div class="formFieldError col s12">
-            {{ error }}
-        </div>
-        
-    {% endfor %}
-{% endif %}
 {% endblock %}
 
 {% block form_button %}
-<button type="submit" id="login-submit" class="btn-small waves-effect waves-light colorBtn">Login</button>
+<button type="submit" id="login-submit" class="colorBtn">Log in</button>
 {% endblock %}
 
 {% block form_bottom %}
-<div class="row col s12 rowMarginPadding">
+<div class="rowMarginPadding">
     {% if is_registration_open() %}
-    <div class="loginLink"><a href="{{ url('registration:signup') }}">Create account</a></div>
+    <div class="loginLink"><a class="learn" href="{{ url('registration:signup') }}">Create account{{ icon("arrow-right") }}</a></div>
     {% endif %}
-    <div class="col m6 s12 loginLink">
-        <a href="{{ url("event:reset_password") }}" class="primaryText hoverLink">Forgot Password</a>
-    </div>
+    <div class="loginLink"><a class="learn" href="{{ url("event:reset_password") }}">Forgot password?{{ icon("arrow-right") }}</a></div>
 </div>
-<div class="col s12 center">
-    Something wrong? <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">Contact us</a>.
-</div>
+<p class="center">Something wrong? <a href="mailto:{{ contact_email }}">Contact us</a>.</p>
 {% endblock %}

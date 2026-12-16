@@ -7,7 +7,7 @@
 
 {% block nav_links %}
     <li><a href="{{ url("event:dashboard") }}">Dashboard</a></li>
-    <li><a href="{{ url("event:change_password") }}">Change Password</a></li>
+    <li><a href="{{ url("event:change_password") }}">Change password</a></li>
 {% endblock %}
 
 {% set form_action=url("registration:application") %}
@@ -20,65 +20,58 @@
         {% endfor %}
     </nav>
     {% if form.errors %}<p class="formError" role="alert">Check the highlighted fields below before submitting again.</p>{% endif %}
-    {% if form.non_field_errors() %}
-        <div class="row col s12">
-            {% for error in form.non_field_errors() %}
-                <span class="formError">{{ error }}</span>
-            {% endfor %}
-        </div>
-    {% endif %}
 {% endblock %}
 
 {% block form_inputs %}
-    <div class="col s12">
-        <h2 id="personal">Personal Information</h2>
+    <div>
+        <h2 id="personal">Personal information</h2>
     </div>
-    {{ render_field(form.age, size="s12 m6") }}
-    {{ render_field(form.phone_number, size="s12 m6") }}
-    {{ render_field(form.pronouns, size="s12 m6") }}
-    {{ render_field(form.free_response_pronouns, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.gender, size="s12 m6") }}
-    {{ render_field(form.free_response_gender, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.sexual_identity, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.free_response_sexual_identity, show_help_text_as_label=True, size="s12 m6") }}
-    {#    {{ render_field(form.ethnicity, size="s12 m6") }}#}
-    {{ render_field(form.city, size="s12 m6") }}
-    {{ render_field(form.country, size="s12 m6") }}
-    {{ render_field(form.tshirt_size, size="s12 m6") }}
-    {{ render_field(form.under_represented_group, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.dietary_restrictions, size="s12 m6") }}
-    {{ render_field(form.free_response_dietary_restrictions, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.highest_formal_education, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.free_response_highest_formal_education, show_help_text_as_label=True, size="s12 m6") }}
+    {{ render_field(form.age, size="m6") }}
+    {{ render_field(form.phone_number, size="m6") }}
+    {{ render_field(form.pronouns, size="m6") }}
+    {{ render_field(form.free_response_pronouns, show_help_text_as_label=True) }}
+    {{ render_field(form.gender, size="m6") }}
+    {{ render_field(form.free_response_gender, show_help_text_as_label=True) }}
+    {{ render_field(form.sexual_identity, show_help_text_as_label=True, size="m6") }}
+    {{ render_field(form.free_response_sexual_identity, show_help_text_as_label=True) }}
+    {#    {{ render_field(form.ethnicity, size="m6") }}#}
+    {{ render_field(form.city, size="m6") }}
+    {{ render_field(form.country, size="m6") }}
+    {{ render_field(form.tshirt_size, size="m6") }}
+    {{ render_field(form.under_represented_group, show_help_text_as_label=True, size="m6") }}
+    {{ render_field(form.dietary_restrictions, size="m6") }}
+    {{ render_field(form.free_response_dietary_restrictions, show_help_text_as_label=True) }}
+    {{ render_field(form.highest_formal_education, show_help_text_as_label=True, size="m6") }}
+    {{ render_field(form.free_response_highest_formal_education, show_help_text_as_label=True) }}
 
-    <div class="col s12">
+    <div>
         <h2 id="education">Education</h2>
     </div>
-    {{ render_field(form.school, size="s12 m6") }}
-    {{ render_field(form.study_level, show_help_text_as_label=True, size="s12 m6") }}
-    {{ render_field(form.graduation_year, size="s12 m6") }}
-    {{ render_field(form.program, size="s12 m6", show_help_text_as_label=True) }}
+    {{ render_field(form.school, size="m6") }}
+    {{ render_field(form.study_level, show_help_text_as_label=True, size="m6") }}
+    {{ render_field(form.graduation_year, size="m6") }}
+    {{ render_field(form.program, size="m6", show_help_text_as_label=True) }}
 
-    <div class="col s12">
-        <h2 id="profiles">Online Profiles</h2>
+    <div>
+        <h2 id="profiles">Online profiles</h2>
     </div>
-    {{ render_field(form.resume, size="s12", show_label=False) }}
-    {{ render_field(form.linkedin, size="s12", show_help_text_as_label=True) }}
-    {{ render_field(form.github, size="s12", show_help_text_as_label=True) }}
-    {{ render_field(form.devpost, size="s12", show_help_text_as_label=True) }}
+    {{ render_field(form.resume, show_label=False) }}
+    {{ render_field(form.linkedin, show_help_text_as_label=True) }}
+    {{ render_field(form.github, show_help_text_as_label=True) }}
+    {{ render_field(form.devpost, show_help_text_as_label=True) }}
 
-    <div class="col s12">
+    <div>
         <h2 id="questions">Questions</h2>
         <p>Draft your longer answers separately so you have a copy. Each response can be up to 250 words.</p>
     </div>
-    {{ render_field(form.how_many_hackathons, show_help_text_as_label=True, size="s12") }}
+    {{ render_field(form.how_many_hackathons, show_help_text_as_label=True) }}
     {{ render_field(form.past_hackathon_info, show_help_text_as_label=True, label_above=True) }}
     {{ render_field(form.community_problem, show_help_text_as_label=True, label_above=True) }}
     {{ render_field(form.proud_project, show_help_text_as_label=True, label_above=True) }}
     {{ render_field(form.deadline_plan, show_help_text_as_label=True, label_above=True) }}
-    {{ render_field(form.discovery_method, show_help_text_as_label=True, size="s12") }}
+    {{ render_field(form.discovery_method, show_help_text_as_label=True) }}
 
-    <div class="col s12">
+    <div>
         <h2 id="consent">Consent</h2>
         <p>We are currently in the process of partnering with MLH. The following 3 checkboxes are for this partnership. If we do not end up partnering with MLH, your information will not be shared.</p>
     </div>
@@ -90,19 +83,16 @@
 {% endblock %}
 
 {% block form_button %}
-    <div class="input-field col s12 center" style="margin-bottom: 0">
+    <div class="center">
         <p><strong>Review your application carefully.</strong> You won’t be able to edit your answers after submission.</p>
         <button type="submit" class="colorBtn">Submit application</button>
     </div>
 {% endblock %}
 
 {% block form_bottom %}
-    <br/>
-    <div class="center col s12">
-        Something wrong? <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">Contact us</a>.
-    </div>
+    <p class="center">Something wrong? <a href="mailto:{{ contact_email }}">Contact us</a>.</p>
 {% endblock %}
 
 {% block scripts %}
-    <script src="{{ static('event/js/application.js') }}?v=2027"></script>
+    <script src="{{ static('event/js/application.js') }}?v=2027-consistency"></script>
 {% endblock %}

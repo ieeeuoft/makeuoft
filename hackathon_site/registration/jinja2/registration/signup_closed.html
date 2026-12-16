@@ -1,33 +1,35 @@
-{% extends "event/base.html" %}
+{% extends "event/status_base.html" %}
 
-{% block title %}Sign Up Closed - MakeUofT 2027{% endblock %}
+{% block title %}Applications · MakeUofT 2027{% endblock %}
 
-{% block body %}
-<div class="ombreBackground">
-    <div class="container">
-        <div class="section">
-            <div class="loginDiv z-depth-1 row">
-                <div class="row col s12 flexColCenter">
-                    {% if localtime(now()) >= registration_close_date %}
-                        <h1 class="formH1">Applications have closed</h1>
-                        <p>The application deadline for {{ hackathon_name }} was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}.</p>
-                    {% elif registration_open_date is none or localtime(now()) < registration_open_date %}
-                        <h1 class="formH1">Applications have not opened yet</h1>
-                        {% if registration_open_date is none %}
-                            <p>The application opening date for {{ hackathon_name }} will be announced soon.</p>
-                        {% else %}
-                            <p>Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}.</p>
-                        {% endif %}
-                        <p><a class="colorBtn" href="{{ url('event:index') }}#updates">Get notified</a></p>
-                    {% else %}
-                        <h1 class="formH1">Applications are open!</h1>
-                        <a class="colorBtn" href="{{ url('registration:signup') }}">Sign up</a>
-                    {% endif %}
-                    <br />
-                    <p>If you have any questions or concerns, please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a>.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+{% set closed = localtime(now()) >= registration_close_date %}
+{% set not_open = not closed and (registration_open_date is none or localtime(now()) < registration_open_date) %}
+
+{% block status_title %}
+    {% if closed %}Applications have closed
+    {% elif not_open %}Applications have not opened yet
+    {% else %}Applications are open!{% endif %}
+{% endblock %}
+
+{% block status_content %}
+    {% if closed %}
+        <p>The application deadline for {{ hackathon_name }} was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}.</p>
+    {% elif not_open %}
+        {% if registration_open_date is none %}
+            <p>The application opening date for {{ hackathon_name }} will be announced soon.</p>
+        {% else %}
+            <p>Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}.</p>
+        {% endif %}
+    {% endif %}
+    <p>If you have any questions, please <a href="mailto:{{ contact_email }}">contact us</a>.</p>
+{% endblock %}
+
+{% block status_actions %}
+    {% if closed %}
+        <a class="colorBtn" href="{{ url('event:login') }}">Applicant login</a>
+    {% elif not_open %}
+        <a class="colorBtn" href="{{ url('event:index') }}#updates">Get notified</a>
+    {% else %}
+        <a class="colorBtn" href="{{ url('registration:signup') }}">Sign up</a>
+    {% endif %}
 {% endblock %}

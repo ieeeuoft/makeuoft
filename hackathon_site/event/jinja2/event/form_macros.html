@@ -1,5 +1,6 @@
-{% macro render_field(field, show_help_text=False, show_label=True, show_help_text_as_label=False, size="s12", id="", label_above=False) %}
-    <div class="input-field row col {{ size }}{% if label_above %} static-label{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
+{# size="m6" puts a field in one of two columns; fields span the full row otherwise. #}
+{% macro render_field(field, show_help_text=False, show_label=True, show_help_text_as_label=False, size="", id="", label_above=False) %}
+    <div class="input-field{% if size %} {{ size }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}>
         {% if show_label and label_above %}
             <label for="{{ field.id_for_label }}">{{ field.help_text|safe or field.label }}</label>
         {% endif %}
@@ -26,8 +27,8 @@
     </div>
 {% endmacro %}
 
-{% macro render_checkbox_field(field, size="s12") %}
-    <div class="row col {{ size }} check-field">
+{% macro render_checkbox_field(field, size="") %}
+    <div class="check-field{% if size %} {{ size }}{% endif %}">
         <label>
             <input
                 type="checkbox"
@@ -47,8 +48,8 @@
     </div>
 {% endmacro %}
 
-{% macro render_radio_field(field, size="s12") %}
-    <div class="row col {{ size }} check-field">
+{% macro render_radio_field(field, size="") %}
+    <div class="check-field{% if size %} {{ size }}{% endif %}">
         {{ field.help_text }}
         {% for radio in field %}
             <p>

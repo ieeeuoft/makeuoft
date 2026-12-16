@@ -1,29 +1,32 @@
-{% extends "event/base.html" %}
+{% extends "event/status_base.html" %}
 
-{% block title %}Activation Failed - MakeUofT 2027{% endblock %}
+{% block title %}Account activation · MakeUofT 2027{% endblock %}
 
-{% block body %}
-<div class="ombreBackground">
-    <div class="container">
-        <div class="section">
-            <div class="loginDiv z-depth-1 row">
-                <div class="row col s12 flexColCenter">
-                    {% if activation_error["code"] == "already_activated" %}
-                        <h1 class="formH1">Account already activated</h1>
-                        <p>You're good to go! Please <a href="{{ url("event:login") }}">log in</a> to continue.</p>
-                    {% elif activation_error["code"] == "expired" %}
-                        <h1 class="formH1">Activation link has expired</h1>
-                        <p>The activation link you have used has expired. Please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
-                    {% elif activation_error["code"] == "invalid_key" or activation_error["code"] == "bad_username" %}
-                        <h1 class="formH1">Activation link is invalid</h1>
-                        <p>The activation link you have used is invalid. Please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
-                    {% else %}
-                        <h1 class="formH1">Activation failed</h1>
-                        <p>We were unable to activate your account. Please <a href="mailto:{{ contact_email }}" class="hoverLink primaryText">contact us</a> for help.</p>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+{% set code = activation_error["code"] %}
+
+{% block status_title %}
+    {% if code == "already_activated" %}Account already activated
+    {% elif code == "expired" %}Activation link has expired
+    {% elif code == "invalid_key" or code == "bad_username" %}Activation link is invalid
+    {% else %}Activation failed{% endif %}
+{% endblock %}
+
+{% block status_content %}
+    {% if code == "already_activated" %}
+        <p>You’re good to go! Log in to continue your application.</p>
+    {% elif code == "expired" %}
+        <p>The activation link you used has expired. Email us and we’ll help you activate your account.</p>
+    {% elif code == "invalid_key" or code == "bad_username" %}
+        <p>The activation link you used is invalid. Email us and we’ll help you activate your account.</p>
+    {% else %}
+        <p>We were unable to activate your account. Email us and we’ll help you sort it out.</p>
+    {% endif %}
+{% endblock %}
+
+{% block status_actions %}
+    {% if code == "already_activated" %}
+        <a class="colorBtn" href="{{ url("event:login") }}">Log in</a>
+    {% else %}
+        <a class="colorBtn" href="mailto:{{ contact_email }}">Email us</a>
+    {% endif %}
 {% endblock %}

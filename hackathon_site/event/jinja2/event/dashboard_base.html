@@ -2,30 +2,38 @@
 
 {% block nav_links %}
 <li><a href="{{ url("event:dashboard") }}" class="active">Dashboard</a></li>
-<li><a href="{{ url("event:change_password") }}">Change Password</a></li>
+<li><a href="{{ url("event:change_password") }}">Change password</a></li>
 {% endblock %}
 
 {% block title %}Dashboard · MakeUofT 2027{% endblock %}
 {% block body %}
-<div class="wrap applicant-dashboard">
+<div class="wrap page-shell applicant-dashboard">
     <p class="eyebrow">MakeUofT 2027</p>
     <h1 class="formH1">Dashboard</h1>
     <section class="borderTopDiv decision {% if not review %}with-board{% endif %}">
         {% if not review %}{% include "event/maker-board.html" %}{% endif %}
         {% if application or is_registration_open() %}
-            <p class="status">{{ status }}</p>
+            {% if review and review.status == "Accepted" %}
+                {% set state = "pending" if application.rsvp is sameas false else "accepted" %}
+            {% elif review and review.status in ("Waitlisted", "Rejected") %}
+                {% set state = review.status|lower %}
+            {% else %}
+                {% set state = "pending" %}
+            {% endif %}
+            <p class="status status--{{ state }}">{{ status }}</p>
         {% endif %}
         {% if application is none %}
             {% if is_registration_open() %}
                 <h2 class="formH2">Complete your application</h2>
                 <p>Apply by {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. You’ll need your résumé as a PDF.</p>
-                <a href="{{ url('registration:application') }}" class="colorBtn">Get started →</a>
+                <a href="{{ url('registration:application') }}" class="colorBtn">Get started{{ icon("arrow-right") }}</a>
             {% elif registration_ended %}
                 <h2 class="formH2">Applications have closed</h2>
                 <p>The deadline to apply was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. Please <a href="mailto:{{ contact_email }}">contact us</a> if you need help.</p>
             {% else %}
                 <h2 class="formH2">Applications have not opened yet</h2>
-                <a href="{{ url('event:index') }}#updates">Sign up for updates</a>
+                <p>We’ll email you when applications open.</p>
+                <a class="colorBtn" href="{{ url('event:index') }}#updates">Get notified</a>
             {% endif %}
         {% elif review %}
             {% if review.status == "Accepted" %}
@@ -48,32 +56,22 @@
                     {% endif %}
                 {% endif %}
                 {% if (application.rsvp and using_rsvp) or not using_rsvp %}
-                    <p>Make sure you read the <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for all the info regarding
-                        the event, and join our <a class="primaryText hoverLink" href="{{ chat_room_link }}" rel="noopener" target="_blank">{{ chat_room_name }}</a>. Stay tuned for more updates regarding detailed event logistics, and we hope to see you soon!</p>
-                    <div style="margin-bottom: 15px; display: flex; flex-direction: column; align-items: center">
-                        <p>Please show the QR code below to the front desk to check in.</p>
-                        <canvas id="qrcode" aria-label="Your event check-in QR code" style="width: 150px; height: 150px; margin: 10px auto"></canvas>
+                    <p>Make sure you read the <a href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for all the info regarding
+                        the event, and join our <a href="{{ chat_room_link }}" rel="noopener" target="_blank">{{ chat_room_name }}</a>. Stay tuned for more updates regarding detailed event logistics, and we hope to see you soon!</p>
+                    <div class="checkin">
+                        <p>Show this QR code at the front desk to check in.</p>
+                        <canvas id="qrcode" role="img" aria-label="Your event check-in QR code"></canvas>
                     </div>
                 {% endif %}
-                <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
+                <p>If you have questions, read the <a href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
                 {% if using_rsvp %}
                     {% if not rsvp_passed %}
-                        <div class="rsvp-actions">
+                        <div class="button-row">
                             {% if application.rsvp is sameas false or application.rsvp is none %}
-                            <a
-                                href="{{ url("registration:rsvp", kwargs={"rsvp": "yes"}) }}"
-                                class="btn-small waves-effect waves-light colorBtn"
-                            >
-                                Will Attend (Accept)
-                            </a>
+                            <a href="{{ url("registration:rsvp", kwargs={"rsvp": "yes"}) }}" class="colorBtn">Will attend (accept)</a>
                             {% endif %}
                             {% if application.rsvp or application.rsvp is none %}
-                            <a
-                                href="{{ url("registration:rsvp", kwargs={"rsvp": "no"})}}"
-                                class="btn-small waves-effect waves-light redBtn"
-                            >
-                                Cannot Attend (Decline)
-                            </a>
+                            <a href="{{ url("registration:rsvp", kwargs={"rsvp": "no"})}}" class="colorBtn colorBtn--danger">Cannot attend (decline)</a>
                             {% endif %}
                         </div>
                     {% elif rsvp_passed and application.rsvp %}
@@ -87,9 +85,9 @@
             {% elif review.status == "Waitlisted" %}
                 <h2 class="formH2">You've been waitlisted for {{ hackathon_name }}</h2>
                 <p>On the first morning of the event, we’ll offer any remaining spots in order of arrival. A spot isn’t guaranteed. Before coming to campus, please read the
-                    <a class="primaryText hoverLink" href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for details.
+                    <a href="{{ participant_package_link }}" rel="noopener" target="_blank">participant package</a> for details.
                 </p>
-                <p>If you have questions, read the <a class="primaryText hoverLink" href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
+                <p>If you have questions, read the <a href="#faq">FAQ</a>, or <a href="mailto:{{ contact_email }}">contact us</a>.</p>
             {% elif review.status == "Rejected" %}
                 <h2 class="formH2">You've been rejected from {{ hackathon_name }}</h2>
                 <p>Thank you for taking the time to apply. We can’t offer you a spot this year, and we hope you’ll apply again next year. Please <a href="mailto:{{ contact_email }}">contact us</a> if you have questions.
@@ -144,26 +142,26 @@
             <section class="borderTopDiv">
                 <h2 class="formH2">Browse hardware</h2>
                 <p>Explore the inventory and request components for your project. You’ll need to set up your team again on the hardware site.</p>
-                <a href="{{ hss_url }}" class="learn">Hardware sign-out ↗</a>
+                <a href="{{ hss_url }}" class="learn">Hardware sign-out{{ icon("external") }}</a>
             </section>
         </div>
         <section class="borderTopDiv" id="faq">
             <h2 class="formH2">Application FAQs</h2>
-            <details><summary>When can I expect to hear back?<span class="faq-arrow"></span></summary><p>We send decisions by email on a rolling basis. You can also check your status here.</p></details>
+            <details><summary>When can I expect to hear back?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>We send decisions by email on a rolling basis. You can also check your status here.</p></details>
 
-            <details><summary>Can I compete with a different team than the one I applied with?<span class="faq-arrow"></span></summary><p>Yes. The application team only helps us review your submissions together. You can choose a different team for the event. Submit to Devpost with your final team.</p></details>
+            <details><summary>Can I compete with a different team than the one I applied with?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>Yes. The application team only helps us review your submissions together. You can choose a different team for the event. Submit to Devpost with your final team.</p></details>
 
                 {% if using_teams %}
-            <details><summary>I don’t have a team. What can I do?<span class="faq-arrow"></span></summary><p>You can apply on your own. Build a team of two to four at the event or find teammates in the {{ chat_room_name }} channel linked in your acceptance email.</p></details>
+            <details><summary>I don’t have a team. What can I do?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>You can apply on your own. Build a team of two to four at the event or find teammates in the {{ chat_room_name }} channel linked in your acceptance email.</p></details>
 
-            <details><summary>Are decisions unanimous for a team?<span class="faq-arrow"></span></summary><p>Each member gets an individual decision by email. Some teammates may receive different decisions.</p></details>
+            <details><summary>Are decisions unanimous for a team?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>Each member gets an individual decision by email. Some teammates may receive different decisions.</p></details>
                 {% endif %}
 
-            <details><summary>Who can I contact if I’ll be late?<span class="faq-arrow"></span></summary><p>Email <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a> with your name, application email, expected arrival time and reason for arriving late so we can save your spot.</p></details>
+            <details><summary>Who can I contact if I’ll be late?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> with your name, application email, expected arrival time and reason for arriving late so we can save your spot.</p></details>
 
-            <details><summary>How does the waitlist work the day of?<span class="faq-arrow"></span></summary><p>On the first morning, we’ll offer any unclaimed spots to waitlisted students in order of arrival. A spot isn’t guaranteed.</p></details>
+            <details><summary>How does the waitlist work the day of?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>On the first morning, we’ll offer any unclaimed spots to waitlisted students in order of arrival. A spot isn’t guaranteed.</p></details>
 
-            <details><summary>Other questions?<span class="faq-arrow"></span></summary><p>If you have any questions or concerns, feel free to contact us at <a href="mailto:{{ contact_email }}" class="primaryText hoverLink">{{ contact_email }}</a>.</p></details>
+            <details><summary>Other questions?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>If you have any questions or concerns, feel free to contact us at <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p></details>
         </section>
     </div>
 </div>

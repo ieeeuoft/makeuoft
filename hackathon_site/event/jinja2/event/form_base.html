@@ -1,9 +1,10 @@
 {% extends "event/base.html" %}
 {% from "event/form_macros.html" import render_field, render_checkbox_field, render_radio_field %}
 
+{# Sign-in pages fill form_img with the maker board to get the split layout. #}
 {% block body %}
 <div class="wrap form-shell">
-    <div class="loginDiv {% if self.form_img() %}split{% endif %}">
+    <div class="loginDiv{% if self.form_img() %} split{% endif %}">
         <div class="form-content">
             <p class="eyebrow">MakeUofT 2027</p>
             <h1 class="formH1">{% block form_title %}{% endblock %}</h1>
@@ -12,6 +13,7 @@
                   method="{{ form_method if form_method else 'post' }}"
                   {% block form_attrs %}{% endblock %}>
                 {{ csrf_input }}
+                {% include "event/form_errors.html" %}
                 <div class="fields">
                     {% block form_inputs %}{% endblock %}
                 </div>
@@ -20,7 +22,7 @@
             {% block form_bottom %}{% endblock %}
         </div>
         {% if self.form_img() %}
-            <div class="landingImg" aria-hidden="true">{% block form_img %}{% endblock %}</div>
+            <div class="landingImg harbour-art" aria-hidden="true">{% block form_img %}{% endblock %}</div>
         {% endif %}
     </div>
 </div>

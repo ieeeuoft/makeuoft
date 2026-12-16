@@ -1,0 +1,17 @@
+{% extends "event/base.html" %}
+
+{# One shell for short status pages: a heading, a message and the next step. #}
+{% block body %}
+<div class="wrap form-shell">
+    <div class="loginDiv">
+        <p class="eyebrow">MakeUofT 2027</p>
+        <h1 class="formH1">{% block status_title %}{% endblock %}</h1>
+        <div class="status-content">
+            {% block status_content %}{% endblock %}
+        </div>
+        {% if self.status_actions()|trim %}
+            <div class="button-row">{% block status_actions %}{% endblock %}</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
