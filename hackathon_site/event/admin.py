@@ -5,6 +5,7 @@ from import_export import resources
 from import_export.admin import ExportMixin
 
 from event.forms import AdminAuthenticationForm
+from hackathon_site.exports import EscapeFormulasMixin
 from event.models import (
     InterestSubmission,
     Profile,
@@ -20,7 +21,7 @@ admin.site.login_form = AdminAuthenticationForm
 admin.site.unregister(User)
 
 
-class UserResource(resources.ModelResource):
+class UserResource(EscapeFormulasMixin, resources.ModelResource):
     class Meta:
         model = User
         fields = (
@@ -107,8 +108,14 @@ class EventTeamAdmin(admin.ModelAdmin):
         return obj.members_count
 
 
+class UserActivityResource(EscapeFormulasMixin, resources.ModelResource):
+    class Meta:
+        model = UserActivity
+
+
 @admin.register(UserActivity)
 class UserActivityAdmin(ExportMixin, admin.ModelAdmin):
+    resource_class = UserActivityResource
     list_display = (
         "get_user_name",
         "sign_in",
@@ -130,7 +137,7 @@ class UserActivityAdmin(ExportMixin, admin.ModelAdmin):
         return super().get_queryset(request).select_related("user")
 
 
-class InterestSubmissionResource(resources.ModelResource):
+class InterestSubmissionResource(EscapeFormulasMixin, resources.ModelResource):
     class Meta:
         model = InterestSubmission
         fields = (

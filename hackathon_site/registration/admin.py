@@ -5,6 +5,7 @@ from import_export import resources
 from import_export.admin import ExportMixin
 
 from hackathon_site import settings
+from hackathon_site.exports import EscapeFormulasMixin
 from registration.models import Application, Team as TeamApplied
 
 
@@ -29,7 +30,7 @@ class TeamAppliedAdmin(admin.ModelAdmin):
         return super().get_queryset(request).prefetch_related("applications")
 
 
-class ApplicationResource(resources.ModelResource):
+class ApplicationResource(EscapeFormulasMixin, resources.ModelResource):
     class Meta:
         model = Application
 

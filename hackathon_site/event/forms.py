@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy as _
 from event.models import InterestSubmission
 from hackathon_site.throttling import LimitFailedLoginsMixin, PASSWORD_RESET_EMAILS
 from hackathon_site.utils import is_registration_open
+from registration.validators import is_valid_person_name, normalize_person_name
 
 User = get_user_model()
 
@@ -140,6 +141,26 @@ class InterestForm(forms.ModelForm):
     def clean_email(self):
         # Lowercased like sign-up emails, so the same person isn't stored twice
         return self.cleaned_data["email"].lower()
+
+    def _clean_name(self, field):
+        # The same rule as sign up (registration.forms.SignUpForm). It also keeps
+        # spreadsheet formulas out of the exports.
+        name = normalize_person_name(self.cleaned_data[field])
+        if not is_valid_person_name(name):
+            raise forms.ValidationError(
+                _(
+                    "Please enter a valid name (letters, spaces, hyphens, apostrophes "
+                    "and periods only)."
+                ),
+                code=f"invalid_{field}",
+            )
+        return name
+
+    def clean_first_name(self):
+        return self._clean_name("first_name")
+
+    def clean_last_name(self):
+        return self._clean_name("last_name")
 
     def save(self, commit=True):
         self.instance = super().save(commit=False)

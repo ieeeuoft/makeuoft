@@ -11,13 +11,14 @@ from import_export.admin import ExportMixin
 
 from django.http import HttpResponseRedirect
 
+from hackathon_site.exports import EscapeFormulasMixin
 from registration.models import Application
 from review.forms import ReviewForm, ApplicationReviewInlineFormset
 from review.models import Review, TeamReview
 from review.views import MailerView
 
 
-class ReviewResource(resources.ModelResource):
+class ReviewResource(EscapeFormulasMixin, resources.ModelResource):
     class Meta:
         model = Review
         fields = (

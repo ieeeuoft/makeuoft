@@ -423,6 +423,33 @@ class InterestSubmissionViewTestCase(TestCase):
                     "Enter a valid phone number.", form.errors["phone_number"]
                 )
 
+    def test_names_follow_sign_up_rules(self):
+        form = InterestForm(
+            data={
+                **self.valid_data,
+                "first_name": " José María ",
+                "last_name": "O’Brien-Smith",
+            }
+        )
+        self.assertTrue(form.is_valid(), msg=form.errors)
+        self.assertEqual(form.cleaned_data["first_name"], "José María")
+
+        # These would also run as formulas in a spreadsheet export
+        for name in ('=HYPERLINK("http://a.ca")', "+1", "@cmd", "Bob1"):
+            with self.subTest(name=name):
+                form = InterestForm(
+                    data={**self.valid_data, "first_name": name, "last_name": name}
+                )
+                self.assertFalse(form.is_valid())
+                for field in ("first_name", "last_name"):
+                    self.assertIn("Please enter a valid name", form.errors[field][0])
+
+    def test_invalid_name_is_not_saved(self):
+        data = {**self.valid_data, "first_name": "=1+2"}
+        response = self.client.post(self.view, data=data)
+        self.assertContains(response, "Please enter a valid name")
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+
     def test_age_choices_do_not_overlap(self):
         choices = dict(InterestForm().fields["age"].choices)
         self.assertEqual(choices[22], "22")
