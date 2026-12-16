@@ -8,10 +8,11 @@ import {
 } from "@material-ui/core";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
-import NotificationImportantIcon from "@material-ui/icons/NotificationImportant";
+import styles from "components/general/OrderTables/OrderTables.module.scss";
+import NotificationImportantIcon from "@material-ui/icons/NotificationImportantOutlined";
 import CallSplitIcon from "@material-ui/icons/CallSplit";
 import MergeTypeIcon from "@material-ui/icons/MergeType";
-import DeleteIcon from "@material-ui/icons/Delete";
+import DeleteIcon from "@material-ui/icons/DeleteOutlined";
 
 const TeamActionTable = () => {
     const actionButtons = [
@@ -42,7 +43,9 @@ const TeamActionTable = () => {
     return (
         <Grid container direction="column" spacing={1} item md={4} xs={12}>
             <Grid item>
-                <Typography variant="h2">Actions</Typography>
+                <Typography variant="h2" className={styles.heading}>
+                    Actions
+                </Typography>
             </Grid>
 
             <List

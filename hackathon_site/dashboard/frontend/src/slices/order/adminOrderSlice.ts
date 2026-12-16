@@ -59,6 +59,19 @@ interface RejectValue {
     message: any;
 }
 
+/** A readable snackbar message for a failed orders request. */
+const ordersErrorMessage = (e: any, action: string) => {
+    const response = e?.response;
+    const data = response?.data;
+    const detail =
+        response?.message ??
+        (typeof data === "string" ? data : data?.detail ?? data?.message);
+    if (detail) return `${action}: ${detail}`;
+    return response?.status
+        ? `${action}: Error ${response.status}`
+        : `${action}. Please check your connection and try again.`;
+};
+
 // Filter Bug Fix
 export const getOrderStatusCounts = createAsyncThunk<
     APIListResponse<Order>,
@@ -78,7 +91,7 @@ export const getOrderStatusCounts = createAsyncThunk<
         } catch (e: any) {
             dispatch(
                 displaySnackbar({
-                    message: e.response.message,
+                    message: ordersErrorMessage(e, "Failed to load order counts"),
                     options: { variant: "error" },
                 })
             );
@@ -111,7 +124,7 @@ export const getOrdersWithFilters = createAsyncThunk<
         } catch (e: any) {
             dispatch(
                 displaySnackbar({
-                    message: e.response.message,
+                    message: ordersErrorMessage(e, "Failed to load orders"),
                     options: {
                         variant: "error",
                     },

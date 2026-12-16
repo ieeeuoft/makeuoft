@@ -2,6 +2,7 @@ import React from "react";
 import { render } from "testing/utils";
 import { mockPendingOrders } from "testing/mockData";
 import OrderCard from "./OrderCard";
+import { orderStatusLabel } from "components/general/StatusChip/StatusChip";
 
 describe("<OrderCard />", () => {
     test("renders order card without crashing", () => {
@@ -23,7 +24,7 @@ describe("<OrderCard />", () => {
             { title: "Order Qty", value: orderQuantity },
             { title: "Time", value: `${month} ${day}, ${hoursAndMinutes}` },
             { title: "ID", value: id },
-            { title: "Status", value: status },
+            { title: "Status", value: orderStatusLabel(status) },
         ];
 
         const { getByText } = render(

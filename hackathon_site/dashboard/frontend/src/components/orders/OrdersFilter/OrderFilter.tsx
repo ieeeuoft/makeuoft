@@ -10,6 +10,7 @@ import RadioGroup from "@material-ui/core/RadioGroup";
 import Typography from "@material-ui/core/Typography";
 import { OrderFilters, OrderOrdering, OrderStatus } from "api/types";
 import styles from "components/sharedStyles/Filter.module.scss";
+import { orderStatusLabel } from "components/general/StatusChip/StatusChip";
 import { Field, FieldProps, Formik, FormikValues } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -35,8 +36,8 @@ type StatusCategories = [
 
 const orderByOptions: OrderByOptions = [
     { value: "", label: "Default" },
-    { value: "created_at", label: "Time Ordered (ASC)" },
-    { value: "-created_at", label: "Time Ordered (DESC)" },
+    { value: "created_at", label: "Oldest first" },
+    { value: "-created_at", label: "Newest first" },
 ];
 
 const RadioOrderBy = ({ field, options }: FieldProps & { options: OrderByOptions }) => (
@@ -68,16 +69,18 @@ const OrderFilter = ({ handleReset, handleSubmit }: FormikValues) => {
                         data-testid={item.status}
                         value={item.status}
                         control={<Checkbox color="primary" />}
-                        label={item.status}
+                        label={orderStatusLabel(item.status)}
                         checked={
                             field.value ? field.value.includes(item.status) : false
                         }
                     />
-                    <Chip
-                        size="small"
-                        label={item.numOrders}
-                        className={styles.filterCategoryChip}
-                    />
+                    {typeof item.numOrders === "number" && (
+                        <Chip
+                            size="small"
+                            label={item.numOrders}
+                            className={styles.filterCategoryChip}
+                        />
+                    )}
                 </div>
             ))}
         </FormGroup>
@@ -115,11 +118,11 @@ const OrderFilter = ({ handleReset, handleSubmit }: FormikValues) => {
 
     return (
         <div className={styles.filter}>
-            <Paper elevation={2} className={styles.filterPaper} square={true}>
+            <Paper elevation={2} className={styles.filterPaper}>
                 <form onReset={handleReset} onSubmit={handleSubmit}>
                     <fieldset>
                         <legend>
-                            <Typography variant="h2">Order by</Typography>
+                            <Typography variant="h3">Order by</Typography>
                         </legend>
                         <Field
                             name="ordering"
@@ -133,7 +136,7 @@ const OrderFilter = ({ handleReset, handleSubmit }: FormikValues) => {
                     />
                     <fieldset>
                         <legend>
-                            <Typography variant="h2">Status</Typography>
+                            <Typography variant="h3">Status</Typography>
                         </legend>
                         <Field
                             name="status"
@@ -144,12 +147,7 @@ const OrderFilter = ({ handleReset, handleSubmit }: FormikValues) => {
                 </form>
             </Paper>
             <div className={styles.filterBtns}>
-                <Button
-                    type="reset"
-                    color="secondary"
-                    onClick={handleReset}
-                    data-testid="clear-button"
-                >
+                <Button type="reset" onClick={handleReset} data-testid="clear-button">
                     Clear all
                 </Button>
                 <Button

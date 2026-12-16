@@ -5,6 +5,7 @@ import { makeStoreWithEntities, render, waitFor } from "testing/utils";
 import { RootStore } from "slices/store";
 import { within } from "testing/utils";
 import { mockPendingOrders } from "testing/mockData";
+import { orderStatusLabel } from "components/general/StatusChip/StatusChip";
 
 describe("Admin Dashboard Page", () => {
     let store: RootStore;
@@ -33,7 +34,9 @@ describe("Admin Dashboard Page", () => {
                 expect(orderDetails.getByText(order.team_code)).toBeInTheDocument();
                 expect(orderDetails.getByText(order.items.length)).toBeInTheDocument();
                 expect(orderDetails.getByText(order.id)).toBeInTheDocument();
-                expect(orderDetails.getByText(order.status)).toBeInTheDocument();
+                expect(
+                    orderDetails.getByText(orderStatusLabel(order.status))
+                ).toBeInTheDocument();
                 expect(
                     orderDetails.getByText(`${month} ${day}, ${hoursAndMinutes}`)
                 ).toBeInTheDocument();

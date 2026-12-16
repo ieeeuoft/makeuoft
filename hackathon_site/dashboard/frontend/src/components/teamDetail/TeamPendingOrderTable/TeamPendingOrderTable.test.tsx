@@ -28,7 +28,7 @@ describe("team pending order table", () => {
     });
     test("renders team pending order table", () => {
         const { getByTestId } = render(<TeamPendingOrderTable />, { store });
-        expect(screen.getByText("Requested Items")).toBeInTheDocument();
+        expect(screen.getByText("Requested items")).toBeInTheDocument();
 
         mockPendingOrdersInTable.forEach((currentOrder) => {
             currentOrder.hardwareInTableRow.forEach((currentRow) => {

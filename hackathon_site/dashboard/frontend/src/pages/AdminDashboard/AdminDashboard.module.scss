@@ -1,24 +1,30 @@
 @import "assets/abstracts/mixins";
 @import "assets/abstracts/variables";
 
-.titleButton {
-    margin-left: 45px;
-}
-
-.title {
-    text-justify: left;
-    margin-bottom: 10px;
-    font-family: "Roboto";
-    font-style: normal;
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 19px;
-}
-
 .dashboard {
     width: 100%;
+    max-width: 1400px;
 }
 
 .section {
-    margin-bottom: 1rem;
+    margin-bottom: 32px;
+
+    &Header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid color(line);
+    }
+}
+
+.empty {
+    padding: 20px 24px;
+    color: color(muted);
+    background-color: color(white);
+    border: 1px dashed color(lineStrong);
+    border-radius: radius(card);
 }

@@ -12,6 +12,7 @@ import {
 } from "@material-ui/core";
 import Typography from "@material-ui/core/Typography";
 import React from "react";
+import styles from "components/general/OrderTables/OrderTables.module.scss";
 import { useDispatch, useSelector } from "react-redux";
 import {
     isParticipantIdLoadingSelector,
@@ -46,7 +47,9 @@ export const TeamInfoTable = () => {
     return (
         <Grid container direction="column" spacing={1} item md={8} xs={12}>
             <Grid item>
-                <Typography variant="h2">Team info</Typography>
+                <Typography variant="h2" className={styles.heading}>
+                    Team info
+                </Typography>
             </Grid>
             {isTeamInfoLoading ? (
                 <LinearProgress data-testid="team-info-linear-progress" />
