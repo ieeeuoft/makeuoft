@@ -131,7 +131,7 @@
             <p class="eyebrow">February 13–14, 2027</p>
             <h2>Weekend schedule</h2>
             <p>Join us in person at the Myhal Centre for Engineering Innovation &amp; Entrepreneurship, University of Toronto, St. George campus.</p>
-            <p>We’ll post the full schedule here closer to the event.</p>
+            <p>For now, the times below are from last year’s schedule. We’ll confirm the 2027 schedule closer to the event.</p>
             <a class="learn" href="https://maps.google.com/?q=Myhal+Centre+University+of+Toronto" target="_blank" rel="noopener">View on map{{ icon("external") }}</a>
         </div>
         <div class="countdown">
@@ -154,6 +154,38 @@
                 {% endfor %}
             </div>
             <p>{% if open and close_caption is defined %}{{ close_caption }}{% elif upcoming and open_caption is defined %}{{ open_caption }}{% else %}{{ event_caption }}{% endif %}</p>
+        </div>
+        {# Last year's times until the 2027 schedule is set #}
+        <div class="schedule-days">
+            {% for day, date, items in [
+                ('Saturday', 'February 13', [
+                    ('8:30 AM', 'Participant registration'),
+                    ('10:00 AM', 'Hacking begins'),
+                    ('10:00 AM', 'Hardware distribution begins'),
+                    ('12:00 PM', 'Lunch'),
+                    ('6:00 PM', '3D printing submissions close'),
+                    ('6:00 PM', 'Dinner'),
+                    ('8:00 PM', 'Hardware room closes for the night. Orders placed after 8 PM can be picked up at 7 AM on Sunday.'),
+                ]),
+                ('Sunday', 'February 14', [
+                    ('7:00 AM', 'Hardware room opens'),
+                    ('8:00 AM', 'Breakfast'),
+                    ('9:00 AM', 'Hardware room closes'),
+                    ('10:00 AM', 'Hacking ends'),
+                    ('11:00 AM', 'Lunch'),
+                    ('12:00 PM', 'Judging begins'),
+                    ('3:00 PM', 'Closing ceremony'),
+                ]),
+            ] %}
+            <section class="schedule-day" aria-labelledby="schedule-{{ day|lower }}">
+                <h3 id="schedule-{{ day|lower }}">{{ day }}<span>{{ date }}</span></h3>
+                <ol>
+                    {% for time, item in items %}
+                    <li><span class="schedule-time">{{ time }}</span><span>{{ item }}</span></li>
+                    {% endfor %}
+                </ol>
+            </section>
+            {% endfor %}
         </div>
     </section>
 

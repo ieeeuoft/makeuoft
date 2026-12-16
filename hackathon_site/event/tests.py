@@ -683,13 +683,27 @@ class LandingContentTestCase(TestCase):
     def setUp(self):
         self.view = reverse("event:index")
 
-    def test_schedule_is_posted_later(self):
-        # Last year's times are not shown as the 2027 schedule
+    def test_last_years_schedule_is_shown_for_now(self):
+        # Last year's times, labelled as such, until the 2027 schedule is set
         response = self.client.get(self.view)
         self.assertContains(response, "<h2>Weekend schedule</h2>")
         self.assertContains(
-            response, "We’ll post the full schedule here closer to the event."
+            response,
+            "For now, the times below are from last year’s schedule. We’ll confirm "
+            "the 2027 schedule closer to the event.",
         )
+        content = response.content.decode()
+        for day, first, last in [
+            ("Saturday", "Participant registration", "Hardware room closes for the"),
+            ("Sunday", "Hardware room opens", "Closing ceremony"),
+        ]:
+            with self.subTest(day=day):
+                section = re.search(
+                    rf'<h3 id="schedule-{day.lower()}">.*?</ol>', content, re.S
+                ).group()
+                self.assertEqual(section.count("<li>"), 7)
+                self.assertIn(first, section)
+                self.assertIn(last, section)
         self.assertNotContains(response, "Schedule (2026)")
         # The "Full schedule" button linked to the 2026 participant package
         self.assertNotContains(response, "Full schedule")
