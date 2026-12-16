@@ -1,0 +1,24 @@
+@import "./../../assets/abstracts/mixins";
+@import "./../../assets/abstracts/variables";
+
+.acknowledgement {
+    padding: 0 !important;
+}
+
+.success {
+    margin-top: 30px;
+    padding: 28px 24px;
+    border-radius: radius(shell) !important;
+}
+
+.successText {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.successActions {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}

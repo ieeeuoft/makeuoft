@@ -91,10 +91,14 @@ export const LoginForm = ({
                     type="submit"
                     onClick={handleSubmit}
                     variant="contained"
+                    color="primary"
+                    size="large"
+                    fullWidth
+                    className={styles.formButton}
                     disabled={isLoading}
                     disableElevation
                 >
-                    Log In
+                    Log in
                     {isLoading && (
                         <CircularProgress
                             className={styles.formCircularProgress}

@@ -4,7 +4,11 @@
 .acknowledge {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
+
+    > button[type="submit"] {
+        align-self: flex-start;
+    }
 
     &Checkbox {
         padding-bottom: 20px;
@@ -26,10 +30,15 @@
         flex-direction: column;
         position: absolute;
         max-width: 1000px;
-        width: 100%;
+        width: calc(100% - 32px);
+        max-height: calc(100vh - 60px);
+        overflow: auto;
         background: color(white);
+        border: 1px solid color(line);
+        border-radius: radius(shell);
+        box-shadow: shadow(lg);
         margin: 30px auto 0;
-        padding: 30px;
+        padding: clamp(20px, 4vw, 36px);
         left: 0;
         right: 0;
         outline: none;
@@ -40,7 +49,15 @@
     }
 
     &Link {
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: color(blue);
+        font: inherit;
+        font-weight: 700;
         text-decoration: underline;
+        text-underline-offset: 0.2em;
         cursor: pointer;
     }
 
@@ -58,15 +75,18 @@
 
 .paper {
     margin-top: 30px;
-    padding: 50px;
+    padding: clamp(24px, 4vw, 48px) clamp(20px, 5vw, 56px);
     display: flex;
     flex-direction: column;
+    border-radius: radius(shell) !important;
+}
 
-    @include responsive(sm-down) {
-        padding: 30px;
-    }
+.eyebrow {
+    @include eyebrow;
+    margin-bottom: 10px;
 }
 
 .title {
-    margin-bottom: 30px;
+    margin-bottom: 24px;
+    font-size: clamp(28px, 3vw, 40px);
 }

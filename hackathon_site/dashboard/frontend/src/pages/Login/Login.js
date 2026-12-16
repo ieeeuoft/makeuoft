@@ -6,6 +6,7 @@ import Typography from "@material-ui/core/Typography";
 import styles from "./Login.module.scss";
 import LoginForm from "components/user/LoginForm/LoginForm";
 import Header from "../../components/general/Header/Header";
+import { hackathonName } from "constants.js";
 
 export const LoginPage = () => {
     return (
@@ -13,6 +14,7 @@ export const LoginPage = () => {
             <Header showNavbar={false} />
             <Container maxWidth="sm">
                 <Paper className={styles.paper} elevation={3}>
+                    <p className={styles.eyebrow}>{hackathonName} · Hardware</p>
                     <Typography className={styles.title} variant="h1">
                         Login
                     </Typography>
@@ -20,7 +22,7 @@ export const LoginPage = () => {
                 </Paper>
             </Container>
             <Container className={styles.cookieConsent}>
-                <Typography>
+                <Typography variant="body2">
                     We use cookies to provide and improve your experience. By using our
                     site, you consent to using cookies.
                 </Typography>

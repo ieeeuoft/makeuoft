@@ -1,4 +1,5 @@
 import React from "react";
+import { hackathonName } from "constants.js";
 import styles from "./AcknowledgementForm.module.scss";
 import Checkbox from "@material-ui/core/Checkbox/Checkbox";
 import Typography from "@material-ui/core/Typography/Typography";
@@ -110,12 +111,13 @@ export const AcknowledgementForm = ({
                 <Typography variant="body1">
                     IN SIGNING THIS RELEASE, I ACKNOWLEDGE AND REPRESENT THAT I have
                     read the foregoing &nbsp;
-                    <span
+                    <button
+                        type="button"
                         className={styles.acknowledgeLink}
                         onClick={() => setOpenWaverModal(true)}
                     >
                         Waiver of Liability and Hold Harmless Agreement
-                    </span>
+                    </button>
                     , understand it and sign it voluntarily as my own free act and deed;
                     no oral representations, statements, or inducements, apart from the
                     foregoing written agreement, have been made; I am at least eighteen
@@ -130,6 +132,7 @@ export const AcknowledgementForm = ({
                     name="eSignature"
                     onChange={handleChange}
                     value={eSignature}
+                    variant="outlined"
                     fullWidth
                 />
                 <Button
@@ -186,8 +189,9 @@ export const EnhancedAcknowledgmentForm = ({
 
     return (
         <Paper className={styles.paper} elevation={3}>
+            <p className={styles.eyebrow}>{hackathonName} · Hardware</p>
             <Typography className={styles.title} variant="h1">
-                ACKNOWLEDGEMENTS
+                Acknowledgements
             </Typography>
             <Formik
                 initialValues={initialValues}

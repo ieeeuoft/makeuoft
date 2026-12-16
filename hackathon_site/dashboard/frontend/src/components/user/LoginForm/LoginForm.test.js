@@ -33,7 +33,7 @@ describe("<EnhancedLoginForm />", () => {
 
         const emailInput = await findByLabelText("Email");
         const passwordInput = await findByLabelText("Password");
-        const button = await findByText("Log In");
+        const button = await findByText("Log in");
 
         fireEvent.change(emailInput, { target: { value: email } });
         fireEvent.change(passwordInput, { target: { value: password } });
@@ -50,7 +50,7 @@ describe("<EnhancedLoginForm />", () => {
             <EnhancedLoginForm handleLogin={handleLoginSpy} />
         );
 
-        const button = await findByText("Log In");
+        const button = await findByText("Log in");
 
         fireEvent.click(button);
 
@@ -68,7 +68,7 @@ describe("<EnhancedLoginForm />", () => {
         );
 
         const emailInput = await findByLabelText("Email");
-        const button = await findByText("Log In");
+        const button = await findByText("Log in");
 
         fireEvent.change(emailInput, { target: { value: "foo" } });
         fireEvent.click(button);
@@ -84,7 +84,7 @@ describe("<EnhancedLoginForm />", () => {
             <EnhancedLoginForm handleLogin={() => {}} isLoading={true} />
         );
 
-        const button = getByText("Log In");
+        const button = getByText("Log in");
 
         expect(button.closest("button")).toBeDisabled();
         expect(getByTestId(TEST_IDS.circularProgress)).toBeTruthy();

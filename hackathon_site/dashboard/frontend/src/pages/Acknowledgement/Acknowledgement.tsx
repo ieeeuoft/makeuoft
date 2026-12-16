@@ -26,6 +26,7 @@ import {
     UserHasBeenGrantedAccessMessage,
 } from "components/acknowledgement/UserAcceptanceStatus/UserAcceptanceStatus";
 import AlertBox from "components/general/AlertBox/AlertBox";
+import styles from "./Acknowledgement.module.scss";
 
 const Acknowledgement = () => {
     const dispatch = useDispatch();
@@ -57,7 +58,7 @@ const Acknowledgement = () => {
     return (
         <>
             <Header showNavbar={false} />
-            <Container maxWidth="lg">
+            <Container maxWidth="md" className={styles.acknowledgement}>
                 {getAcceptanceError ? (
                     <AlertBox
                         error={getAcceptanceError?.message ?? getAcceptanceError}
@@ -89,7 +90,9 @@ const Acknowledgement = () => {
                         <CircularProgress />
                     ) : profile ? (
                         <Fade in={!!profile} timeout={1000}>
-                            <SuccessMessage />
+                            <div>
+                                <SuccessMessage />
+                            </div>
                         </Fade>
                     ) : (
                         <Fade in={showAcknowledgements} timeout={1000}>
@@ -112,12 +115,9 @@ const SuccessMessage = () => {
 
     return (
         <Grid container justifyContent="center">
-            <Grid item lg={6} xs={12}>
-                <Card style={{ padding: "15px 5px" }}>
-                    <Typography
-                        style={{ fontSize: "25px", padding: "15px" }}
-                        align="center"
-                    >
+            <Grid item md={9} xs={12}>
+                <Card className={styles.success}>
+                    <Typography className={styles.successText} align="center">
                         🎉 {user?.first_name.charAt(0).toUpperCase()}
                         {user?.first_name.substring(1)}, you're ready to get started.
                         <br />
@@ -125,14 +125,7 @@ const SuccessMessage = () => {
                         <br />
                         You can leave and join another team anytime.
                     </Typography>
-                    <Box
-                        style={{
-                            display: "flex",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginTop: "10px",
-                        }}
-                    >
+                    <Box className={styles.successActions}>
                         <Button color="primary" variant="contained" href="/">
                             Let's Go!
                         </Button>
