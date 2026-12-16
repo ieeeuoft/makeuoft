@@ -348,7 +348,7 @@ HSS_ADMIN_EMAIL = "hardware@makeuoft.ca"
 # the comparison happens on Toronto wall-clock time. Format them with |strftime in
 # templates, and use |local_isoformat when the absolute instant is needed (e.g. JS).
 REGISTRATION_OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=TZ_INFO)
-REGISTRATION_CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=TZ_INFO)
+REGISTRATION_CLOSE_DATE = datetime(2027, 1, 21, 23, 59, 0, tzinfo=TZ_INFO)
 EVENT_START_DATE = datetime(2027, 2, 13, 8, 0, 0, tzinfo=TZ_INFO)
 EVENT_END_DATE = datetime(2027, 2, 14, 17, 0, 0, tzinfo=TZ_INFO)
 # The hardware sign out window is compared against datetime.now(TZ_INFO), a properly

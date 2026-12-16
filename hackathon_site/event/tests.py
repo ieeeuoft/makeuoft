@@ -106,7 +106,7 @@ INTEREST_CLOSED_MESSAGE = "Your interest registration was not saved because"
 # A pinned application period, so assertions on rendered dates don't depend on the
 # configured dates
 OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=settings.TZ_INFO)
-CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=settings.TZ_INFO)
+CLOSE_DATE = datetime(2027, 1, 21, 23, 59, 0, tzinfo=settings.TZ_INFO)
 
 
 class IndexViewTestCase(SetupUserMixin, TestCase):
@@ -579,10 +579,10 @@ class LandingApplicationInfoTestCase(TestCase):
         f"You must be at least {settings.MINIMUM_AGE} to participate."
     )
     UPCOMING = (
-        "Applications open on December 16, 2026 and close on January 28, 2027 at "
+        "Applications open on December 16, 2026 and close on January 21, 2027 at "
         "11:59 PM ET."
     )
-    OPEN = "Applications are open until January 28, 2027 at 11:59 PM ET."
+    OPEN = "Applications are open until January 21, 2027 at 11:59 PM ET."
     NOT_ANNOUNCED = "Applications will open soon."
     CLOSED = "Applications for MakeUofT 2027 have closed."
     SIGN_UP = "Sign up for updates and we’ll email you when applications open."
@@ -664,8 +664,8 @@ class LandingApplicationInfoTestCase(TestCase):
         for now, expected in [
             (datetime(2026, 12, 15, 23, 59, 59), self.UPCOMING),
             (datetime(2026, 12, 16, 0, 0, 0), self.OPEN),
-            (datetime(2027, 1, 28, 23, 58, 59), self.OPEN),
-            (datetime(2027, 1, 28, 23, 59, 0), self.CLOSED),
+            (datetime(2027, 1, 21, 23, 58, 59), self.OPEN),
+            (datetime(2027, 1, 21, 23, 59, 0), self.CLOSED),
         ]:
             with self.subTest(now=now):
                 mock_datetime.now.return_value = now
@@ -734,7 +734,7 @@ class LandingContentTestCase(TestCase):
         """
         response = self.client.get(self.view)
         self.assertContains(response, 'data-open="2026-12-16T00:00:00-05:00"')
-        self.assertContains(response, 'data-close="2027-01-28T23:59:00-05:00"')
+        self.assertContains(response, 'data-close="2027-01-21T23:59:00-05:00"')
         self.assertContains(response, 'data-start="2027-02-13T08:00:00-05:00"')
         self.assertContains(response, 'data-start-title="Countdown to February 13"')
 
@@ -1133,7 +1133,7 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             response, '<h2 class="formH2">Applications open on December 16, 2026</h2>'
         )
         self.assertContains(
-            response, "The deadline to apply is January 28, 2027 at 11:59 PM ET."
+            response, "The deadline to apply is January 21, 2027 at 11:59 PM ET."
         )
         self.assertContains(response, reverse("event:index") + "#updates")
         self.assertNotContains(response, "Applications have closed")
@@ -1183,12 +1183,12 @@ class DashboardTestCase(SetupUserMixin, TestCase):
                 ["Applications open on", "Applications have closed"],
             ),
             (
-                datetime(2027, 1, 28, 23, 58, 59),
+                datetime(2027, 1, 21, 23, 58, 59),
                 "Complete your application",
                 ["Applications open on", "Applications have closed"],
             ),
             (
-                datetime(2027, 1, 28, 23, 59, 0),
+                datetime(2027, 1, 21, 23, 59, 0),
                 "Applications have closed",
                 ["Applications open on", "Complete your application"],
             ),
