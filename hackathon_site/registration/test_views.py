@@ -492,6 +492,39 @@ class ApplicationViewTestCase(SetupUserMixin, TestCase):
         # The duplicate's resume isn't left behind
         self.assertEqual(set(resume_dir.iterdir()), resumes_before)
 
+    def test_stores_resume_under_a_random_name(self):
+        """
+        The stored name isn't the applicant's file name, so resume URLs can't be
+        guessed, and long file names are accepted
+        """
+        self._login()
+        data = {
+            **self.post_data,
+            "resume": SimpleUploadedFile(
+                "a" * 150 + ".pdf",
+                b"%PDF-1.4\nsome content",
+                content_type="application/pdf",
+            ),
+        }
+        response = self.client.post(self.view, data=data)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        resume = Application.objects.get(user=self.user).resume
+        self.assertRegex(resume.name, r"^applications/resumes/[0-9a-f]{32}\.pdf$")
+        self.assertTrue(resume.storage.exists(resume.name))
+        resume.storage.delete(resume.name)
+
+    def test_deleting_an_account_deletes_its_resume(self):
+        self._login()
+        self.client.post(self.view, data=self.post_data)
+        resume = Application.objects.get(user=self.user).resume
+        self.assertTrue(resume.storage.exists(resume.name))
+
+        with self.captureOnCommitCallbacks(execute=True):
+            self.user.delete()
+
+        self.assertFalse(Application.objects.exists())
+        self.assertFalse(resume.storage.exists(resume.name))
+
     def test_rejects_html_resume_sent_as_pdf(self):
         self._login()
         data = {

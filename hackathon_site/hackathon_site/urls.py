@@ -44,9 +44,19 @@ if not settings.MEDIA_URL.startswith("http"):
 # Dev-only: debug toolbar and media serving
 if settings.DEBUG:
     import debug_toolbar
+    import posixpath
     from django.core.exceptions import ImproperlyConfigured
+    from django.http import Http404
     from django.urls import re_path
     from django.views.static import serve
+
+    def serve_public_media(request, path, document_root=None):
+        # Resumes only go through ResumeView, which checks permissions. A path
+        # like applications//resumes/x.pdf misses that route but would still
+        # reach the file here.
+        if posixpath.normpath(path).lstrip("/").lower().startswith("applications/"):
+            raise Http404()
+        return serve(request, path, document_root=document_root)
 
     urlpatterns += [path("__debug__/", include(debug_toolbar.urls))]
 
@@ -59,7 +69,7 @@ if settings.DEBUG:
     urlpatterns += [
         re_path(
             rf"^{settings.MEDIA_URL.strip('/')}/(?P<path>.*)$",
-            serve,
+            serve_public_media,
             {"document_root": settings.MEDIA_ROOT},
         )
     ]

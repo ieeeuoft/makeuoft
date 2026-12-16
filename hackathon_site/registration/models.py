@@ -20,6 +20,15 @@ def _generate_team_code():
     return team_code
 
 
+def resume_upload_path(instance, filename):
+    """
+    Store each resume under a random name. The applicant's own file name could be
+    guessed (resume.pdf) or be too long to store, and isn't needed: reviewers open
+    resumes from the application. Uploads are checked to be PDFs.
+    """
+    return f"applications/resumes/{uuid.uuid4().hex}.pdf"
+
+
 class Team(models.Model):
     team_code = models.CharField(max_length=5, default=_generate_team_code, null=False)
 
@@ -286,7 +295,8 @@ class Application(models.Model):
         max_length=255, help_text="Program or Major", null=False, default=""
     )
     resume = models.FileField(
-        upload_to="applications/resumes/",
+        upload_to=resume_upload_path,
+        max_length=255,
         validators=[
             UploadedFileValidator(
                 content_types=["application/pdf"], max_upload_size=20 * 1024 * 1024
