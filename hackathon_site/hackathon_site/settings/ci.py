@@ -33,6 +33,12 @@ CACHES = {
     }
 }
 
+# The HTTPS settings are for production only (see hackathon_site.test_settings)
+SECURE_PROXY_SSL_HEADER = None
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SECURE = False
+SECURE_HSTS_SECONDS = 0
+
 # For testing, make the media root a local folder to avoid
 # permissions errors
 MEDIA_ROOT = os.path.join(BASE_DIR, "media")

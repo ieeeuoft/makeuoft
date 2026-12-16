@@ -48,18 +48,34 @@ else:
         "hardware.makeuoft.ca",
         "www.hardware.makeuoft.ca",
     ]
+    # Anchored at both ends: credentials are allowed, so an origin like
+    # https://makeuoft.ca.example.com must not match
     CORS_ORIGIN_REGEX_WHITELIST = [
-        r"^https://(?:www\.)?makeuoft\.ca",
-        r"^https://(?:www\.)?\w+\.makeuoft\.ca",
+        r"^https://(?:www\.)?makeuoft\.ca$",
+        r"^https://(?:www\.)?\w+\.makeuoft\.ca$",
     ]
     HSS_URL = "https://hardware.makeuoft.ca/"
     CSRF_COOKIE_DOMAIN = ".makeuoft.ca"
+    # Over HTTPS, Django 3.2 only accepts unsafe requests whose Referer is one of
+    # these hosts (or under CSRF_COOKIE_DOMAIN), e.g. the hardware site posting to
+    # the API. Django 3.2 takes host names; Django 4.0+ needs "https://" in front.
     CSRF_TRUSTED_ORIGINS = [
         "makeuoft.ca",
         "www.makeuoft.ca",
         "hardware.makeuoft.ca",
         "www.hardware.makeuoft.ca",
     ]
+
+    # HTTPS. nginx terminates it and sets X-Forwarded-Proto to the scheme the
+    # browser used ("proxy_set_header X-Forwarded-Proto $scheme;"), overwriting
+    # anything the client sent. It must keep doing so: Django trusts this header
+    # to tell whether a request was secure.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Kept short for now. Raise it (and consider SECURE_HSTS_INCLUDE_SUBDOMAINS)
+    # once every makeuoft.ca subdomain is known to work over HTTPS.
+    SECURE_HSTS_SECONDS = 3600
 
     EMAIL_HOST = os.environ.get("EMAIL_HOST", None)
     EMAIL_PORT = os.environ.get("EMAIL_PORT", None)
