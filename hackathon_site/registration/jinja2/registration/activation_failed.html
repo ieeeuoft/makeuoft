@@ -15,7 +15,12 @@
     {% if code == "already_activated" %}
         <p>You’re good to go! Log in to continue your application.</p>
     {% elif code == "expired" %}
-        <p>The activation link you used has expired. Email us and we’ll help you activate your account.</p>
+        {# Signing up again only works while applications are open #}
+        {% if is_registration_open() %}
+            <p>The activation link you used has expired. Sign up again with the same email to get a new link, or email us and we’ll help you activate your account.</p>
+        {% else %}
+            <p>The activation link you used has expired. Email us and we’ll help you activate your account.</p>
+        {% endif %}
     {% elif code == "invalid_key" or code == "bad_username" %}
         <p>The activation link you used is invalid. Email us and we’ll help you activate your account.</p>
     {% else %}
@@ -26,6 +31,9 @@
 {% block status_actions %}
     {% if code == "already_activated" %}
         <a class="colorBtn" href="{{ url("event:login") }}">Log in</a>
+    {% elif code == "expired" and is_registration_open() %}
+        <a class="colorBtn" href="{{ url("registration:signup") }}">Sign up again</a>
+        <a class="colorBtn colorBtn--secondary" href="mailto:{{ contact_email }}">Email us</a>
     {% else %}
         <a class="colorBtn" href="mailto:{{ contact_email }}">Email us</a>
     {% endif %}

@@ -1,18 +1,30 @@
+from datetime import timedelta
 from dateutil.relativedelta import relativedelta
 import re
+import unicodedata
 
 from captcha.fields import ReCaptchaField
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_registration import validators
 from django.conf import settings
 
 from hackathon_site.utils import is_registration_open, is_hackathon_happening
-from registration.models import Application, Team, User
+from registration.models import (
+    Application,
+    MAX_GRADUATION_YEAR,
+    MIN_GRADUATION_YEAR,
+    Team,
+    User,
+)
+from registration.validators import is_valid_person_name, normalize_person_name
 from registration.widgets import MaterialFileInput
 from review.models import Review
 
+MAX_NAME_LENGTH = 50
 MAX_WRITTEN_RESPONSE_WORDS = 250
 WRITTEN_RESPONSE_FIELDS = (
     "past_hackathon_info",
@@ -27,6 +39,69 @@ def validate_written_response_length(value):
         raise forms.ValidationError(
             _("Please use no more than 250 words."), code="too_many_words"
         )
+
+
+# An account's activation link is its username, signed when the account is created,
+# and expires after ACCOUNT_ACTIVATION_DAYS. A new account for the same email gets the
+# same username, so it may only replace the old one once the old link has expired:
+# the margin covers the time between creating an account and signing its link.
+ACTIVATION_LINK_MARGIN = timedelta(minutes=10)
+
+
+def expired_signups(email):
+    """
+    Accounts for this email that were never activated and whose activation link has
+    expired. They no longer hold the email: signing up again replaces them, so someone
+    who missed the activation email isn't locked out. Staff accounts are never
+    sign-ups, so they are never replaced.
+    """
+    cutoff = (
+        timezone.now()
+        - timedelta(days=settings.ACCOUNT_ACTIVATION_DAYS)
+        - ACTIVATION_LINK_MARGIN
+    )
+    return User.objects.filter(
+        Q(email__iexact=email) | Q(username__iexact=email),
+        is_active=False,
+        is_staff=False,
+        is_superuser=False,
+        last_login__isnull=True,
+        date_joined__lt=cutoff,
+    )
+
+
+class AvailableEmailValidator(validators.CaseInsensitiveUnique):
+    """
+    The email must not be used by another account (as its email or username), except
+    by an expired sign-up, which SignUpView replaces.
+    """
+
+    def __init__(self):
+        super().__init__(User, User.get_email_field_name(), "This email is unavailable")
+
+    def __call__(self, value):
+        if not isinstance(value, str):
+            return
+        value = unicodedata.normalize("NFKC", value).casefold()
+        taken = User.objects.filter(
+            Q(email__iexact=value) | Q(username__iexact=value)
+        ).exclude(pk__in=expired_signups(value))
+        if taken.exists():
+            raise forms.ValidationError(self.error_message, code="unique")
+
+
+class NewlineNormalizedCharField(forms.CharField):
+    """
+    Browsers count a line break as one character for a textarea's maxlength, but
+    submit it as two (CRLF). Store line breaks as LF so text the browser allowed
+    also passes the server's max_length check.
+    """
+
+    def to_python(self, value):
+        value = super().to_python(value)
+        if value:
+            value = value.replace("\r\n", "\n")
+        return value
 
 
 class SignUpForm(UserCreationForm):
@@ -65,9 +140,7 @@ class SignUpForm(UserCreationForm):
             (
                 validators.HTML5EmailValidator(),
                 validators.validate_confusables_email,
-                validators.CaseInsensitiveUnique(
-                    User, email_field, "This email is unavailable"
-                ),
+                AvailableEmailValidator(),
             )
         )
         self.label_suffix = ""
@@ -79,40 +152,37 @@ class SignUpForm(UserCreationForm):
         for field in self._meta.fields:
             self.fields[field].required = True
 
+        # Let the browser enforce the same limit as _clean_name
+        for field in ("first_name", "last_name"):
+            self.fields[field].widget.attrs["maxlength"] = str(MAX_NAME_LENGTH)
+
     def clean_email(self):
         return self.cleaned_data["email"].lower()
 
-    def clean_first_name(self):
-        if not bool(re.search("^[a-zA-Z0-9\s-]*$", self.cleaned_data["first_name"])):
+    def _clean_name(self, field):
+        name = normalize_person_name(self.cleaned_data[field])
+
+        if not is_valid_person_name(name):
             raise forms.ValidationError(
                 _(
-                    f"This doesn't seem like a name, please enter a valid name (no special characters)"
+                    "Please enter a valid name (letters, spaces, hyphens, apostrophes "
+                    "and periods only)."
                 ),
-                code="invalid_first_name",
+                code=f"invalid_{field}",
             )
 
-        if len(self.cleaned_data["first_name"]) > 30:
+        if len(name) > MAX_NAME_LENGTH:
             raise forms.ValidationError(
-                _(f"This input seems too long to be a name, please enter a valid name"),
-                code="first_name_too_long",
+                _("This input seems too long to be a name, please enter a valid name"),
+                code=f"{field}_too_long",
             )
-        return self.cleaned_data["first_name"]
+        return name
+
+    def clean_first_name(self):
+        return self._clean_name("first_name")
 
     def clean_last_name(self):
-        if not bool(re.search("^[a-zA-Z0-9\s-]*$", self.cleaned_data["last_name"])):
-            raise forms.ValidationError(
-                _(
-                    f"This doesn't seem like a name, please enter a valid name (no special characters)"
-                ),
-                code="invalid_last_name",
-            )
-
-        if len(self.cleaned_data["last_name"]) > 30:
-            raise forms.ValidationError(
-                _(f"This input seems too long to be a name, please enter a valid name"),
-                code="last_name_too_long",
-            )
-        return self.cleaned_data["last_name"]
+        return self._clean_name("last_name")
 
     def save(self, commit=True):
         """
@@ -211,7 +281,30 @@ class ApplicationForm(forms.ModelForm):
                 }
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
-            "graduation_year": forms.NumberInput(attrs={"placeholder": "YYYY"}),
+            "graduation_year": forms.NumberInput(
+                attrs={
+                    "placeholder": "YYYY",
+                    "min": MIN_GRADUATION_YEAR,
+                    "max": MAX_GRADUATION_YEAR,
+                }
+            ),
+        }
+        field_classes = {
+            # These are BooleanField(null=True) on the model, which Django turns into
+            # a Yes/No/Unknown select that saves a ticked checkbox ("on") as NULL.
+            # As checkbox fields, ticked saves True and unticked saves False.
+            "email_agree": forms.BooleanField,
+            "resume_sharing": forms.BooleanField,
+            **{
+                field: NewlineNormalizedCharField
+                for field in (
+                    "free_response_pronouns",
+                    "free_response_gender",
+                    "free_response_dietary_restrictions",
+                    "free_response_sexual_identity",
+                    "free_response_highest_formal_education",
+                )
+            },
         }
 
     def __init__(self, *args, **kwargs):
@@ -239,6 +332,9 @@ class ApplicationForm(forms.ModelForm):
             raise forms.ValidationError(
                 _("User has already submitted an application."), code="invalid"
             )
+        # Adds a field error instead of raising, so it goes before the checks
+        # below that raise: the applicant then sees every problem at once
+        self.handle_past_hackathon_info()
         self.clean_age()
         self.handle_free_response_pronouns()
         self.handle_free_response_gender()
@@ -251,15 +347,37 @@ class ApplicationForm(forms.ModelForm):
         user_age = self.cleaned_data.get("age")
         if user_age is None:
             return user_age
-        # Check if the age is "22+"
-        if user_age == "22+":
-            return user_age
         if user_age < settings.MINIMUM_AGE:
             raise forms.ValidationError(
                 _(f"You must be {settings.MINIMUM_AGE} to participate."),
                 code="user_is_too_young_to_participate",
             )
         return user_age
+
+    def handle_past_hackathon_info(self):
+        """
+        Past hackathon details are only required from applicants who have been
+        to at least one hackathon. First-time hackers may leave the field blank.
+        """
+        if "past_hackathon_info" not in self.cleaned_data:
+            # The field already failed its own validation (e.g. the word limit)
+            return
+        how_many_hackathons = self.cleaned_data.get("how_many_hackathons")
+        if how_many_hackathons in (None, "", "0"):
+            # Either a first-time hacker, or how_many_hackathons is missing and
+            # already reports its own error
+            return
+        if not self.cleaned_data["past_hackathon_info"]:
+            self.add_error(
+                "past_hackathon_info",
+                forms.ValidationError(
+                    _(
+                        "Since you've been to a hackathon before, please tell us about "
+                        "your past hackathon experience."
+                    ),
+                    code="past_hackathon_info_required",
+                ),
+            )
 
     def handle_free_response_pronouns(self):
         user_pronouns = self.cleaned_data.get("pronouns")
@@ -364,7 +482,9 @@ class JoinTeamForm(forms.Form):
         return super().clean()
 
     def clean_team_code(self):
-        team_code = self.cleaned_data["team_code"]
+        # Codes are generated in upper case, but people share them by word of mouth
+        # or retype them on a phone, so ignore case and spaces
+        team_code = "".join(self.cleaned_data["team_code"].split()).upper()
 
         try:
             team = Team.objects.get(team_code=team_code)

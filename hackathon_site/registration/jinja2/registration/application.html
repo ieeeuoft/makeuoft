@@ -73,13 +73,16 @@
 
     <div>
         <h2 id="consent">Consent</h2>
+    </div>
+    {# Sponsor resume sharing is not part of the MLH partnership described below #}
+    {{ render_checkbox_field(form.resume_sharing) }}
+    <div>
         <p>We are currently in the process of partnering with MLH. The following 3 checkboxes are for this partnership. If we do not end up partnering with MLH, your information will not be shared.</p>
     </div>
 
     {{ render_checkbox_field(form.conduct_agree) }}
     {{ render_checkbox_field(form.logistics_agree) }}
     {{ render_checkbox_field(form.email_agree) }}
-    {{ render_checkbox_field(form.resume_sharing) }}
 {% endblock %}
 
 {% block form_button %}

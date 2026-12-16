@@ -434,7 +434,15 @@
             margin-right: 12px;
         }
     }
+    // Leaving a team is a POST with a CSRF token, so the button keeps the look of a
+    // link.
     .leave {
+        padding: 0;
+        border: 0;
+        background: none;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
         color: $danger;
         font-size: $text-sm;
         &:hover {

@@ -27,13 +27,18 @@
                 <h2 class="formH2">Complete your application</h2>
                 <p>Apply by {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. You’ll need your résumé as a PDF.</p>
                 <a href="{{ url('registration:application') }}" class="colorBtn">Get started{{ icon("arrow-right") }}</a>
-            {% elif registration_ended %}
+            {% elif is_registration_upcoming() %}
+                {% if registration_open_date is none %}
+                    <h2 class="formH2">Applications have not opened yet</h2>
+                    <p>Applications for {{ hackathon_name }} will open soon. Come back here once they open to complete your application.</p>
+                {% else %}
+                    <h2 class="formH2">Applications open on {{ localtime(registration_open_date)|strftime("%B %-d, %Y") }}</h2>
+                    <p>Come back here once applications open to complete your application. The deadline to apply is {{ localtime(registration_close_date)|strftime("%B %-d, %Y at %-I:%M %p") }} ET.</p>
+                {% endif %}
+                <a class="colorBtn" href="{{ url('event:index') }}#updates">Get notified</a>
+            {% else %}
                 <h2 class="formH2">Applications have closed</h2>
                 <p>The deadline to apply was {{ localtime(registration_close_date)|strftime("%B %-d, %Y") }}. Please <a href="mailto:{{ contact_email }}">contact us</a> if you need help.</p>
-            {% else %}
-                <h2 class="formH2">Applications have not opened yet</h2>
-                <p>We’ll email you when applications open.</p>
-                <a class="colorBtn" href="{{ url('event:index') }}#updates">Get notified</a>
             {% endif %}
         {% elif review %}
             {% if review.status == "Accepted" %}
@@ -103,6 +108,7 @@
             {% if using_teams and (is_registration_open() or application) %}
             <section class="borderTopDiv" id="team">
                 <h2 class="formH2">Apply as a team</h2>
+                <p>Join the same team as your friends and we’ll review your applications together. Teams competing at {{ hackathon_name }} must have three to four members, but you don’t need a full team to apply. You can apply on your own and form a team later.</p>
                 {% if not application %}
                     <p>You must complete your application before you can form a team. Then return here to apply with up to three teammates.</p>
                 {% else %}
@@ -122,7 +128,11 @@
                         {% endfor %}
                     </ul>
                     {% if join_team_form %}
-                        <a class="leave" href="{{ url('registration:leave-team') }}">Leave team</a>
+                        {# A POST with a CSRF token, so another site can't make you leave #}
+                        <form method="post" action="{{ url('registration:leave-team') }}">
+                            {{ csrf_input }}
+                            <button class="leave" type="submit">Leave team</button>
+                        </form>
                         <h3 class="formH3">Join a different team</h3>
                         <form class="join" action="#team" method="post">
                             {{ csrf_input }}
@@ -139,9 +149,10 @@
                 {% endif %}
             </section>
             {% endif %}
-            <section class="borderTopDiv">
+            <section class="borderTopDiv" id="hardware">
                 <h2 class="formH2">Browse hardware</h2>
-                <p>Explore the inventory and request components for your project. You’ll need to set up your team again on the hardware site.</p>
+                <p>Once you’ve been accepted{% if using_rsvp %} and have RSVP’d{% endif %}, log in to the hardware sign-out site with the same account you used to apply and complete the short acknowledgement form. Then explore the inventory and request components for your project. You’ll need to set up your team again on the hardware site.</p>
+                <p>Orders can be submitted from <b>{{ localtime(hardware_sign_out_start_date)|strftime("%A, %B %-d at %-I:%M %p") }} ET</b> until <b>{{ localtime(hardware_sign_out_end_date)|strftime("%A, %B %-d at %-I:%M %p") }} ET</b>. We’ll review your order based on what’s available and how you plan to use the hardware.</p>
                 <a href="{{ hss_url }}" class="learn">Hardware sign-out{{ icon("external") }}</a>
             </section>
         </div>
@@ -152,7 +163,7 @@
             <details><summary>Can I compete with a different team than the one I applied with?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>Yes. The application team only helps us review your submissions together. You can choose a different team for the event. Submit to Devpost with your final team.</p></details>
 
                 {% if using_teams %}
-            <details><summary>I don’t have a team. What can I do?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>You can apply on your own. Build a team of two to four at the event or find teammates in the {{ chat_room_name }} channel linked in your acceptance email.</p></details>
+            <details><summary>I don’t have a team. What can I do?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>You can apply on your own. Build a team of three to four at the event or find teammates in the {{ chat_room_name }} channel linked in your acceptance email.</p></details>
 
             <details><summary>Are decisions unanimous for a team?{{ icon("chevron-down", "icon faq-arrow") }}</summary><p>Each member gets an individual decision by email. Some teammates may receive different decisions.</p></details>
                 {% endif %}

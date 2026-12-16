@@ -5,12 +5,24 @@ from datetime import datetime, timedelta, date
 from django.core import mail
 from django.contrib.auth.models import Group
 from django.conf import settings
-from django.test import TestCase
+from django.db.models.query import QuerySet
+from django.forms import CheckboxInput
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from rest_framework import status
 
-from event.models import Profile, User, Team as EventTeam, InterestSubmission
+from event.forms import InterestForm
+from event.models import (
+    Profile,
+    User,
+    Team as EventTeam,
+    InterestSubmission,
+    UserActivity,
+)
 from hackathon_site.tests import SetupUserMixin
+from hackathon_site.utils import strftime
+from registration.forms import JoinTeamForm
 from registration.models import Team as RegistrationTeam, Application
 
 from event.serializers import (
@@ -81,11 +93,28 @@ class ProfileSignalTestCase(TestCase):
         self.assertEqual(EventTeam.objects.count(), 0)
 
 
+LOGIN_NAV_LINK = f'<a class="account-link" href="{reverse("event:login")}">Log in</a>'
+APPLICATIONS_CLOSED_HERO = "Applications have closed."
+# The interest form and the datalist the school suggestions are loaded into
+INTEREST_PANEL = 'id="updates"'
+INTEREST_LINK = 'href="#updates"'
+SCHOOL_LIST = '<datalist id="schools">'
+INTEREST_SUCCESS_MESSAGE = "recorded your interest"
+INTEREST_OPEN_MESSAGE = "Applications for MakeUofT 2027 are now open!"
+INTEREST_CLOSED_MESSAGE = "Your interest registration was not saved because"
+
+# A pinned application period, so assertions on rendered dates don't depend on the
+# configured dates
+OPEN_DATE = datetime(2026, 12, 16, 0, 0, 0, tzinfo=settings.TZ_INFO)
+CLOSE_DATE = datetime(2027, 1, 28, 23, 59, 0, tzinfo=settings.TZ_INFO)
+
+
 class IndexViewTestCase(SetupUserMixin, TestCase):
     """
     Tests for the landing page template.
 
-    We test the landing page links for open and closed registration.
+    We test the landing page links before applications open (upcoming), while they
+    are open, and after they close.
     """
 
     def setUp(self):
@@ -104,6 +133,11 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertNotContains(response, "Register your interest")
         self.assertContains(response, "Apply")
         self.assertContains(response, reverse("registration:signup"))
+        # Applications are open, so the interest form and its school list are gone
+        self.assertNotContains(response, INTEREST_PANEL)
+        self.assertNotContains(response, INTEREST_LINK)
+        self.assertNotContains(response, SCHOOL_LIST)
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
 
     def test_logout_button_renders_when_logged_in(self):
         self._login()
@@ -134,21 +168,25 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, "Go to dashboard")
         self.assertContains(response, reverse("event:dashboard"))
 
+    @patch("event.views.is_registration_upcoming")
     @patch("event.views.is_registration_open")
-    def test_no_apply_button_when_registration_closed(self, mock_is_registration_open):
+    def test_no_apply_button_when_registration_closed(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
         mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
         response = self.client.get(self.view)
         self.assertNotContains(response, reverse("registration:signup"))
-        self.assertNotContains(response, 'href="#interest"')
+        self.assertNotContains(response, INTEREST_LINK)
 
+    @patch("event.views.is_registration_upcoming")
     @patch("event.views.is_registration_open")
-    @patch(
-        "event.views._now",
-        return_value=settings.REGISTRATION_CLOSE_DATE - timedelta(days=60),
-    )
-    def test_interest_form_renders(self, mock_now, mock_is_registration_open):
+    def test_interest_form_renders(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
         """The public MLH interest form and its checkboxes render on the page."""
         mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
         response = self.client.get(self.view)
         self.assertContains(response, "Register your interest")
         self.assertContains(response, "MLH Code of Conduct")
@@ -157,19 +195,132 @@ class IndexViewTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, 'name="email_agree"')
         self.assertContains(response, 'list="schools"')
 
+    @patch("event.views.is_registration_upcoming", return_value=False)
     @patch("event.views.is_registration_open", return_value=False)
-    @patch("event.views._now", return_value=settings.REGISTRATION_CLOSE_DATE)
-    def test_home_after_registration(self, mock_now, mock_is_registration_open):
+    def test_home_after_registration(
+        self, _mock_is_registration_open, _mock_is_registration_upcoming
+    ):
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have closed")
         self.assertNotContains(response, "Register your interest")
         self.assertContains(response, reverse("event:login"))
 
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_interest_form_and_cta_before_registration_opens(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
+        response = self.client.get(self.view)
+        self.assertContains(response, INTEREST_PANEL)
+        self.assertContains(response, INTEREST_LINK)
+        # The MLH schools list is only offered with the interest form
+        self.assertContains(response, SCHOOL_LIST)
+        self.assertNotContains(response, reverse("registration:signup"))
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_closed_message_and_no_interest_form_after_registration_closes(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
+        response = self.client.get(self.view)
+        self.assertContains(response, APPLICATIONS_CLOSED_HERO)
+        self.assertNotContains(response, "Register your interest")
+        self.assertNotContains(response, INTEREST_PANEL)
+        self.assertNotContains(response, 'name="conduct_agree"')
+        self.assertNotContains(response, SCHOOL_LIST)
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_no_closed_message_for_logged_in_users(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = False
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Go to dashboard")
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    @patch("event.views.is_registration_upcoming")
+    @patch("event.views.is_registration_open")
+    def test_logged_in_users_see_interest_form_before_registration_opens(
+        self, mock_is_registration_open, mock_is_registration_upcoming
+    ):
+        mock_is_registration_open.return_value = False
+        mock_is_registration_upcoming.return_value = True
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(response, "Go to dashboard")
+        self.assertContains(response, INTEREST_PANEL)
+        self.assertNotContains(response, APPLICATIONS_CLOSED_HERO)
+
+    def test_login_link_for_anonymous_users_in_every_state(self):
+        states = {
+            "upcoming": (False, True),
+            "open": (True, False),
+            "closed": (False, False),
+        }
+        for state, (is_open, is_upcoming) in states.items():
+            with self.subTest(state=state):
+                with patch(
+                    "event.views.is_registration_open", return_value=is_open
+                ), patch(
+                    "event.views.is_registration_upcoming", return_value=is_upcoming
+                ):
+                    response = self.client.get(self.view)
+                # The same navigation serves desktop and the mobile menu
+                self.assertContains(response, LOGIN_NAV_LINK, count=1)
+
+    def test_no_login_link_when_logged_in(self):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertNotContains(response, LOGIN_NAV_LINK)
+        self.assertContains(response, "Log out")
+
+    def test_hardware_faq_shows_sign_out_window_from_settings(self):
+        response = self.client.get(self.view)
+        for value in [
+            settings.HARDWARE_SIGN_OUT_START_DATE,
+            settings.HARDWARE_SIGN_OUT_END_DATE,
+        ]:
+            self.assertContains(response, strftime(value, "%B %-d at %-I:%M %p"))
+        self.assertNotContains(response, "first day of the hackathon")
+
+
+class NavbarTestCase(TestCase):
+    def test_mobile_menu_shows_login_link_on_pages_without_nav_links(self):
+        # The activation failed page defines no nav_links of its own
+        response = self.client.get(
+            reverse("registration:activate", kwargs={"activation_key": "i-am-fake"})
+        )
+        self.assertContains(response, 'class="menu-toggle"', count=1)
+        self.assertContains(response, LOGIN_NAV_LINK, count=1)
+
+    def test_no_login_link_on_the_login_page(self):
+        response = self.client.get(reverse("event:login"))
+        self.assertNotContains(response, LOGIN_NAV_LINK)
+
 
 class InterestSubmissionViewTestCase(TestCase):
-    """Tests for the public, ungated MLH interest form on the landing page."""
+    """Tests for the public MLH interest form on the landing page, which is only
+    accepted before applications open."""
 
     def setUp(self):
+        # Registration is upcoming unless a test says otherwise
+        open_patcher = patch("event.views.is_registration_open", return_value=False)
+        upcoming_patcher = patch(
+            "event.views.is_registration_upcoming", return_value=True
+        )
+        self.mock_is_registration_open = open_patcher.start()
+        self.mock_is_registration_upcoming = upcoming_patcher.start()
+        self.addCleanup(open_patcher.stop)
+        self.addCleanup(upcoming_patcher.stop)
+
         self.view = reverse("event:index")
         self.valid_data = {
             "first_name": "Foo",
@@ -193,6 +344,10 @@ class InterestSubmissionViewTestCase(TestCase):
         self.assertEqual(submission.email, "foo@bar.com")
         # phone number is stripped down to digits on save
         self.assertEqual(submission.phone_number, "11234567890")
+        # A ticked box posts "on"; it used to be saved as NULL
+        self.assertIs(submission.email_agree, True)
+        self.assertIs(submission.conduct_agree, True)
+        self.assertIs(submission.logistics_agree, True)
 
     def test_missing_required_checkboxes_is_invalid(self):
         data = {**self.valid_data}
@@ -208,7 +363,26 @@ class InterestSubmissionViewTestCase(TestCase):
         response = self.client.post(self.view, data=data)
         self.assertRedirects(response, self.view)
         self.assertEqual(InterestSubmission.objects.count(), 1)
-        self.assertFalse(InterestSubmission.objects.first().email_agree)
+        self.assertIs(InterestSubmission.objects.first().email_agree, False)
+
+    def test_email_agree_is_a_checkbox(self):
+        field = InterestForm().fields["email_agree"]
+        self.assertIsInstance(field.widget, CheckboxInput)
+        self.assertFalse(field.required)
+        self.assertIn("MLH and DEV", field.help_text)
+
+    def test_keeps_checkboxes_ticked_after_validation_error(self):
+        response = self.client.post(self.view, data={**self.valid_data, "age": ""})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        content = response.content.decode()
+        for name in ("conduct_agree", "logistics_agree", "email_agree"):
+            tag = re.search(rf'<input[^>]*name="{name}"[^>]*>', content).group(0)
+            self.assertIn('checked="checked"', tag)
+            # The required boxes are also required in the browser
+            if name == "email_agree":
+                self.assertNotIn("required", tag)
+            else:
+                self.assertIn("required", tag)
 
     def test_missing_required_field_is_invalid(self):
         data = {**self.valid_data}
@@ -216,6 +390,326 @@ class InterestSubmissionViewTestCase(TestCase):
         response = self.client.post(self.view, data=data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(InterestSubmission.objects.count(), 0)
+
+    def test_keeps_school_after_validation_error(self):
+        data = {**self.valid_data, "school": "Queen's A&M \\", "age": ""}
+        response = self.client.post(self.view, data=data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # Rendered as the text input's value. The browser decodes the attribute, so
+        # "Queen's" isn't saved as "Queen&#39;s" on resubmit.
+        school = re.search(r'<input[^>]*name="school"[^>]*>', response.content.decode())
+        self.assertIsNotNone(school)
+        self.assertIn('value="Queen&#39;s A&amp;M \\"', school.group(0))
+        self.assertIn('list="schools"', school.group(0))
+        # Escaped once, not twice
+        self.assertNotIn("&amp;#39;", school.group(0))
+
+    def test_phone_number_matches_application_rules(self):
+        """The interest form accepts the same phone numbers as the application"""
+        self.assertIs(
+            InterestSubmission._meta.get_field("phone_number").validators[0],
+            Application._meta.get_field("phone_number").validators[0],
+        )
+        for number in ["(416) 555-1234", "416.555.1234", "+1 (416) 555-1234"]:
+            with self.subTest(number=number):
+                form = InterestForm(data={**self.valid_data, "phone_number": number})
+                self.assertTrue(form.is_valid(), msg=form.errors)
+
+        for number in ["1-------------------", "12345678"]:
+            with self.subTest(number=number):
+                form = InterestForm(data={**self.valid_data, "phone_number": number})
+                self.assertFalse(form.is_valid())
+                self.assertIn(
+                    "Enter a valid phone number.", form.errors["phone_number"]
+                )
+
+    def test_age_choices_do_not_overlap(self):
+        choices = dict(InterestForm().fields["age"].choices)
+        self.assertEqual(choices[22], "22")
+        self.assertEqual(choices[23], "23+")
+        self.assertNotIn("22+", choices.values())
+
+    def test_success_message_shown_once_in_open_interest_form(self):
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, self.view)
+        # In the interest panel, which opens to show it, and not again in the banner
+        self.assertContains(response, INTEREST_SUCCESS_MESSAGE, count=1)
+        self.assertContains(response, f"{INTEREST_PANEL} open data-feedback")
+
+        response = self.client.get(self.view)
+        self.assertNotContains(response, INTEREST_SUCCESS_MESSAGE)
+        self.assertNotContains(response, "data-feedback")
+
+    def test_one_submission_per_email(self):
+        self.client.post(
+            self.view, data={**self.valid_data, "email": "Dup@Example.com"}
+        )
+        response = self.client.post(
+            self.view,
+            data={**self.valid_data, "email": "dup@example.com", "first_name": "New"},
+            follow=True,
+        )
+        # The repeat looks the same as a first submission
+        self.assertRedirects(response, self.view)
+        self.assertContains(response, INTEREST_SUCCESS_MESSAGE)
+
+        submission = InterestSubmission.objects.get()
+        self.assertEqual(submission.email, "dup@example.com")
+        # The first submission is kept unchanged
+        self.assertEqual(submission.first_name, "Foo")
+
+    def test_submission_with_existing_duplicates(self):
+        """Duplicates saved before submissions were deduplicated don't cause errors"""
+        for email in ["Dup@Example.com", "dup@example.com"]:
+            InterestSubmission.objects.create(
+                **{
+                    **self.valid_data,
+                    "email": email,
+                    "conduct_agree": True,
+                    "logistics_agree": True,
+                    "email_agree": True,
+                }
+            )
+        response = self.client.post(
+            self.view, data={**self.valid_data, "email": "DUP@example.com"}
+        )
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 2)
+
+    def test_email_is_lowercased(self):
+        self.client.post(self.view, data={**self.valid_data, "email": "Foo@Bar.COM"})
+        self.assertEqual(InterestSubmission.objects.get().email, "foo@bar.com")
+
+    def test_not_saved_once_registration_opens(self):
+        self.mock_is_registration_open.return_value = True
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, reverse("registration:signup"))
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        # Shown on the sign up page, and only once
+        self.assertContains(response, INTEREST_OPEN_MESSAGE, count=1)
+        response = self.client.get(reverse("registration:signup"))
+        self.assertNotContains(response, INTEREST_OPEN_MESSAGE)
+
+    def test_not_saved_once_registration_opens_when_logged_in(self):
+        User.objects.create_user(username="foo@bar.com", password="foobar123")
+        self.client.login(username="foo@bar.com", password="foobar123")
+        self.mock_is_registration_open.return_value = True
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        # The sign up page would send them on to the dashboard, which shows no
+        # messages
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        self.assertContains(response, INTEREST_OPEN_MESSAGE, count=1)
+        self.assertContains(response, "Continue application")
+
+    def test_not_saved_after_registration_closes(self):
+        self.mock_is_registration_upcoming.return_value = False
+        response = self.client.post(self.view, data=self.valid_data, follow=True)
+        self.assertRedirects(response, self.view)
+        self.assertEqual(InterestSubmission.objects.count(), 0)
+        self.assertContains(response, INTEREST_CLOSED_MESSAGE, count=1)
+        self.assertContains(response, APPLICATIONS_CLOSED_HERO)
+        self.assertNotContains(response, INTEREST_PANEL)
+
+        # The message is shown only once
+        response = self.client.get(self.view)
+        self.assertNotContains(response, INTEREST_CLOSED_MESSAGE)
+
+    def test_invalid_submission_redirects_when_not_upcoming(self):
+        self.mock_is_registration_upcoming.return_value = False
+        for is_open, redirect_url in [
+            (True, reverse("registration:signup")),
+            (False, self.view),
+        ]:
+            with self.subTest(is_open=is_open):
+                self.mock_is_registration_open.return_value = is_open
+                response = self.client.post(self.view, data={})
+                self.assertRedirects(
+                    response, redirect_url, fetch_redirect_response=False
+                )
+                self.assertEqual(InterestSubmission.objects.count(), 0)
+
+
+@override_settings(REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE)
+class LandingApplicationInfoTestCase(TestCase):
+    """
+    The "Who can apply?" FAQ answer shows the minimum age, and "When can I apply?"
+    shows the application period for the current state, both rendered from settings.
+    """
+
+    WHO = (
+        "MakeUofT welcomes post-secondary students of all experience levels. "
+        f"You must be at least {settings.MINIMUM_AGE} to participate."
+    )
+    UPCOMING = (
+        "Applications open on December 16, 2026 and close on January 28, 2027 at "
+        "11:59 PM ET."
+    )
+    OPEN = "Applications are open until January 28, 2027 at 11:59 PM ET."
+    NOT_ANNOUNCED = "Applications will open soon."
+    CLOSED = "Applications for MakeUofT 2027 have closed."
+    SIGN_UP = "Sign up for updates and we’ll email you when applications open."
+    APPLY_EARLY = "We review applications on a rolling basis, so apply early."
+    HEAR_BACK = "Decisions go out by email on a rolling basis."
+
+    def setUp(self):
+        self.view = reverse("event:index")
+
+    def get(self, is_open, is_upcoming):
+        with patch("event.views.is_registration_open", return_value=is_open), patch(
+            "event.views.is_registration_upcoming", return_value=is_upcoming
+        ):
+            return self.client.get(self.view)
+
+    def faq_answer(self, response, question):
+        """The text of a FAQ answer, with tags removed and whitespace collapsed"""
+        match = re.search(
+            "<summary>"
+            + re.escape(question)
+            + r'.*?</summary>\s*<div class="faq-answer">(.*?)</div>',
+            response.content.decode(),
+            re.S,
+        )
+        self.assertIsNotNone(match)
+        return " ".join(re.sub(r"<[^>]+>", "", match.group(1)).split())
+
+    def when(self, response):
+        return self.faq_answer(response, "When can I apply?")
+
+    def test_applications_upcoming(self):
+        response = self.get(is_open=False, is_upcoming=True)
+        self.assertEqual(
+            self.when(response), f"{self.UPCOMING} {self.SIGN_UP} {self.APPLY_EARLY}"
+        )
+        self.assertEqual(self.faq_answer(response, "Who can apply?"), self.WHO)
+        self.assertContains(response, self.HEAR_BACK)
+
+    def test_applications_open(self):
+        response = self.get(is_open=True, is_upcoming=False)
+        self.assertEqual(self.when(response), f"{self.OPEN} {self.APPLY_EARLY}")
+        self.assertEqual(self.faq_answer(response, "Who can apply?"), self.WHO)
+        self.assertContains(response, self.HEAR_BACK)
+        self.assertNotContains(response, "later this year")
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_opening_date_not_announced(self):
+        response = self.get(is_open=False, is_upcoming=True)
+        self.assertEqual(
+            self.when(response),
+            f"{self.NOT_ANNOUNCED} {self.SIGN_UP} {self.APPLY_EARLY}",
+        )
+        self.assertContains(response, self.HEAR_BACK)
+
+    def test_applications_closed(self):
+        response = self.get(is_open=False, is_upcoming=False)
+        self.assertEqual(self.when(response), self.CLOSED)
+        self.assertEqual(self.faq_answer(response, "Who can apply?"), self.WHO)
+        # Decisions are still sent on a rolling basis, but "apply early" makes no
+        # sense once applications have closed
+        self.assertContains(response, self.HEAR_BACK)
+        self.assertNotContains(response, "apply early")
+
+    @override_settings(MINIMUM_AGE=18)
+    def test_minimum_age_from_settings(self):
+        response = self.get(is_open=True, is_upcoming=False)
+        self.assertIn(
+            "You must be at least 18 to participate.",
+            self.faq_answer(response, "Who can apply?"),
+        )
+
+    @override_settings(IN_TESTING=False)
+    @patch("hackathon_site.utils.datetime")
+    def test_answer_follows_the_clock(self, mock_datetime):
+        """
+        With the real registration state helpers, the answer changes at the exact
+        Toronto wall-clock times of the application period
+        """
+        for now, expected in [
+            (datetime(2026, 12, 15, 23, 59, 59), self.UPCOMING),
+            (datetime(2026, 12, 16, 0, 0, 0), self.OPEN),
+            (datetime(2027, 1, 28, 23, 58, 59), self.OPEN),
+            (datetime(2027, 1, 28, 23, 59, 0), self.CLOSED),
+        ]:
+            with self.subTest(now=now):
+                mock_datetime.now.return_value = now
+                response = self.client.get(self.view)
+                answer = self.when(response)
+                self.assertIn(expected, answer)
+                self.assertContains(response, self.HEAR_BACK)
+                for other in {self.UPCOMING, self.OPEN, self.CLOSED} - {expected}:
+                    self.assertNotIn(other, answer)
+
+
+class LandingContentTestCase(TestCase):
+    """Landing page content for MakeUofT 2027"""
+
+    def setUp(self):
+        self.view = reverse("event:index")
+
+    def test_schedule_is_posted_later(self):
+        # Last year's times are not shown as the 2027 schedule
+        response = self.client.get(self.view)
+        self.assertContains(response, "<h2>Weekend schedule</h2>")
+        self.assertContains(
+            response, "We’ll post the full schedule here closer to the event."
+        )
+        self.assertNotContains(response, "Schedule (2026)")
+        # The "Full schedule" button linked to the 2026 participant package
+        self.assertNotContains(response, "Full schedule")
+        self.assertNotContains(response, "1Ui_ymFZ0fvkTWReaLKW9xdoBdV8rvJ56uL9ls9XOkmk")
+
+    def test_no_placeholder_themes_or_venue(self):
+        response = self.client.get(self.view)
+        self.assertContains(response, "The makeathon is fully in person")
+        self.assertNotContains(response, "TBD")
+
+    def test_faq_team_size_matches_team_settings(self):
+        words = {2: "two", 3: "three", 4: "four", 5: "five"}
+        team_size = f"{words[settings.MIN_MEMBERS]} to {words[settings.MAX_MEMBERS]}"
+        response = self.client.get(self.view)
+        self.assertContains(response, f"Teams have {team_size} members, including you.")
+        self.assertContains(
+            response, f"You’ll need a team of {team_size} to order hardware."
+        )
+        # Last year's team size must not come back
+        self.assertNotContains(response, "two to four")
+        self.assertNotContains(response, "2 to 4")
+
+    def test_no_stray_character_after_carousel(self):
+        response = self.client.get(self.view)
+        self.assertNotContains(response, "\u00e5")
+
+    def test_ieee_link_uses_host_with_valid_certificate(self):
+        # The certificate only covers ieee.utoronto.ca, not www.ieee.utoronto.ca
+        response = self.client.get(self.view)
+        self.assertContains(response, '<a href="https://ieee.utoronto.ca">', count=1)
+        self.assertNotContains(response, "www.ieee.utoronto.ca")
+
+    @override_settings(
+        REGISTRATION_OPEN_DATE=OPEN_DATE,
+        REGISTRATION_CLOSE_DATE=CLOSE_DATE,
+        EVENT_START_DATE=datetime(2027, 2, 13, 8, 0, 0, tzinfo=settings.TZ_INFO),
+    )
+    def test_countdown_dates_use_toronto_offset(self):
+        """
+        The countdown gets ISO 8601 dates with the real Toronto offset (not pytz's
+        LMT -05:18), so it counts down to the same instant in every browser timezone
+        """
+        response = self.client.get(self.view)
+        self.assertContains(response, 'data-open="2026-12-16T00:00:00-05:00"')
+        self.assertContains(response, 'data-close="2027-01-28T23:59:00-05:00"')
+        self.assertContains(response, 'data-start="2027-02-13T08:00:00-05:00"')
+        self.assertContains(response, 'data-start-title="Countdown to February 13"')
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    def test_no_application_countdown_until_opening_date_is_announced(self):
+        response = self.client.get(self.view)
+        self.assertNotContains(response, "data-open=")
+        self.assertNotContains(response, "data-close=")
+        # The event itself can still be counted down to
+        self.assertContains(response, "data-start=")
 
 
 class DashboardTestCase(SetupUserMixin, TestCase):
@@ -577,10 +1071,10 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    @patch("event.views.is_registration_upcoming", return_value=False)
     @patch("event.views.is_registration_open")
-    @patch("event.views._now", return_value=settings.REGISTRATION_CLOSE_DATE)
     def test_when_not_applied_and_applications_closed(
-        self, mock_now, mock_is_registration_open
+        self, mock_is_registration_open, _mock_is_registration_upcoming
     ):
         mock_is_registration_open.return_value = False
         self._login()
@@ -590,19 +1084,86 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         if settings.TEAMS:
             self.assertNotContains(response, "Apply as a team")
 
-    @patch("event.views.is_registration_open", return_value=False)
-    @patch(
-        "event.views._now",
-        return_value=settings.REGISTRATION_CLOSE_DATE - timedelta(days=60),
+    @override_settings(
+        REGISTRATION_OPEN_DATE=OPEN_DATE, REGISTRATION_CLOSE_DATE=CLOSE_DATE
     )
-    def test_dashboard_before_applications_open(
-        self, mock_now, mock_is_registration_open
+    @patch("event.views.is_registration_upcoming", return_value=True)
+    @patch("event.views.is_registration_open", return_value=False)
+    def test_when_not_applied_and_applications_upcoming(
+        self, _mock_is_registration_open, _mock_is_registration_upcoming
+    ):
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(
+            response, '<h2 class="formH2">Applications open on December 16, 2026</h2>'
+        )
+        self.assertContains(
+            response, "The deadline to apply is January 28, 2027 at 11:59 PM ET."
+        )
+        self.assertContains(response, reverse("event:index") + "#updates")
+        self.assertNotContains(response, "Applications have closed")
+        self.assertNotContains(response, "Complete your application")
+        self.assertNotContains(response, reverse("registration:application"))
+        if settings.TEAMS:
+            self.assertNotContains(response, "Apply as a team")
+
+    @override_settings(REGISTRATION_OPEN_DATE=None)
+    @patch("event.views.is_registration_upcoming", return_value=True)
+    @patch("event.views.is_registration_open", return_value=False)
+    def test_when_not_applied_and_opening_date_not_announced(
+        self, _mock_is_registration_open, _mock_is_registration_upcoming
     ):
         self._login()
         response = self.client.get(self.view)
         self.assertContains(response, "Applications have not opened yet")
+        self.assertContains(response, "will open soon")
+        # The interest form on the landing page is the way to hear when they open
         self.assertContains(response, reverse("event:index") + "#updates")
+        self.assertNotContains(response, "Applications open on")
         self.assertNotContains(response, "Applications have closed")
+        self.assertNotContains(response, "Complete your application")
+
+    @override_settings(
+        IN_TESTING=False,
+        REGISTRATION_OPEN_DATE=OPEN_DATE,
+        REGISTRATION_CLOSE_DATE=CLOSE_DATE,
+    )
+    @patch("hackathon_site.utils.datetime")
+    def test_when_not_applied_follows_the_clock(self, mock_datetime):
+        """
+        With the real registration state helpers, a user without an application
+        sees the opening date until the exact Toronto wall-clock opening time, and
+        "closed" only from the closing time
+        """
+        self._login()
+        for now, expected, absent in [
+            (
+                datetime(2026, 12, 15, 23, 59, 59),
+                "Applications open on December 16, 2026",
+                ["Complete your application", "Applications have closed"],
+            ),
+            (
+                datetime(2026, 12, 16, 0, 0, 0),
+                "Complete your application",
+                ["Applications open on", "Applications have closed"],
+            ),
+            (
+                datetime(2027, 1, 28, 23, 58, 59),
+                "Complete your application",
+                ["Applications open on", "Applications have closed"],
+            ),
+            (
+                datetime(2027, 1, 28, 23, 59, 0),
+                "Applications have closed",
+                ["Applications open on", "Complete your application"],
+            ),
+        ]:
+            with self.subTest(now=now):
+                mock_datetime.now.return_value = now
+                response = self.client.get(self.view)
+                self.assertContains(response, expected)
+                for text in absent:
+                    self.assertNotContains(response, text)
 
     @patch("event.views.is_registration_open")
     def test_shows_submitted_application_after_applications_closed(
@@ -647,6 +1208,72 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         else:
             pass
 
+    def test_join_team_ignores_case_and_spaces(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            team = RegistrationTeam.objects.create(team_code="A7C51")
+
+            response = self.client.post(self.view, data={"team_code": " a7c 51 "})
+
+            self.assertRedirects(response, self.view)
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, team)
+        else:
+            pass
+
+    def test_leave_team_is_a_post_form(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            response = self.client.get(self.view)
+            content = response.content.decode()
+            form = re.search(
+                r'<form\s+method="post"\s+action="'
+                + re.escape(reverse("registration:leave-team"))
+                + r'"[^>]*>(.*?)</form>',
+                content,
+                re.S,
+            )
+            self.assertIsNotNone(form)
+            self.assertIn('name="csrfmiddlewaretoken"', form.group(1))
+            self.assertIn("Leave team", form.group(1))
+            self.assertNotIn(f'href="{reverse("registration:leave-team")}"', content)
+        else:
+            pass
+
+    def _assert_post_redirects_without_changes(self):
+        teams = {a.pk: a.team_id for a in Application.objects.all()}
+        new_team = RegistrationTeam.objects.create()
+        response = self.client.post(self.view, data={"team_code": new_team.team_code})
+        self.assertRedirects(response, self.view)
+        self.assertEqual({a.pk: a.team_id for a in Application.objects.all()}, teams)
+
+    def test_post_without_application_redirects(self):
+        """The dashboard has no form to submit; this used to be a 500 error"""
+        self._login()
+        self._assert_post_redirects_without_changes()
+
+    @patch("event.views.is_registration_open")
+    def test_post_after_registration_closed_redirects(self, mock_is_registration_open):
+        """e.g. a join form left open in another tab until after the deadline"""
+        self._login()
+        self._apply()
+        mock_is_registration_open.return_value = False
+        self._assert_post_redirects_without_changes()
+
+    def test_post_after_review_redirects(self):
+        self._login()
+        self._apply()
+        self._review()
+        self._assert_post_redirects_without_changes()
+
+    def test_staff_post_redirects(self):
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+        self._assert_post_redirects_without_changes()
+
     def test_renders_all_team_members(self):
         if settings.TEAMS:
             self._login()
@@ -683,6 +1310,238 @@ class DashboardTestCase(SetupUserMixin, TestCase):
             )
         else:
             pass
+
+    def test_team_section_shows_team_size_requirement(self):
+        """
+        Teams competing must have 3 to 4 members, but individuals can still apply
+        on their own
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+
+            response = self.client.get(self.view)
+            words = {2: "two", 3: "three", 4: "four", 5: "five"}
+            self.assertContains(
+                response,
+                f"Teams competing at {settings.HACKATHON_NAME} must have "
+                f"{words[settings.MIN_MEMBERS]} to {words[settings.MAX_MEMBERS]} "
+                "members",
+            )
+            self.assertContains(response, "You can apply on your own")
+            self.assertNotContains(response, "up to 4 people")
+            self.assertNotContains(response, "two to four")
+        else:
+            pass
+
+    def _make_applicant(self, email, team=None):
+        user = User.objects.create_user(
+            username=email, email=email, password="foobar123", first_name=email
+        )
+        self._apply_as_user(user, team)
+        return user
+
+    def _join_while(self, team_code, concurrent_change):
+        """
+        POST a join, running ``concurrent_change`` after JoinTeamForm has validated
+        the team code but before the join is saved, as a concurrent request could
+        """
+        real_clean_team_code = JoinTeamForm.clean_team_code
+
+        def clean_team_code(form):
+            cleaned = real_clean_team_code(form)
+            concurrent_change()
+            return cleaned
+
+        with patch.object(JoinTeamForm, "clean_team_code", clean_team_code):
+            return self.client.post(self.view, data={"team_code": team_code})
+
+    def test_join_team_rechecks_team_size_before_saving(self):
+        """
+        If another applicant takes the last spot on a team after the join form is
+        validated, the join is refused and the team does not go over MAX_MEMBERS
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            for i in range(RegistrationTeam.MAX_MEMBERS - 1):
+                self._make_applicant(f"member{i}@example.com", team)
+            late_joiner = self._make_applicant("late@example.com")
+
+            def late_joiner_takes_last_spot():
+                application = late_joiner.application
+                application.team = team
+                application.save()
+
+            response = self._join_while(team.team_code, late_joiner_takes_last_spot)
+
+            self.assertContains(response, f"Team {team.team_code} is full.")
+            self.assertEqual(team.applications.count(), RegistrationTeam.MAX_MEMBERS)
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, old_team)
+        else:
+            pass
+
+    def test_join_team_rechecks_team_exists_before_saving(self):
+        """
+        If a team is deleted after the join form is validated (its last member left
+        it), the join is refused instead of crashing
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            team_code = team.team_code
+            member = self._make_applicant("member@example.com", team)
+
+            def last_member_leaves():
+                application = member.application
+                application.team = RegistrationTeam.objects.create()
+                application.save()
+                team.delete()
+
+            response = self._join_while(team_code, last_member_leaves)
+
+            self.assertContains(response, f"Team {team_code} does not exist.")
+            self.user.application.refresh_from_db()
+            self.assertEqual(self.user.application.team, old_team)
+        else:
+            pass
+
+    def test_join_team_fills_last_spot_and_deletes_empty_team(self):
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            old_team = self.user.application.team
+            team = RegistrationTeam.objects.create()
+            for i in range(RegistrationTeam.MAX_MEMBERS - 1):
+                self._make_applicant(f"member{i}@example.com", team)
+
+            response = self.client.post(self.view, data={"team_code": team.team_code})
+
+            self.assertRedirects(response, self.view)
+            self.assertEqual(team.applications.count(), RegistrationTeam.MAX_MEMBERS)
+            self.assertFalse(RegistrationTeam.objects.filter(pk=old_team.pk).exists())
+        else:
+            pass
+
+    def test_join_team_locks_teams(self):
+        """
+        SQLite ignores select_for_update, so check that the join asks to lock the
+        teams (it matters on PostgreSQL)
+        """
+        if settings.TEAMS:
+            self._login()
+            self._apply()
+            team = RegistrationTeam.objects.create()
+
+            with patch.object(
+                QuerySet,
+                "select_for_update",
+                autospec=True,
+                side_effect=QuerySet.select_for_update,
+            ) as mock_select_for_update:
+                response = self.client.post(
+                    self.view, data={"team_code": team.team_code}
+                )
+
+            self.assertRedirects(response, self.view)
+            mock_select_for_update.assert_called_once()
+            self.assertIs(
+                mock_select_for_update.call_args.args[0].model, RegistrationTeam
+            )
+        else:
+            pass
+
+    def test_qr_code_payload_is_not_html_escaped(self):
+        """
+        The sign-in QR code is built in a script, where HTML entities are not decoded,
+        so the payload must be JSON-encoded instead of HTML-escaped
+        """
+        self.user.first_name = "Zoë"
+        self.user.last_name = "O'Brien & Co"
+        self.user.email = "o'brien@example.com"
+        self.user.save()
+        # The check-in QR code is shown once accepted (and RSVP'd)
+        self._review(application=self._apply_as_user(self.user, rsvp=True))
+        self._login()
+        response = self.client.get(self.view)
+        self.assertContains(
+            response,
+            'value: "Zo\\u00eb;O\\u0027Brien \\u0026 Co;o\\u0027brien@example.com",',
+        )
+        self.assertNotContains(response, "O&#39;Brien &amp; Co;o&#39;brien")
+
+    def test_hardware_section_shows_sign_out_window_from_settings(self):
+        self._login()
+        response = self.client.get(self.view)
+        for value in [
+            settings.HARDWARE_SIGN_OUT_START_DATE,
+            settings.HARDWARE_SIGN_OUT_END_DATE,
+        ]:
+            self.assertContains(response, strftime(value, "%A, %B %-d at %-I:%M %p"))
+        self.assertNotContains(response, "February 10th")
+        # The "read the FAQ" links must land on the FAQ, not on this section
+        self.assertContains(response, 'id="faq"', count=1)
+
+
+class QRScannerViewTestCase(SetupUserMixin, TestCase):
+    """The sign-in QR scanner records attendance and meals, so it is staff only"""
+
+    def setUp(self):
+        super().setUp()
+        self.view = reverse("event:qr-scanner")
+        self.participant = User.objects.create_user(
+            username="participant@example.com",
+            email="participant@example.com",
+            password="foobar123",
+        )
+        application = self._apply_as_user(self.participant, rsvp=True)
+        self._review(application=application)
+
+    def test_requires_login(self):
+        response = self.client.get(self.view)
+        self.assertRedirects(response, f"{reverse('event:login')}?next={self.view}")
+
+    def test_forbidden_for_participants(self):
+        self._login()
+        self.assertEqual(
+            self.client.get(self.view).status_code, status.HTTP_403_FORBIDDEN
+        )
+
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(UserActivity.objects.count(), 0)
+
+    @patch("event.views.get_curr_sign_in_time")
+    def test_staff_can_sign_participants_in(self, mock_get_curr_sign_in_time):
+        mock_get_curr_sign_in_time.return_value = "sign_in"
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        # The scanner reads the email from the end of the QR code
+        self.assertContains(response, "data[data.length - 1]")
+
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertRedirects(response, self.view)
+        self.assertIsNotNone(UserActivity.objects.get(user=self.participant).sign_in)
+
+    @patch("event.views.is_hackathon_happening")
+    def test_staff_post_outside_the_event_redirects(self, mock_is_hackathon_happening):
+        """The scanner has no form outside the event; this used to be a 500 error"""
+        mock_is_hackathon_happening.return_value = False
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+        response = self.client.post(self.view, data={"email": self.participant.email})
+        self.assertRedirects(response, self.view)
+        self.assertEqual(UserActivity.objects.count(), 0)
 
 
 class LogInViewTestCase(SetupUserMixin, TestCase):
@@ -727,6 +1586,53 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
             {"username": self.user.username.upper(), "password": self.password},
         )
         self.assertEqual(response.url, settings.LOGIN_REDIRECT_URL)
+
+    def test_account_not_activated_yet(self):
+        """
+        Someone who hasn't clicked their activation link is told so, instead of
+        being told their password is wrong
+        """
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view,
+            {"username": self.user.username.upper(), "password": self.password},
+        )
+        self.assertContains(response, "Your account hasn&#39;t been activated yet.")
+        self.assertContains(response, "you can sign up again with the same email")
+        self.assertNotContains(response, "Please enter a correct username")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    @patch("event.forms.is_registration_open", return_value=False)
+    def test_account_not_activated_when_applications_are_not_open(self, _):
+        """Signing up again is only suggested while it is possible"""
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": self.password}
+        )
+        self.assertContains(response, "Your account hasn&#39;t been activated yet.")
+        self.assertNotContains(response, "sign up again")
+
+    def test_account_not_activated_needs_right_password(self):
+        self.user.is_active = False
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": "wrong"}
+        )
+        self.assertContains(response, "Please enter a correct username and password")
+        self.assertNotContains(response, "activated")
+
+    def test_deactivated_account_gets_generic_error(self):
+        """An account turned off after being used is not a pending sign-up"""
+        self.user.is_active = False
+        self.user.last_login = timezone.now()
+        self.user.save()
+        response = self.client.post(
+            self.view, {"username": self.user.username, "password": self.password}
+        )
+        self.assertContains(response, "Please enter a correct username and password")
+        self.assertNotContains(response, "activated")
 
 
 class LogOutViewTestCase(SetupUserMixin, TestCase):
@@ -978,8 +1884,6 @@ class CreateProfileSerializerTestCase(TestCase):
             "school": "UofT",
             "study_level": "other",
             "graduation_year": 2020,
-            "why_participate": "there",
-            "what_technical_experience": "foo",
             "conduct_agree": True,
             "logistics_agree": True,
             "email_agree": True,

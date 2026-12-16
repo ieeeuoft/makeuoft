@@ -349,7 +349,7 @@ export const mockTeamMultiple = {
     credist: 10,
 };
 
-// Valid Team Size
+// Valid Team Size (3 to 4 members)
 export const mockValidTeam: Team = {
     id: 2,
     team_code: "A48E6",
@@ -382,6 +382,20 @@ export const mockValidTeam: Team = {
                 first_name: "Foothe",
                 last_name: "Third",
                 email: "foo3@bar.com",
+            },
+        },
+        {
+            id: 9,
+            id_provided: true,
+            attended: true,
+            acknowledge_rules: true,
+            e_signature: null,
+            phone_number: "1234567890",
+            user: {
+                id: 9,
+                first_name: "Foothe",
+                last_name: "Ninth",
+                email: "foo9@bar.com",
             },
         },
     ],

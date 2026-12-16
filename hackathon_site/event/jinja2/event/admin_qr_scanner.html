@@ -104,9 +104,11 @@
             (result) => {
                 if (result) {
                     if (result.data !== oldData) {
+                        // The QR code holds "first;last;email". Emails never contain
+                        // ";", so take the email from the end to be safe.
                         data = result.data.split(";");
-                        $("#studentName").text(`${data[0]} ${data[1]}`);
-                        $("#id_email").val(data[2]);
+                        $("#studentName").text(data.slice(0, -1).join(" "));
+                        $("#id_email").val(data[data.length - 1]);
                         $("#studentInfo").show();
                         $("#submitMessage").text('')
                         oldData = result.data;

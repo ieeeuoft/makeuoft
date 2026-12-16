@@ -1,14 +1,19 @@
 import re
 
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     PasswordChangeForm as _PasswordChangeForm,
     PasswordResetForm as _PasswordResetForm,
     SetPasswordForm as _SetPasswordForm,
     AuthenticationForm as _AuthenticationForm,
 )
+from django.utils.translation import gettext_lazy as _
 
 from event.models import InterestSubmission
+from hackathon_site.utils import is_registration_open
+
+User = get_user_model()
 
 
 class PasswordChangeForm(_PasswordChangeForm):
@@ -33,8 +38,44 @@ class SetPasswordForm(_SetPasswordForm):
 
 
 class AuthenticationForm(_AuthenticationForm):
+    error_messages = {
+        **_AuthenticationForm.error_messages,
+        "inactive": _(
+            "Your account hasn't been activated yet. Please click the link in the "
+            "activation email we sent you (check your junk folder)."
+        ),
+        "inactive_sign_up_again": _(
+            "If the link has expired, you can sign up again with the same email."
+        ),
+    }
+
     def clean_username(self):
         return self.cleaned_data["username"].lower()
+
+    def clean(self):
+        try:
+            return super().clean()
+        except forms.ValidationError as error:
+            if error.code == "invalid_login" and self._is_unactivated_signup():
+                message = str(self.error_messages["inactive"])
+                # Signing up again only works while applications are open
+                if is_registration_open():
+                    message += " " + str(self.error_messages["inactive_sign_up_again"])
+                raise forms.ValidationError(message, code="inactive")
+            raise
+
+    def _is_unactivated_signup(self):
+        """
+        Whether the login failed only because the account was never activated. Only
+        someone with the right password is told, like a successful login would.
+        """
+        password = self.cleaned_data.get("password")
+        user = User.objects.filter(
+            username=self.cleaned_data.get("username"),
+            is_active=False,
+            last_login__isnull=True,
+        ).first()
+        return bool(password) and user is not None and user.check_password(password)
 
 
 class InterestForm(forms.ModelForm):
@@ -67,12 +108,20 @@ class InterestForm(forms.ModelForm):
             ),
             "phone_number": forms.TextInput(attrs={"placeholder": "+1 (123) 456-7890"}),
         }
+        # email_agree is BooleanField(null=True) on the model, which Django turns into
+        # a Yes/No/Unknown select that saves a ticked checkbox ("on") as NULL. As a
+        # checkbox field, ticked saves True and unticked saves False.
+        field_classes = {"email_agree": forms.BooleanField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.label_suffix = ""
         self.fields["conduct_agree"].required = True
         self.fields["logistics_agree"].required = True
+
+    def clean_email(self):
+        # Lowercased like sign-up emails, so the same person isn't stored twice
+        return self.cleaned_data["email"].lower()
 
     def save(self, commit=True):
         self.instance = super().save(commit=False)

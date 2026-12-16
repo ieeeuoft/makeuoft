@@ -31,6 +31,29 @@ describe("<EditTeam />", () => {
         expect(getByText("ABCDE")).toBeInTheDocument();
     });
 
+    test("Shows the 3 to 4 member team size requirement", async () => {
+        const store = makeStoreWithEntities({
+            ui: {
+                dashboard: {
+                    isEditTeamVisible: true,
+                },
+            },
+        });
+
+        const { getByText, queryByText } = render(
+            <EditTeam teamCode={"ABCDE"} canChangeTeam={false} teamSize={1} />,
+            {
+                store,
+            }
+        );
+
+        expect(
+            getByText(/Teams need 3 to 4 members to order hardware/i)
+        ).toBeInTheDocument();
+        expect(getByText(/There are 3 spots remaining/i)).toBeInTheDocument();
+        expect(queryByText(/up to 4 people/i)).not.toBeInTheDocument();
+    });
+
     test("Buttons should be disabled if the user doesn't type anything", async () => {
         const store = makeStoreWithEntities({
             ui: {

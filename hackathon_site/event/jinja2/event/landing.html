@@ -1,5 +1,7 @@
 {% extends "event/base.html" %}
 {% from "event/form_macros.html" import render_field, render_checkbox_field %}
+{# Before applications open, the page collects interest submissions instead. Read once so every block agrees. #}
+{% set registration_upcoming = is_registration_upcoming() %}
 
 {% block body_class %}home{% endblock %}
 {% block head_extends %}
@@ -13,8 +15,8 @@
         <li><a href="{{ url('event:dashboard') }}">Dashboard</a></li>
     {% endif %}
 {% endblock %}
-{# Messages show in the interest panel. #}
-{% block messages %}{% endblock %}
+{# Messages show in the interest panel while it is offered, and in the usual banner otherwise. #}
+{% block messages %}{% if not registration_upcoming %}{{ super() }}{% endif %}{% endblock %}
 {% block badge %}
 <a id="mlh-trust-badge" href="https://mlh.io/seasons/2027/events" target="_blank" rel="noopener">
     <img src="{{ static('event/images/mlh-2027.svg') }}" alt="Major League Hacking 2027 Hackathon Season">
@@ -23,7 +25,7 @@
 
 {% block body %}
 {% set open = is_registration_open() %}
-{% set upcoming = not open and not registration_ended %}
+{% set upcoming = registration_upcoming %}
 <section class="hero" id="welcome">
     <div class="wrap hero-inner">
         <div class="intro">
@@ -134,7 +136,10 @@
         </div>
         <div class="countdown">
             <h3>MakeUofT 2027</h3>
-            <div class="timer" data-start="2027-02-13T00:00:00-05:00" hidden>
+            {# ISO 8601 with the real Toronto UTC offset, so the countdown is correct in any browser timezone. The application dates are left out until the opening date is announced. #}
+            <div class="timer" hidden
+                {% if registration_open_date is not none %}data-open="{{ registration_open_date|local_isoformat }}" data-close="{{ registration_close_date|local_isoformat }}"{% endif %}
+                data-start="{{ event_start_date|local_isoformat }}" data-start-title="Countdown to {{ localtime(event_start_date)|strftime('%B %-d') }}">
                 {% for unit in ['Days','Hours','Minutes','Seconds'] %}
                 <div>
                     <strong class="flip-display" aria-hidden="true"></strong>
@@ -158,19 +163,19 @@
             {% endmacro %}
             <div class="faq-grid">
                 <div class="faq-column">
-                    {% call question('Who can apply?') %}MakeUofT welcomes post-secondary students of all experience levels. You must be at least 17 to participate.{% endcall %}
+                    {% call question('Who can apply?') %}MakeUofT welcomes post-secondary students of all experience levels. You must be at least {{ minimum_age }} to participate.{% endcall %}
                     {% call question('Do I need hardware experience?') %}No. Mentors can teach you new skills and help you troubleshoot throughout the weekend.{% endcall %}
-                    {% call question('How do I get hardware?') %}Accepted participants can borrow components through our <a href="{{ hss_url }}">hardware sign-out site</a>. You’ll need a team of two to four to order hardware.{% endcall %}
+                    {% call question('How do I get hardware?') %}Accepted participants{% if using_rsvp %} who have RSVP’d{% endif %} can borrow components through our <a href="{{ hss_url }}">hardware sign-out site</a>. Orders open {{ localtime(hardware_sign_out_start_date)|strftime("%B %-d at %-I:%M %p") }} ET and close {{ localtime(hardware_sign_out_end_date)|strftime("%B %-d at %-I:%M %p") }} ET. You’ll need a team of three to four to order hardware.{% endcall %}
                     {% call question('Where is MakeUofT held?') %}The makeathon is fully in person at the Myhal Centre on the University of Toronto’s St. George campus.{% endcall %}
                 </div>
                 <div class="faq-column">
                     {% call question('When can I apply?') %}
-                        {% if open %}Applications are open until {{ localtime(registration_close_date)|strftime('%B %-d, %Y') }}. We review applications on a rolling basis, so apply early.
-                        {% elif upcoming %}<a href="#updates">Sign up for updates</a> and we’ll email you when applications open.
-                        {% else %}Applications for 2027 have closed.{% endif %}
+                        {% if open %}Applications are open until {{ localtime(registration_close_date)|strftime('%B %-d, %Y at %-I:%M %p') }} ET. We review applications on a rolling basis, so apply early.
+                        {% elif upcoming %}{% if registration_open_date is none %}Applications will open soon.{% else %}Applications open on {{ localtime(registration_open_date)|strftime('%B %-d, %Y') }} and close on {{ localtime(registration_close_date)|strftime('%B %-d, %Y at %-I:%M %p') }} ET.{% endif %} <a href="#updates">Sign up for updates</a> and we’ll email you when applications open. We review applications on a rolling basis, so apply early.
+                        {% else %}Applications for {{ hackathon_name }} 2027 have closed.{% endif %}
                     {% endcall %}
                     {% call question('Can I apply without a team?') %}Yes. Submit your own application. You can meet teammates on the first day. {% if using_teams %}If you already know who you want to work with, share your team code after applying.{% endif %}{% endcall %}
-                    {% call question('How big can my team be?') %}Teams have two to four members, including you. You’ll provide everyone’s name when you demo your project.{% endcall %}
+                    {% call question('How big can my team be?') %}Teams have three to four members, including you. You’ll provide everyone’s name when you demo your project.{% endcall %}
                     {% call question('When will I hear back?') %}Decisions go out by email on a rolling basis. You can also <a href="{{ url('event:dashboard') }}">check your dashboard</a> for updates.{% endcall %}
                 </div>
             </div>
@@ -203,6 +208,6 @@
 
 {% block scripts %}
 {% for script in ['js/landing', 'scripts/lcd-typewriter', 'js/stats-component', 'js/sponsors-data', 'js/sponsors-board'] %}
-<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-consistency"></script>
+<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-release"></script>
 {% endfor %}
 {% endblock %}
