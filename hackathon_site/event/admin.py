@@ -4,6 +4,7 @@ from django.db.models import Count
 from import_export import resources
 from import_export.admin import ExportMixin
 
+from event.forms import AdminAuthenticationForm
 from event.models import (
     InterestSubmission,
     Profile,
@@ -12,6 +13,9 @@ from event.models import (
     UserActivity,
 )
 from hardware.admin import OrderInline
+
+# Limits failed admin logins, like the main site's login form
+admin.site.login_form = AdminAuthenticationForm
 
 admin.site.unregister(User)
 

@@ -1,5 +1,7 @@
-from dj_rest_auth.views import LoginView, LogoutView
+from dj_rest_auth.views import LogoutView
 from django.urls import path, include
+
+from api.views import LoginView
 
 app_name = "api"
 

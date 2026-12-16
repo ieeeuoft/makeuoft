@@ -12,6 +12,7 @@ from django.utils.translation import gettext_lazy as _
 from django_registration import validators
 from django.conf import settings
 
+from hackathon_site.throttling import FAILED_TEAM_JOINS, TOO_MANY_TEAM_JOINS_MESSAGE
 from hackathon_site.utils import is_registration_open, is_hackathon_happening
 from registration.models import (
     Application,
@@ -467,10 +468,13 @@ class ApplicationForm(forms.ModelForm):
 class JoinTeamForm(forms.Form):
     team_code = forms.CharField()
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.label_suffix = ""
         self.error_css_class = "invalid"
+        # The person joining. Their wrong codes are limited, so codes can't be
+        # guessed to join other teams or see who is on them.
+        self.user = user
 
     def clean(self):
         if not is_registration_open():
@@ -486,15 +490,26 @@ class JoinTeamForm(forms.Form):
         # or retype them on a phone, so ignore case and spaces
         team_code = "".join(self.cleaned_data["team_code"].split()).upper()
 
+        if self.user is not None and FAILED_TEAM_JOINS.is_blocked(self.user.pk):
+            raise forms.ValidationError(
+                TOO_MANY_TEAM_JOINS_MESSAGE, code="too_many_attempts"
+            )
+
         try:
             team = Team.objects.get(team_code=team_code)
         except Team.DoesNotExist:
+            self._add_failed_attempt()
             raise forms.ValidationError(_(f"Team {team_code} does not exist."))
 
         if team.applications.count() >= Team.MAX_MEMBERS:
+            self._add_failed_attempt()
             raise forms.ValidationError(_(f"Team {team_code} is full."))
 
         return team_code
+
+    def _add_failed_attempt(self):
+        if self.user is not None:
+            FAILED_TEAM_JOINS.add_attempt(self.user.pk)
 
 
 class SignInForm(forms.Form):

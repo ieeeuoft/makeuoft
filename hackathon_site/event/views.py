@@ -136,7 +136,7 @@ class DashboardView(LoginRequiredMixin, FormView):
             return None
 
         if is_registration_open():
-            return JoinTeamForm(**self.get_form_kwargs())
+            return JoinTeamForm(user=self.request.user, **self.get_form_kwargs())
 
         return None
 

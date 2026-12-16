@@ -1,6 +1,9 @@
 import re
 
 from django import forms
+from django.contrib.admin.forms import (
+    AdminAuthenticationForm as _AdminAuthenticationForm,
+)
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import (
     PasswordChangeForm as _PasswordChangeForm,
@@ -11,6 +14,7 @@ from django.contrib.auth.forms import (
 from django.utils.translation import gettext_lazy as _
 
 from event.models import InterestSubmission
+from hackathon_site.throttling import LimitFailedLoginsMixin, PASSWORD_RESET_EMAILS
 from hackathon_site.utils import is_registration_open
 
 User = get_user_model()
@@ -29,6 +33,16 @@ class PasswordResetForm(_PasswordResetForm):
         self.error_css_class = "invalid"
         self.label_suffix = ""
 
+    def save(self, *args, **kwargs):
+        # Limit the emails anyone can make us send to an address. The page looks
+        # the same whether or not an email was sent, so a request over the limit
+        # is just dropped.
+        email = self.cleaned_data["email"]
+        if PASSWORD_RESET_EMAILS.is_blocked(email):
+            return
+        PASSWORD_RESET_EMAILS.add_attempt(email)
+        super().save(*args, **kwargs)
+
 
 class SetPasswordForm(_SetPasswordForm):
     def __init__(self, *args, **kwargs):
@@ -37,7 +51,7 @@ class SetPasswordForm(_SetPasswordForm):
         self.label_suffix = ""
 
 
-class AuthenticationForm(_AuthenticationForm):
+class AuthenticationForm(LimitFailedLoginsMixin, _AuthenticationForm):
     error_messages = {
         **_AuthenticationForm.error_messages,
         "inactive": _(
@@ -76,6 +90,10 @@ class AuthenticationForm(_AuthenticationForm):
             last_login__isnull=True,
         ).first()
         return bool(password) and user is not None and user.check_password(password)
+
+
+class AdminAuthenticationForm(LimitFailedLoginsMixin, _AdminAuthenticationForm):
+    pass
 
 
 class InterestForm(forms.ModelForm):

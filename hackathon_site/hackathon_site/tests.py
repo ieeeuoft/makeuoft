@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytz
 from django.conf import settings
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 
 from event.models import User, Team as EventTeam, Profile
@@ -20,6 +21,9 @@ from review.models import Review
 
 class SetupUserMixin:
     def setUp(self):
+        # Failed logins and other attempts are counted in the cache (see
+        # hackathon_site.throttling), which every test in the run shares
+        cache.clear()
         self.password = "foobar123"
         self.user = User.objects.create_user(
             username="foo@bar.com",
