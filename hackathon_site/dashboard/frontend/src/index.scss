@@ -1,6 +1,13 @@
 @import "./assets/abstracts/mixins.scss";
 @import "./assets/abstracts/variables.scss";
 
+@font-face {
+    font-family: Manrope;
+    src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -13,71 +20,63 @@ input,
 select,
 textarea {
     cursor: pointer;
-
     text-decoration: none;
+}
+
+input,
+textarea {
+    cursor: text;
 }
 
 body {
     margin: 0;
     font-family: font(body), Arial, sans-serif;
-    background-color: color(backgroundC);
+    font-weight: 500;
+    font-size: size(md);
+    line-height: 1.65;
+    color: color(ink);
+    background-color: color(page);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    color: color(font);
-    font-size: size(md);
-
-    @include responsive(sm-down) {
-        font-size: size(sm);
-    }
 }
 
 code {
-    font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+    font-family: font(mono);
 }
 
+// Plain heading elements (outside MUI Typography) follow the theme's headings.
 h1,
-.MuiTypography-h1 {
-    font-size: size(xl);
-    font-weight: bold;
-    text-align: center;
-    @include responsive(md-down) {
-        font-size: size(lg) + 15px;
-    }
-}
-
 h2,
-.MuiTypography-h2 {
-    font-size: size(md);
-    font-weight: 500;
-    @include responsive(md-down) {
-        font-size: size(sm);
-    }
-}
-
 h3,
-.MuiTypography-h3 {
-    font-size: size(sm);
-    font-weight: 500;
-    @include responsive(md-down) {
-        font-size: size(xs);
-    }
+h4 {
+    font-weight: 800;
+    line-height: 1.14;
+    letter-spacing: -0.045em;
+    color: color(ink);
 }
 
-.MuiOutlinedInput-root {
-    border-radius: 10px;
+strong,
+b {
+    font-weight: 800;
 }
-@font-face {
-    font-family: Manrope;
-    src: url("./assets/fonts/manrope-latin.woff2") format("woff2");
-    font-weight: 200 800;
-    font-display: swap;
+
+:focus-visible {
+    outline: 3px solid color(focus);
+    outline-offset: 4px;
 }
-button:focus-visible,
-a:focus-visible {
-    outline: 3px solid #e69d17;
-    outline-offset: 3px;
+
+// Containers that only receive focus programmatically (drawers, modals).
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+    outline: none;
 }
-input,
-textarea {
-    cursor: text;
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

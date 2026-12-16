@@ -1,28 +1,63 @@
+// Design tokens: these mirror the 2027 main site and src/theme.ts (the MUI
+// theme). Keep all three in sync.
 $colors: (
-    font: #0d2851,
+    ink: #0d2851,
+    blue: #106cb5,
+    blue600: #085694,
+    blue700: #064477,
+    gold: #ffbf3e,
+    gold300: #ffcf5c,
+    gold200: #ffda78,
+    line: #c4ddef,
+    lineStrong: #9bb6ce,
+    paper: #eef8ff,
+    page: #e4f5fc,
+    tint: #e2f3ff,
+    muted: #48617d,
+    harbour: #07537d,
+    amber: #f0ab3a,
+    focus: #0274cd,
+    field: #fbfdff,
+    danger: #ad1537,
+    danger700: #8b1934,
+    dangerBg: #f7e3e7,
+    success: #155840,
+    successBg: #e0f6ee,
+    warning: #614103,
+    warningBg: #fff4d6,
+    neutral: #48617d,
+    neutralBg: #eef2f6,
+    progress: #115293,
     white: #fff,
+    // Legacy names, kept as aliases of the tokens above.
+    font: #0d2851,
     primary: #106cb5,
-    secondary: #b00020,
+    secondary: #ad1537,
     light1: #e2f3ff,
-    light2: rgba(0, 0, 0, 0.04),
-    grey: #536882,
-    dark1: #11568e,
-    header: #0d2851,
-    footer: #0d2851,
-    backgroundC: #eef8ff,
-    green: #43a047,
-    greenLight: #c1edc1,
-    orange: #ffa000,
-    orangeLight: #ffe3b4,
-    redLight: #f9e0e0,
-    blue: #4169e1,
-    blueLight: #ffcb60,
-    purple: #800080,
-    purpleLight: #cec4f2,
+    light2: #eef8ff,
+    grey: #48617d,
+    dark1: #085694,
+    header: #07537d,
+    footer: #f0ab3a,
+    backgroundC: #e4f5fc,
+    green: #155840,
+    greenLight: #e0f6ee,
+    orange: #614103,
+    orangeLight: #fff4d6,
+    redLight: #f7e3e7,
+    blueLight: #e2f3ff,
+    purple: #48617d,
+    purpleLight: #eef2f6,
 );
 
 $fonts: (
     body: "Manrope",
+    mono: (
+        "SFMono-Regular",
+        Consolas,
+        "Liberation Mono",
+        monospace,
+    ),
 );
 
 $font-sizes: (
@@ -31,6 +66,58 @@ $font-sizes: (
     md: 16px,
     sm: 14px,
     xs: 12px,
+);
+
+$shadows: (
+    sm: 0 4px 16px #14487a19,
+    md: 0 8px 26px #14487a10,
+    lg: 0 16px 46px #14487a10,
+);
+
+$radii: (
+    chip: 8px,
+    control: 10px,
+    card: 16px,
+    shell: 22px,
+);
+
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+// One status -> (text, background) map for every order status chip.
+// Every pair clears 4.5:1.
+$status-colors: (
+    submitted: (
+        #614103,
+        #fff4d6,
+    ),
+    inProgress: (
+        #115293,
+        #e2f3ff,
+    ),
+    ready: (
+        #155840,
+        #e0f6ee,
+    ),
+    pickedUp: (
+        #48617d,
+        #eef2f6,
+    ),
+    returned: (
+        #48617d,
+        #eef2f6,
+    ),
+    cancelled: (
+        #ad1537,
+        #f7e3e7,
+    ),
+    pending: (
+        #0d2851,
+        #eef8ff,
+    ),
+    error: (
+        #ad1537,
+        #f7e3e7,
+    ),
 );
 
 @function color($color-name) {
@@ -43,4 +130,12 @@ $font-sizes: (
 
 @function size($size) {
     @return map-get($font-sizes, $size); //(name of map, key)
+}
+
+@function shadow($name) {
+    @return map-get($shadows, $name);
+}
+
+@function radius($name) {
+    @return map-get($radii, $name);
 }

@@ -2,33 +2,48 @@
 @import "assets/abstracts/variables";
 
 .App {
-    background-color: color(backgroundC);
-    background-image: linear-gradient(#4696ce10 1px, transparent 1px),
-        linear-gradient(90deg, #4696ce10 1px, transparent 1px);
-    background-size: 36px 36px;
-    .MuiPaper-rounded {
-        border: 1px solid #c4ddef;
-        border-radius: 16px;
-        box-shadow: 0 8px 26px #14487a10;
-    }
-    .MuiButton-containedPrimary {
-        min-height: 42px;
-    }
     @include flexPosition($jusCon: space-between, $dir: column);
     min-height: 100vh;
     width: 100%;
+    background-color: color(page);
+    background-image: linear-gradient(#4696ce10 1px, transparent 1px),
+        linear-gradient(90deg, #4696ce10 1px, transparent 1px);
+    background-size: 36px 36px;
+    background-position: center top;
+
     &Padding {
         @include flexPosition($alIte: center, $dir: column);
+        flex-grow: 1;
         padding: 50px;
+        min-width: 0;
         @include responsive(md-down) {
             padding: 25px;
         }
         @include responsive(sm-down) {
-            font-size: size(xs);
+            padding: 25px 16px;
         }
     }
+}
 
-    .MuiButton-label {
-        overflow-wrap: anywhere;
-    }
+// notistack snackbars, coloured like the main site's banners.
+.snackbarSuccess,
+.snackbarError,
+.snackbarWarning,
+.snackbarInfo {
+    border-radius: radius(control) !important;
+    font-weight: 700 !important;
+    box-shadow: shadow(sm) !important;
+}
+.snackbarSuccess {
+    background-color: color(success) !important;
+}
+.snackbarError {
+    background-color: color(danger) !important;
+}
+.snackbarWarning {
+    background-color: color(gold300) !important;
+    color: color(ink) !important;
+}
+.snackbarInfo {
+    background-color: color(ink) !important;
 }
