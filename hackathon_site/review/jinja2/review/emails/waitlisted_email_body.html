@@ -1,5 +1,6 @@
+{% extends "event/emails/email_base.html" %}
 {% set dashboard_url=request.build_absolute_uri(url("event:dashboard")) %}
-
+{% block content %}
 <p>Hello {{ user.first_name|striptags }},</p>
 
 <p>
@@ -11,10 +12,11 @@
 
 <p>
     If you have any questions or concerns, read the FAQ on your
-    <a href="{{ dashboard_url }}">dashboard</a> or feel free to contact us.
+    <a href="{{ dashboard_url }}" style="color: #106cb5; font-weight: 700; text-decoration: underline;">dashboard</a> or feel free to contact us.
 </p>
 
 <p>
     Cheers, <br />
     The {{ hackathon_name }} Team
 </p>
+{% endblock %}

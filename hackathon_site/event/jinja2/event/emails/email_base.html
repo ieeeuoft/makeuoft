@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="x-apple-disable-message-reformatting" />
+<meta name="format-detection" content="telephone=no, date=no, address=no" />
+<meta name="color-scheme" content="light" />
+<meta name="supported-color-schemes" content="light" />
+<title>{% block title %}{{ hackathon_name }}{% endblock %}</title>
+{#
+    Shared shell for every HTML email (design tokens from the 2027 site):
+    ink #0d2851, blue #106cb5, muted #48617d, line #c4ddef, paper #eef8ff,
+    page #e4f5fc, gold #ffbf3e, amber #f0ab3a, warning #614103 on #fff4d6.
+    Email clients drop CSS variables, web fonts and external CSS, so every value
+    is a literal and the important styles are inline. Use weight 800 only for
+    display text (wordmark, h1, buttons): with the Arial fallback it resolves to
+    Arial Black on Windows, so running-text emphasis stays at 700. Keep each tag that holds a
+    URL on a single line: event/tests.py and review/tests.py strip tags with
+    the single-line regex "<.*?>" and then read the links out of the text.
+#}
+<!--[if mso]>
+<style type="text/css">body, table, td, th, p, a, h1, span, strong { font-family: Arial, Helvetica, sans-serif !important; }</style>
+<![endif]-->
+<style type="text/css">
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; background-color: #e4f5fc; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    p { margin: 0 0 16px; }
+    a { color: #106cb5; font-weight: 700; text-decoration: underline; }
+    strong, b { font-weight: 700; }
+    @media only screen and (max-width: 620px) {
+        .email-outer { padding: 12px 8px !important; }
+        .email-pad { padding-left: 20px !important; padding-right: 20px !important; }
+        .email-copy { padding-top: 24px !important; }
+        .email-h1 { font-size: 24px !important; }
+    }
+</style>
+</head>
+<body style="margin: 0; padding: 0; width: 100%; background-color: #e4f5fc;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#e4f5fc" style="width: 100%; background-color: #e4f5fc;">
+<tr>
+<td align="center" class="email-outer" style="padding: 32px 16px;">
+<!--[if mso]><table role="presentation" align="center" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; max-width: 600px; margin: 0 auto; border-collapse: separate;">
+    <tr>
+        <td class="email-pad" bgcolor="#0d2851" style="background-color: #0d2851; border-bottom: 4px solid #ffbf3e; border-radius: 16px 16px 0 0; padding: 22px 32px; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; color: #ffffff; text-align: left;">
+            {{ hackathon_name }} <span style="color: #ffbf3e;">2027</span>
+        </td>
+    </tr>
+    <tr>
+        <td class="email-pad email-copy" bgcolor="#ffffff" style="background-color: #ffffff; border-left: 1px solid #c4ddef; border-right: 1px solid #c4ddef; padding: 32px 32px 16px; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.6; color: #0d2851; text-align: left;">
+{% block content %}{% endblock %}
+        </td>
+    </tr>
+    <tr>
+        <td class="email-pad" bgcolor="#f0ab3a" style="background-color: #f0ab3a; border-radius: 0 0 16px 16px; padding: 24px 32px; font-family: Manrope, Arial, Helvetica, sans-serif; color: #0d2851; text-align: left;">
+            <p style="margin: 0 0 2px; font-size: 12px; line-height: 1.5; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #0d2851;">Contact us</p>
+            <p style="margin: 0; font-size: 18px; line-height: 1.4; font-weight: 800;"><a href="mailto:{{ contact_email }}" style="color: #0d2851; font-weight: 800; text-decoration: underline;">{{ contact_email }}</a></p>
+            <p style="margin: 16px 0 0; padding-top: 14px; border-top: 1px solid #bf8f3f; font-size: 13px; line-height: 1.5; color: #0d2851;">{{ hackathon_name }} | <a href="https://ieee.utoronto.ca" style="color: #0d2851; font-weight: 700; text-decoration: underline;">IEEE UofT</a> | 2027</p>
+        </td>
+    </tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td>
+</tr>
+</table>
+</body>
+</html>

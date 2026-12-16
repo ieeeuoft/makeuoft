@@ -1,21 +1,26 @@
+{% extends "event/emails/email_base.html" %}
+{% block content %}
 <p>Hello {{ recipient|striptags }},</p>
 
 <p>
-  We are notifying you that Team {{ order.team_code }}'s Order #{{ order.id }} 
+  We are notifying you that Team {{ order.team_code }}'s Order #{{ order.id }}
   {{ order_status_message }}
 </p>
 
 {% if order.status == "Cancelled" and cancellation_message %}
-  <p><strong>Cancellation Note:</strong> {{ cancellation_message }}</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; margin: 0 0 16px; border-collapse: separate;">
+    <tr>
+      <td bgcolor="#fff4d6" style="background-color: #fff4d6; border-radius: 10px; padding: 14px 18px; font-family: Manrope, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.6; color: #614103;"><strong>Cancellation Note:</strong> {{ cancellation_message }}</td>
+    </tr>
+  </table>
 {% endif %}
 
 {% if order.status != "Cancelled" %}
   <p>
-    Click <a href="{{ hss_url }}teams/{{ order.team_code }}#order{{order.id}}">
-      here
-    </a> to view more information about the order.
+    Click <a href="{{ hss_url }}teams/{{ order.team_code }}#order{{order.id}}" style="color: #106cb5; font-weight: 700; text-decoration: underline;">here</a> to view more information about the order.
   </p>
 {% endif %}
 
 <p>Best,<br>
 The {{ hackathon_name }} Team</p>
+{% endblock %}
