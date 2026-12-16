@@ -866,150 +866,190 @@ class TeamIncidentListViewPostTestCase(SetupUserMixin, APITestCase):
             self.assertEqual(final_response[attribute], self.request_data[attribute])
 
 
-# TODO: fix failing test cases
-# class EventTeamDetailViewTestCase(SetupUserMixin, APITestCase):
-#     def setUp(self, **kwargs):
-#         self.team = Team.objects.create()
-#         self.team2 = Team.objects.create()
-#         self.team3 = Team.objects.create()
-#         self.hardware = Hardware.objects.create(
-#             name="name",
-#             model_number="model",
-#             manufacturer="manufacturer",
-#             datasheet="/datasheet/location/",
-#             notes="notes",
-#             quantity_available=4,
-#             max_per_team=1,
-#             picture="/picture/location",
-#         )
+class EventTeamDetailViewTestCase(SetupUserMixin, APITestCase):
+    def setUp(self):
+        super().setUp()
+        self.team = Team.objects.create()
+        self.team2 = Team.objects.create()
+        self.team3 = Team.objects.create()
+        self.hardware = Hardware.objects.create(
+            name="name",
+            model_number="model",
+            manufacturer="manufacturer",
+            datasheet="/datasheet/location/",
+            notes="notes",
+            quantity_available=4,
+            max_per_team=1,
+            picture="/picture/location",
+        )
 
-#         self.order = Order.objects.create(
-#             status="Submitted",
-#             team=self.team2,
-#             request={"hardware": [{"id": 1, "quantity": 2}, {"id": 2, "quantity": 3}]},
-#         )
-#         self.order_item_1 = OrderItem.objects.create(
-#             order=self.order, hardware=self.hardware,
-#         )
+        self.order = Order.objects.create(
+            status="Submitted",
+            team=self.team2,
+            request={"hardware": [{"id": 1, "quantity": 2}, {"id": 2, "quantity": 3}]},
+        )
+        self.order_item_1 = OrderItem.objects.create(
+            order=self.order, hardware=self.hardware
+        )
 
-#         self.order_2 = Order.objects.create(
-#             status="Returned",
-#             team=self.team3,
-#             request={"hardware": [{"id": 1, "quantity": 2}, {"id": 2, "quantity": 3}]},
-#         )
-#         self.order_item_2 = OrderItem.objects.create(
-#             order=self.order_2, hardware=self.hardware, part_returned_health="Healthy"
-#         )
+        self.order_2 = Order.objects.create(
+            status="Returned",
+            team=self.team3,
+            request={"hardware": [{"id": 1, "quantity": 2}, {"id": 2, "quantity": 3}]},
+        )
+        self.order_item_2 = OrderItem.objects.create(
+            order=self.order_2, hardware=self.hardware, part_returned_health="Healthy"
+        )
 
-#         self.permissions = Permission.objects.filter(
-#             Q(content_type__app_label="event", codename="view_team")
-#             | Q(content_type__app_label="event", codename="change_team")
-#             | Q(content_type__app_label="event", codename="delete_team"),
-#         )
+        self.permissions = Permission.objects.filter(
+            Q(content_type__app_label="event", codename="view_team")
+            | Q(content_type__app_label="event", codename="change_team")
+            | Q(content_type__app_label="event", codename="delete_team"),
+        )
 
-#         super().setUp()
+    def _build_view(self, team_code):
+        return reverse("api:event:team-detail", kwargs={"team_code": team_code})
 
-#     def _build_view(self, team_code):
-#         return reverse("api:event:team-detail", kwargs={"team_code": team_code})
+    def _login_as_participant(self):
+        """
+        A participant with a profile on another team, but no admin permissions
+        """
+        self._make_profile(self.user)
+        self._login()
 
-#     def test_team_get_not_login(self):
-#         response = self.client.get(self._build_view("56ABD"))
-#         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+    def _login_as_hardware_site_admin(self):
+        self.user.groups.add(Group.objects.get(name="Hardware Site Admins"))
+        self._login()
 
-#     def test_team_get_no_permissions(self):
-#         self._login()
-#         response = self.client.get(self._build_view("56ABD"))
-#         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+    def test_team_get_not_login(self):
+        response = self.client.get(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-#     def test_team_get_has_permissions(self):
-#         self._login(self.permissions)
-#         response = self.client.get(self._build_view(self.team.team_code))
-#         self.assertEqual(response.status_code, status.HTTP_200_OK)
-#         queryset = Team.objects.filter(team_code=self.team)
+    def test_team_get_no_permissions(self):
+        self._make_profile(self.user, team=self.team2)
+        self._login()
+        response = self.client.get(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertNotIn("profiles", response.json())
 
-#         expected_response = TeamSerializer(
-#             queryset, many=True, context={"request": response.wsgi_request}
-#         ).data
+    def test_team_get_has_permissions(self):
+        self._login(self.permissions)
+        response = self.client.get(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        expected_response = TeamSerializer(Team.objects.get(pk=self.team.pk)).data
+        self.assertEqual(expected_response, response.json())
 
-#         data = response.json()
+    def test_hardware_site_admins_can_manage_teams(self):
+        self._login_as_hardware_site_admin()
+        view = self._build_view(self.team.team_code)
 
-#         self.assertEqual(expected_response[0], data)
+        response = self.client.get(view)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
 
-#     def test_team_delete_not_login(self):
-#         response = self.client.delete(self._build_view("56ABD"))
-#         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        response = self.client.patch(view, {"credits": 50}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.team.refresh_from_db()
+        self.assertEqual(self.team.credits, 50)
 
-#     def test_team_delete_no_permissions(self):
-#         self._login()
-#         response = self.client.delete(self._build_view("56ABD"))
-#         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        response = self.client.delete(view)
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Team.objects.filter(pk=self.team.pk).exists())
 
-#     def test_team_delete_has_permissions(self):
-#         self._login(self.permissions)
-#         response = self.client.delete(self._build_view(self.team.team_code))
-#         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+    def test_team_delete_not_login(self):
+        response = self.client.delete(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+        self.assertTrue(Team.objects.filter(pk=self.team.pk).exists())
 
-#     def test_team_delete_with_unreturned_orders(self):
-#         self._login(self.permissions)
-#         response = self.client.delete(self._build_view(self.team2.team_code))
-#         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+    def test_team_delete_no_permissions(self):
+        self._login_as_participant()
+        response = self.client.delete(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(Team.objects.filter(pk=self.team.pk).exists())
 
-#     def test_team_delete_with_returned_orders(self):
-#         self._login(self.permissions)
-#         response = self.client.delete(self._build_view(self.team3.team_code))
-#         self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+    def test_team_delete_has_permissions(self):
+        self._login(self.permissions)
+        response = self.client.delete(self._build_view(self.team.team_code))
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Team.objects.filter(pk=self.team.pk).exists())
 
-#     def test_team_patch_not_login(self):
-#         response = self.client.patch(
-#             self._build_view("56ABD"), data={"project_description": "New description"}
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+    def test_team_delete_with_unreturned_orders(self):
+        self._login(self.permissions)
+        response = self.client.delete(self._build_view(self.team2.team_code))
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Team.objects.filter(pk=self.team2.pk).exists())
 
-#     def test_team_patch_no_permissions(self):
-#         self._login()
-#         response = self.client.patch(
-#             self._build_view("56ABD"), data={"project_description": "New description"}
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+    def test_team_delete_with_returned_orders(self):
+        self._login(self.permissions)
+        response = self.client.delete(self._build_view(self.team3.team_code))
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
 
-#     def test_team_patch_has_permissions(self):
-#         self._login(self.permissions)
-#         response = self.client.patch(
-#             self._build_view(self.team.team_code),
-#             data={"project_description": "New description"},
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_200_OK)
-#         updated_team = Team.objects.get(team_code=self.team.team_code)
-#         self.assertEqual(updated_team.project_description, "New description")
+    def test_team_patch_not_login(self):
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"project_description": "New description"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-#     def test_team_patch_invalid_request_data_format(self):
-#         self._login(self.permissions)
-#         response = self.client.patch(
-#             self._build_view(self.team.team_code), data={"Invalid data"}, format="json"
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-#         self.assertEqual(response.data, "Invalid request data format")
+    def test_team_patch_no_permissions(self):
+        self._login_as_participant()
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"project_description": "New description", "credits": 999999},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.team.refresh_from_db()
+        self.assertEqual(self.team.credits, settings.DEFAULT_CREDITS_AT_START)
+        self.assertIsNone(self.team.project_description)
 
-#     def test_team_patch_invalid_field_for_update(self):
-#         self._login(self.permissions)
-#         response = self.client.patch(
-#             self._build_view(self.team.team_code),
-#             data={"invalid_field": "Invalid data"},
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-#         self.assertEqual(
-#             response.data, '"invalid_field" is not a valid field for update'
-#         )
+    def test_team_patch_has_permissions(self):
+        self._login(self.permissions)
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"project_description": "New description"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        updated_team = Team.objects.get(team_code=self.team.team_code)
+        self.assertEqual(updated_team.project_description, "New description")
 
-#     def test_team_patch_invalid_project_description(self):
-#         self._login(self.permissions)
-#         response = self.client.patch(
-#             self._build_view(self.team.team_code),
-#             data={"project_description": 12345},
-#             format="json",
-#         )
-#         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-#         self.assertEqual(response.data, "project_description must be a string")
+    def test_team_patch_invalid_request_data_format(self):
+        self._login(self.permissions)
+        response = self.client.patch(
+            self._build_view(self.team.team_code), data=["Invalid data"], format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, "Invalid request data format")
+
+    def test_team_patch_invalid_field_for_update(self):
+        self._login(self.permissions)
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"invalid_field": "Invalid data"},
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            response.data, '"invalid_field" is not a valid field for update'
+        )
+
+    def test_team_patch_invalid_project_description(self):
+        self._login(self.permissions)
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"project_description": 12345},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, "project_description must be a string")
+
+    def test_team_patch_negative_credits(self):
+        self._login(self.permissions)
+        response = self.client.patch(
+            self._build_view(self.team.team_code),
+            data={"credits": -1},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(response.data, "credits cannot be negative")
 
 
 class TeamOrderDetailViewTestCase(SetupUserMixin, APITestCase):
@@ -1143,53 +1183,86 @@ class CurrentUserReviewStatusTestCase(SetupUserMixin, APITestCase):
 
 
 class UserReviewStatusTestCase(SetupUserMixin, APITestCase):
+    """
+    Looking up someone else's review status by email is for staff who can view users
+    """
+
     def setUp(self):
         super().setUp()
-        self.user = User.objects.create_user(
+        self.applicant = User.objects.create_user(
             username="foo2@bar.com",
             password=self.password,
             first_name="Test2",
             last_name="Bar2",
             email="foo2@bar.com",
         )
-        self.view = reverse("api:event:user-review-status", kwargs={"email": self.user})
+        self.view = reverse(
+            "api:event:user-review-status", kwargs={"email": self.applicant.email}
+        )
+
+    def _login_as_staff(self):
+        self.user.is_staff = True
+        self.user.save()
+        self._login(
+            Permission.objects.filter(
+                content_type__app_label="auth", codename="view_user"
+            )
+        )
 
     def test_user_not_logged_in(self):
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
-    def test_email_does_not_exist(self):
+    def test_participant_cannot_look_up_others(self):
+        self._review(application=self._apply_as_user(self.applicant))
         self._login()
-        response = self.client.get("fakeemail@gmail.com")
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertNotIn("review_status", response.json())
+        self.assertNotIn("first_name", response.json())
+
+    def test_staff_without_permission_cannot_look_up_others(self):
+        self.user.is_staff = True
+        self.user.save()
+        self._login()
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_email_does_not_exist(self):
+        self._login_as_staff()
+        response = self.client.get(
+            reverse(
+                "api:event:user-review-status", kwargs={"email": "fakeemail@gmail.com"}
+            )
+        )
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_user_has_no_application(self):
-        self._login()
+        self._login_as_staff()
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
         self.assertEqual("None", data["review_status"])
 
     def test_user_has_no_review(self):
-        self._login()
-        self.application = self._apply_as_user(self.user)
+        self._login_as_staff()
+        self._apply_as_user(self.applicant)
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
         self.assertEqual("None", data["review_status"])
 
     def test_user_has_review_and_application(self):
-        self._login()
-        self.application = self._apply_as_user(self.user)
-        self._review()
+        self._login_as_staff()
+        self._review(application=self._apply_as_user(self.applicant))
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
         self.assertEqual("Accepted", data["review_status"])
 
     def test_user_has_review_and_rejected(self):
-        self._login()
-        self._review(application=self._apply_as_user(self.user), status="Rejected")
+        self._login_as_staff()
+        self._review(application=self._apply_as_user(self.applicant), status="Rejected")
         response = self.client.get(self.view)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         data = response.json()
