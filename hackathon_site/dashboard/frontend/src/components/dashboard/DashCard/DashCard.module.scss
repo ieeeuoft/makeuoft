@@ -3,13 +3,22 @@
 
 .items {
     @include flexPosition($jusCon: space-between, $alIte: center);
-    padding-top: 10px;
-    padding-bottom: 10px;
+    gap: 12px;
+    padding: 10px 20px;
+    transition: background-color 0.18s $ease;
+
     &:hover {
-        background-color: color(light2);
+        background-color: color(paper);
+
+        svg {
+            color: color(blue);
+        }
     }
+
     svg {
-        margin-left: 15px;
+        flex: none;
+        width: 20px;
+        height: 20px;
     }
 }
 

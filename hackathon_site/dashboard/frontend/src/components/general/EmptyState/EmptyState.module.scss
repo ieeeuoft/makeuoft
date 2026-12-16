@@ -1,0 +1,42 @@
+@import "./../../../assets/abstracts/mixins";
+@import "./../../../assets/abstracts/variables";
+
+.emptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: clamp(32px, 6vw, 64px) 24px;
+    text-align: center;
+    @include card;
+
+    &Icon {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 18px;
+        color: color(blue);
+        background-color: color(tint);
+        border-radius: radius(card);
+
+        svg {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    &Body {
+        max-width: 520px;
+        margin-top: 8px;
+        color: color(muted);
+    }
+
+    &Actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+    }
+}

@@ -5,19 +5,37 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 16px;
 }
 
 .modalGrid {
-    background-color: white;
-    padding: 1em;
-    border-radius: 5px;
-    width: 350px;
+    width: min(440px, 100%);
+    padding: 28px;
+    background-color: color(white);
+    border: 1px solid color(line);
+    border-radius: radius(shell);
+    box-shadow: shadow(lg);
+    outline: none;
+
     @include responsive(sm-down) {
-        width: 85vw;
+        padding: 22px;
     }
 }
 
 .title {
-    text-align: center;
-    font-size: 25px;
+    margin: 0 0 10px;
+    font-size: 23px;
+}
+
+.description {
+    margin: 0;
+    color: color(muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
 }

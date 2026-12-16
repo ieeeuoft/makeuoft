@@ -1,35 +1,39 @@
 @import "./../../../assets/abstracts/mixins";
 @import "./../../../assets/abstracts/variables";
 
+.paper {
+    width: min(600px, 100vw);
+}
+
 .header {
     @include flexPosition($alIte: center);
+    gap: 8px;
+    flex: none;
     width: 100%;
-    background-color: color(light2);
+    min-height: 68px;
+    padding: 10px 34px 10px 22px;
+    background-color: color(white);
+    border-bottom: 1px solid color(line);
     z-index: 5;
-    padding: 8px 34px;
 
     @include responsive(sm-down) {
-        padding: 4px 12px;
+        min-height: 60px;
+        padding: 8px 16px 8px 8px;
     }
 
-    &BackArrow {
-        margin-right: 5px;
-    }
-
-    > h2 {
-        @include responsive(md-down) {
-            font-size: size(md) !important;
-        }
+    &Title {
+        font-size: 20px;
     }
 }
 
+// The body stretches so footers (see .sheetFooter users) can sit at the bottom.
 .body {
+    @include flexPosition($dir: column);
+    flex-grow: 1;
     width: 100%;
-    height: 100%;
-    padding: 25px 30px;
+    padding: 32px 40px;
 
-    @include responsive(sm-up) {
-        padding: 45px 50px;
-        min-width: 550px;
+    @include responsive(sm-down) {
+        padding: 24px 20px;
     }
 }

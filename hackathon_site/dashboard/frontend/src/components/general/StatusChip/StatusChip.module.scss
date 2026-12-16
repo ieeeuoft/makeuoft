@@ -1,0 +1,29 @@
+@import "./../../../assets/abstracts/mixins";
+@import "./../../../assets/abstracts/variables";
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    padding: 3px 10px 3px 8px;
+    border-radius: radius(chip);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+
+    svg {
+        flex: none;
+        width: 17px;
+        height: 17px;
+        color: inherit;
+    }
+}
+
+@each $tone, $pair in $status-colors {
+    .#{$tone} {
+        color: nth($pair, 1);
+        background-color: nth($pair, 2);
+    }
+}
