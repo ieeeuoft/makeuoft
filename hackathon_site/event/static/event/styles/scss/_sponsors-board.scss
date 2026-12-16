@@ -5,23 +5,13 @@
     // Section + instruments, in the site's palette
     --sb-mat: #{$workbench};
     --sb-mat-dot: #c37a161c;
-    --sb-ink: #0d2851;
+    --sb-ink: #{$ink};
     --sb-muted: #375471;
-    --sb-board: #f6faff;
-    --sb-board-hi: #fff;
-    --sb-board-lo: #d7e6f3;
-    --sb-board-edge: #afc3d7;
-    --sb-board-print: #698199;
-    --sb-trench-a: #afc0d1;
-    --sb-trench-b: #96adc4;
-    --sb-hole: #152b43;
-    --sb-hole-lip: #ffffff;
-    --sb-wire: #188ee4;
-    --sb-wire-hi: #97dfff;
-    --sb-wire-lo: #064b97;
+    --sb-wire: #abf0ff;
+    --sb-wire-hi: #f5fcff;
+    --sb-wire-lo: #105ea0;
     --sb-wire-shadow: rgba(30, 20, 40, 0.18);
     --sb-on-wire: #ffffff;
-    --sb-font-mono: #{$mono};
     scroll-margin-top: calc(var(--masthead-height) - 105px);
 
     position: relative;
@@ -64,8 +54,17 @@
         .eyebrow {
             justify-content: center;
             margin-bottom: 6px;
-            &::before {
-                display: none;
+            &::after {
+                content: "";
+                width: 38px;
+                height: 10px;
+                background: linear-gradient(currentColor, currentColor) right center /
+                        90% 2px no-repeat,
+                    radial-gradient(
+                        circle at 5px 50%,
+                        currentColor 4px,
+                        transparent 5px
+                    );
             }
         }
     }
@@ -93,17 +92,17 @@
         }
     }
     &-switch {
-        color: $blue;
-        border: 1px solid #a0c3e1;
-        background: #ffffffd9;
+        color: white;
+        border: none;
+        background: $ink;
+        box-shadow: 0 3px 0 #061933;
         padding: 8px clamp(10px, 2vw, 17px);
         min-height: 42px;
         font-size: 14px;
         font-weight: 800;
         border-radius: 10px;
         &:hover {
-            background: white;
-            border-color: $blue;
+            background: #114f79;
         }
     }
 
@@ -150,6 +149,13 @@
         position: relative;
         width: 100%;
         flex: none;
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 86% 0 -12%;
+            pointer-events: none;
+            background: radial-gradient(ellipse at center, #73410e45, transparent 70%);
+        }
     }
 
     &-track {
@@ -195,7 +201,7 @@
             padding: 16px;
             background: white;
             height: clamp(94px, 13vw, 145px);
-            box-shadow: 0 5px 12px #174f8010;
+            box-shadow: 0 4px 0 #9ed7ec, 0 10px 16px #174f8010;
             border: 1px solid $line;
             border-radius: 14px;
             transition: transform 0.2s, box-shadow 0.2s;
@@ -271,43 +277,8 @@
     // ---------- SVG: board ----------
     .sb-face {
         fill: url(#sb-boardGrad);
-        stroke: var(--sb-board-edge);
-        stroke-width: 0.6;
-    }
-    .sb-under {
-        fill: var(--sb-wire-shadow);
-    }
-    .sb-groove {
-        stroke: var(--sb-board-lo);
-        stroke-width: 0.8;
-    }
-    .sb-trench {
-        fill: url(#sb-trenchGrad);
-    }
-    .sb-hole {
-        fill: var(--sb-hole);
-    }
-    .sb-lip {
-        fill: var(--sb-hole-lip);
-        opacity: 0.85;
-    }
-    .sb-red {
-        stroke: #d9443a;
-        stroke-width: 1.1;
-    }
-    .sb-blue {
-        stroke: #2e6fd8;
-        stroke-width: 1.1;
-    }
-    .sb-print {
-        fill: var(--sb-board-print);
-        font-family: var(--sb-font-mono);
-        font-size: 4.6px;
-    }
-    .sb-sign {
-        font-family: var(--sb-font-mono);
-        font-size: 7px;
-        font-weight: 500;
+        stroke: #0a538f;
+        stroke-width: 1.5;
     }
 
     // ---------- SVG: wires ----------
@@ -325,44 +296,28 @@
         stroke-width: 1.5;
         stroke-linecap: butt;
     }
-    .sb-k-signal .sb-w-lo {
+    .sb-k-power {
+        --sb-wire: #ffbd38;
+        --sb-wire-lo: #bf6c0f;
+        --sb-wire-hi: #ffef96;
+    }
+    .sb-k-ground {
+        --sb-wire: #193b69;
+        --sb-wire-lo: #0b234b;
+        --sb-wire-hi: #779dc7;
+    }
+    .sb-w-lo {
         stroke: var(--sb-wire-lo);
         stroke-width: 5.6;
     }
-    .sb-k-signal .sb-w-body {
+    .sb-w-body {
         stroke: var(--sb-wire);
         stroke-width: 4.5;
     }
-    .sb-k-signal .sb-w-hi {
+    .sb-w-hi {
         stroke: var(--sb-wire-hi);
         stroke-width: 1.3;
         opacity: 0.75;
-    }
-    .sb-k-red .sb-w-lo {
-        stroke: #8f1f18;
-        stroke-width: 5.6;
-    }
-    .sb-k-red .sb-w-body {
-        stroke: #d6382e;
-        stroke-width: 4.5;
-    }
-    .sb-k-red .sb-w-hi {
-        stroke: #f49a8f;
-        stroke-width: 1.3;
-        opacity: 0.7;
-    }
-    .sb-k-black .sb-w-lo {
-        stroke: #0a0b0c;
-        stroke-width: 5.6;
-    }
-    .sb-k-black .sb-w-body {
-        stroke: #2a2e31;
-        stroke-width: 4.5;
-    }
-    .sb-k-black .sb-w-hi {
-        stroke: #737b82;
-        stroke-width: 1.3;
-        opacity: 0.7;
     }
     .sb-cable .sb-w-lo {
         stroke-width: 8.2;
@@ -434,43 +389,28 @@
     }
     .sb-chip-focus {
         fill: none;
-        stroke: var(--sb-wire);
-        stroke-width: 1.6;
+        stroke: #fff199;
+        stroke-width: 2;
         opacity: 0;
     }
+    a.sb-chip:hover .sb-chip-focus,
     .sb-chip.is-focused .sb-chip-focus {
         opacity: 1;
     }
     .sb-t-name {
         font-family: Manrope, Arial, sans-serif;
         font-weight: 600;
-        fill: #d3d6d8;
+        fill: white;
         letter-spacing: -0.01em;
     }
     // the name stands in for a logo only when the image fails to load
     .sb-t-fallback,
+    .is-logo-missing .sb-chip-label,
     .is-logo-missing .sb-chip-logo {
         display: none;
     }
     .is-logo-missing .sb-t-fallback {
         display: inline;
-    }
-    .sb-t-etch {
-        font-family: var(--sb-font-mono);
-        font-size: 4.4px;
-        fill: #8d9296;
-    }
-    .sb-t-tape {
-        font-family: Manrope, Arial, sans-serif;
-        font-weight: 600;
-        font-size: 8px;
-        fill: #4b3f1c;
-        letter-spacing: 0.01em;
-    }
-    .sb-t-tape-sub {
-        font-family: var(--sb-font-mono);
-        font-size: 3.6px;
-        fill: #7b6c3d;
     }
 
     // ---------- SVG: LEDs ----------

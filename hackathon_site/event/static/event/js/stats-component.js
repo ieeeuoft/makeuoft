@@ -7,7 +7,8 @@
 
     // The real values stay in the description list for assistive technology.
     // A pulse travels along the bus, powering each seven-segment display in turn.
-    landingMotion.onView(board, () => {
+    let frame;
+    function powerUp() {
         const start = performance.now();
         board.classList.add("powering");
         function update(now) {
@@ -26,8 +27,16 @@
                 });
             });
             if (finished) board.classList.remove("powering");
-            else requestAnimationFrame(update);
+            else frame = requestAnimationFrame(update);
         }
         update(start);
+    }
+
+    landingMotion.onView(board, powerUp, () => {
+        cancelAnimationFrame(frame);
+        board.classList.remove("powering");
+        displays.forEach(({ digits, value }) => {
+            digits.forEach((digit, j) => (digit.dataset.digit = String(value)[j]));
+        });
     });
 })();

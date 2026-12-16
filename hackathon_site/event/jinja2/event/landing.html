@@ -96,7 +96,8 @@
             <p class="eyebrow">About MakeUofT</p>
             <h2>What’s a makeathon?</h2>
             <p>Take a hackathon and add hardware. In one weekend, you and your team will wire up circuits, write code and demo a working prototype.</p>
-            <p>Never picked up a soldering iron? Start here. Borrow hardware, get help from mentors and meet engineers at our networking booths.</p>
+            <p>Our in-person makeathon welcomes everyone from beginners to experts. You can borrow hardware, and mentors will be on hand all weekend to help you wire your first circuit or troubleshoot a tricky design.</p>
+            <p>Stop by our networking booths to meet engineers from leading tech companies and ask about the projects they’re building.</p>
         </div>
         <div class="lcd-definition">
             <svg class="lcd-wires" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
@@ -221,6 +222,6 @@
 
 {% block scripts %}
 {% for script in ['js/landing', 'scripts/lcd-typewriter', 'js/stats-component', 'js/sponsors-data', 'js/sponsors-board'] %}
-<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-viewport"></script>
+<script src="{{ static('event/' ~ script ~ '.js') }}?v=2027-sponsors"></script>
 {% endfor %}
 {% endblock %}

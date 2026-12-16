@@ -20,19 +20,11 @@
     const svg = find("svg");
     const position = find("position");
     const toggle = find("switch");
-    const cta = find("cta");
-    if (
-        ![rig, stage, head, list, bench, track, svg, position, toggle, cta].every(
-            Boolean
-        )
-    )
+    if (![rig, stage, head, list, bench, track, svg, position, toggle].every(Boolean))
         return;
 
     /* ---------- data ---------- */
-    // Empty sockets and the CTA button point to the same place (the sponsorship email).
-    const SPONSOR_LINK = cta.getAttribute("href");
     const DEFAULT_PINS = 16; // pins per side, i.e. DIP-32
-    const SOCKET_PINS = 14;
     const staticUrl = root.dataset.base;
     const assetUrl = (path) =>
         /^([a-z][a-z0-9+.-]*:|\/)/i.test(path) ? path : staticUrl + path;
@@ -48,38 +40,24 @@
             url: s.website ? String(s.website) : "",
             logo: s.logo ? assetUrl(String(s.logo)) : "",
             pins: pinsOf(s.pins, DEFAULT_PINS),
-            etch: s.etch === undefined ? true : s.etch,
-        }))
-        .concat([
-            { open: true, pins: SOCKET_PINS, label: "Open socket" },
-            { open: true, pins: SOCKET_PINS, label: "Your chip here" },
-        ]);
+            etch: s.etch || false,
+        }));
+    if (!SPONSORS.length) return;
 
-    const LED_COLORS = [
-        { c: "#FFB21E", d: "#8A5200" }, // amber
-        { c: "#33DF78", d: "#0D6A31" }, // green
-        { c: "#4C8DFF", d: "#123F95" }, // blue
-        { c: "#FF5AA8", d: "#8A1550" }, // pink
-    ];
-    const PWR_COLOR = { c: "#FF4B3E", d: "#8E1A12" };
+    const GOLD = { c: "#ffc344", d: "#a45b0d" };
+    const ICE = { c: "#75f1ff", d: "#075188" };
+    const LED_COLORS = [ICE, GOLD];
 
     /* ---------- geometry (all in breadboard pitches: 1 = 2.54 mm) ---------- */
     const U = 10; // SVG units per pitch
     const H = 23.4; // board height
-    const SEG = 63; // columns per 830-tie board
+    // Only the rows used by legs and wires need coordinates.
     const R = {
         a: 4.2,
-        b: 5.2,
-        c: 6.2,
-        d: 7.2,
-        e: 8.2,
         f: 9.2,
         g: 10.2,
         h: 13.2,
         i: 14.2,
-        j: 15.2,
-        k: 16.2,
-        l: 17.2,
         m: 18.2,
         n: 19.2,
     };
@@ -87,12 +65,9 @@
     const TRENCH = 11.7;
 
     const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
-    const segOf = (g) => Math.floor(g / SEG);
-    const X = (g) => segOf(g) * 64 + 1 + (g % SEG);
+    const X = (g) => 1 + g;
     const P = (g, y) => [X(g), y];
-    const railOK = (g) => (g % SEG) % 6 !== 5;
-    const fit = (start, len) =>
-        segOf(start) === segOf(start + len - 1) ? start : (segOf(start) + 1) * SEG + 2;
+    const railOK = (g) => g % 6 !== 5;
     const fx = (v) => +(v * U).toFixed(2);
     const esc = (s) =>
         String(s).replace(
@@ -137,18 +112,18 @@
     }
 
     // power-indicator LED sits bottom-left, fed straight from the + rail
-    const pwr = { L: 4, side: "bottom", color: PWR_COLOR, in: [], out: [] };
+    const pwr = { L: 4, side: "bottom", color: GOLD, in: [], out: [] };
     leds.push(pwr);
 
     let cur = 9;
     SPONSORS.forEach((s, i) => {
         const side = i % 2 ? "bottom" : "top";
-        const start = fit(cur, s.pins);
+        const start = cur;
         const end = start + s.pins - 1;
-        chips.push(Object.assign({}, s, { i, side, start, end, ref: "U" + (i + 1) }));
+        chips.push(Object.assign({}, s, { i, side, start, end }));
         if (i < SPONSORS.length - 1) {
             leds.push({
-                L: fit(end + 4, 2),
+                L: end + 4,
                 side,
                 color: LED_COLORS[i % LED_COLORS.length],
                 chip: i,
@@ -163,13 +138,13 @@
     // The leads start far left of the viewBox (the SVG overflows visibly) so they still
     // run in from off-screen when a wide page puts the board's left edge mid-screen.
     const LEAD_X = -90;
-    W([[LEAD_X, RAIL.bp], P(0, RAIL.bp)], "red", { cable: true, offboard: true });
-    W([[LEAD_X, RAIL.bm], P(1, RAIL.bm)], "black", { cable: true, offboard: true });
-    W([P(2, RAIL.bp), P(2, RAIL.tp)], "red");
-    W([P(3, RAIL.bm), P(3, RAIL.tm)], "black");
+    W([[LEAD_X, RAIL.bp], P(0, RAIL.bp)], "power", { cable: true, offboard: true });
+    W([[LEAD_X, RAIL.bm], P(1, RAIL.bm)], "ground", { cable: true, offboard: true });
+    W([P(2, RAIL.bp), P(2, RAIL.tp)], "power");
+    W([P(3, RAIL.bm), P(3, RAIL.tm)], "ground");
 
     // PWR LED: anode strap from + rail, cathode out to the first chip
-    pwr.in.push(W([P(pwr.L, R.n), P(pwr.L, RAIL.bp)], "red"));
+    pwr.in.push(W([P(pwr.L, R.n), P(pwr.L, RAIL.bp)], "power"));
     {
         const s1 = chips[0].start - 1;
         pwr.out.push(
@@ -182,8 +157,8 @@
 
     // rail straps for each part
     chips.forEach((c) => {
-        if (c.side === "top") strap(c.start - 2, R.a, RAIL.tp, "red", 3.2);
-        else strap(c.start - 2, R.n, RAIL.bm, "black", 20.25);
+        if (c.side === "top") strap(c.start - 2, R.a, RAIL.tp, "power", 3.2);
+        else strap(c.start - 2, R.n, RAIL.bm, "ground", 20.25);
     });
 
     // chip -> LED -> next chip
@@ -222,26 +197,27 @@
                     "signal"
                 )
             );
-            const vx = s1 >= L + 3 ? s1 : L + 3;
-            const pts =
-                vx === s1
-                    ? [P(L + 1, R.n), [X(L + 1), 20.05], [X(s1), 20.05], P(s1, R.g)]
-                    : [
-                          P(L + 1, R.n),
-                          [X(L + 1), 20.05],
-                          [X(vx), 20.05],
-                          [X(vx), TRENCH],
-                          [X(s1), TRENCH],
-                          P(s1, R.g),
-                      ];
-            l.out.push(W(pts, "signal"));
+            // Route around the LED on the return to the top strip.
+            const vx = L + 3;
+            l.out.push(
+                W(
+                    [
+                        P(L + 1, R.n),
+                        [X(L + 1), 20.05],
+                        [X(vx), 20.05],
+                        [X(vx), TRENCH],
+                        [X(s1), TRENCH],
+                        P(s1, R.g),
+                    ],
+                    "signal"
+                )
+            );
         }
     });
 
     const lastChip = chips[chips.length - 1];
-    const S = segOf(lastChip.end) + 2; // one extra board trailing off-screen
-    const VB = { x: -11, y: -1.2, w: S * 64 + 12, h: H + 2.6 };
-    const END_PITCH = X(lastChip.end) + 0.6 + 4.5; // where the scroll stops
+    const boardWidth = X(lastChip.end) + 3;
+    const VB = { x: -11, y: -1.2, w: boardWidth + 12, h: H + 2.6 };
 
     /* ---------- SVG builders ---------- */
     function rpath(pts, r = 0.55) {
@@ -278,75 +254,45 @@
     }
 
     function boardSVG() {
-        let out = "";
-        let holes = "";
-        const sq = 0.4;
-        const hole = (x, y) =>
-            `M${fx(x - sq / 2)} ${fx(y - sq / 2)}h${fx(sq)}v${fx(sq)}h${-fx(sq)}z`;
-        for (let s = 0; s < S; s++) {
-            const x0 = s * 64;
-            out += `<rect class="sb-under" x="${fx(x0 + 0.25)}" y="${fx(
-                0.35
-            )}" width="${fx(63.8)}" height="${fx(H)}" rx="5"/>`;
-            out += `<rect class="sb-face" x="${fx(x0 + 0.08)}" y="0" width="${fx(
-                63.84
-            )}" height="${fx(H)}" rx="4.5"/>`;
-            [3.2, 20.3].forEach((y) => {
-                out += `<line class="sb-groove" x1="${fx(x0 + 0.5)}" x2="${fx(
-                    x0 + 63.5
-                )}" y1="${fx(y)}" y2="${fx(y)}"/>`;
-            });
-            out += `<rect class="sb-trench" x="${fx(x0 + 0.55)}" y="${fx(
-                TRENCH - 0.45
-            )}" width="${fx(62.9)}" height="${fx(0.9)}" rx="3"/>`;
-            [
-                [0.55, "sb-blue"],
-                [2.85, "sb-red"],
-                [20.6, "sb-blue"],
-                [22.85, "sb-red"],
-            ].forEach(([y, cl]) => {
-                out += `<line class="${cl}" x1="${fx(x0 + 1.4)}" x2="${fx(
-                    x0 + 62.6
-                )}" y1="${fx(y)}" y2="${fx(y)}"/>`;
-            });
-            [
-                [1.0, "−", "#2E6FD8"],
-                [2.75, "+", "#D9443A"],
-                [21.05, "−", "#2E6FD8"],
-                [22.8, "+", "#D9443A"],
-            ].forEach(([y, t, c]) => {
-                [0.62, 63.38].forEach((dx) => {
-                    out += `<text class="sb-sign" x="${fx(x0 + dx)}" y="${fx(
-                        y
-                    )}" fill="${c}" text-anchor="middle">${t}</text>`;
-                });
-            });
-            for (let k = 0; k < SEG; k++) {
-                const x = x0 + 1 + k;
-                for (const y of Object.values(R)) holes += hole(x, y);
-                if (k % 6 !== 5)
-                    for (const y of Object.values(RAIL)) holes += hole(x, y);
-                if (k === 0 || (k + 1) % 5 === 0) {
-                    [3.78, 20.06].forEach((y) => {
-                        out += `<text class="sb-print" x="${fx(x)}" y="${fx(
-                            y
-                        )}" text-anchor="middle">${k + 1}</text>`;
-                    });
-                }
-            }
-            "abcdefghijklmn".split("").forEach((ch) => {
-                out += `<text class="sb-print" x="${fx(x0 + 0.45)}" y="${fx(
-                    R[ch] + 0.16
-                )}" text-anchor="middle">${ch}</text>`;
-            });
-            out += `<text class="sb-print" x="${fx(x0 + 62.6)}" y="${fx(
-                23.18
-            )}" text-anchor="end">BB${s + 1}</text>`;
-        }
-        // hole lip (light bottom-right edge) then the hole itself
-        out += `<path class="sb-lip" d="${holes}" transform="translate(.6 .6)"/>`;
-        out += `<path class="sb-hole" d="${holes}"/>`;
-        return out;
+        // The four rails and the two terminal strips share one socket pitch.
+        const width = fx(boardWidth);
+        const strips = [R.a, R.h].map(
+            (y) =>
+                `<rect x="6" y="${fx(y - 0.5)}" width="${
+                    width - 12
+                }" height="70" fill="url(#sb-holes)"/>`
+        );
+        const rails = [0, 200].map(
+            (y) => `
+            <g transform="translate(0 ${y})">
+                <rect x="15" y="7" width="${
+                    width - 30
+                }" height="20" fill="url(#sb-rail-holes)"/>
+                <path d="M15 5H${width - 15}M7 12h5m${
+                width - 24
+            } 0h5" stroke="#bcefff"/>
+                <path d="M15 29H${width - 15}M7 22h5m-2.5 -2.5v5M${
+                width - 12
+            } 22h5m-2.5 -2.5v5" stroke="#ffcf56"/>
+            </g>`
+        );
+        return `
+            <rect width="${width}" height="${fx(H)}" y="10" rx="12" fill="#103e78"/>
+            <rect width="${width}" height="${fx(H)}" y="5" rx="12" fill="#1666af"/>
+            <rect class="sb-face" width="${width}" height="${fx(H)}" rx="12"/>
+            <rect x="3" y="2" width="${
+                width - 6
+            }" height="229" rx="10" stroke="#a9e4ff" stroke-width=".8" fill="none"/>
+            <rect x="5" y="33" width="${
+                width - 10
+            }" height="168" rx="6" fill="url(#sb-field)"/>
+            <rect x="6" y="${fx(TRENCH - 0.45)}" width="${
+            width - 12
+        }" height="9" rx="4.5" fill="#125491" stroke="#8cdbff" stroke-width=".8"/>
+            ${strips.join("")}
+            <g fill="none" stroke-linecap="round" stroke-width="1.6">${rails.join(
+                ""
+            )}</g>`;
     }
 
     function wireSVG(w) {
@@ -380,16 +326,6 @@
             <path class="sb-w-hi" d="${d}" transform="translate(-.75 -.75)"/>${live}</g>`;
     }
 
-    function dateCode(dt = new Date()) {
-        const t = new Date(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()));
-        const day = t.getUTCDay() || 7;
-        t.setUTCDate(t.getUTCDate() + 4 - day);
-        const y = t.getUTCFullYear();
-        const wk = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7);
-        return String(y % 100).padStart(2, "0") + String(wk).padStart(2, "0");
-    }
-    const DC = dateCode();
-
     function chipSVG(c) {
         const top = c.side === "top";
         const pT = top ? R.a : R.h;
@@ -401,27 +337,14 @@
         const mid = (y0 + y1) / 2;
         let legs = "";
         for (let g = c.start; g <= c.end; g++) {
-            const x = X(g);
-            legs += `<rect x="${fx(x - 0.27)}" y="${fx(y0 - 0.22)}" width="${fx(
-                0.54
-            )}" height="${fx(0.3)}" fill="url(#sb-metalH)"/>`;
-            legs += `<rect x="${fx(x - 0.15)}" y="${fx(pT - 0.1)}" width="${fx(
-                0.3
-            )}" height="${fx(y0 - pT + 0.1)}" fill="url(#sb-metalH)"/>`;
-            legs += `<rect x="${fx(x - 0.27)}" y="${fx(y1 - 0.08)}" width="${fx(
-                0.54
-            )}" height="${fx(0.3)}" fill="url(#sb-metalH)"/>`;
-            legs += `<rect x="${fx(x - 0.15)}" y="${fx(y1)}" width="${fx(
-                0.3
-            )}" height="${fx(pB + 0.1 - y1)}" fill="url(#sb-metalH)"/>`;
+            legs += `<use href="#sb-pins" x="${fx(X(g))}" y="${fx(pT)}"/>`;
         }
-        if (c.open) return socketSVG(c, { x0, x1, pT, pB, mid });
 
         const w = x1 - x0;
         const size = Math.min(2.3, (w - 4.4) / (c.name.length * 0.56));
         const name = (extra) =>
             `<text class="sb-t-name${extra}" x="${fx((x0 + x1) / 2)}" y="${fx(
-                mid + size * 0.34 - 0.35
+                mid + size * 0.34
             )}" font-size="${fx(size)}" text-anchor="middle">${esc(c.name)}</text>`;
         const etch =
             c.etch === false
@@ -429,52 +352,46 @@
                 : c.etch === "silhouette"
                 ? "sb-etchShape"
                 : "sb-etch";
-        // The name is drawn too and shown only if the logo fails to load.
+        // A white inset keeps dark marks legible without recolouring the artwork.
+        const label =
+            c.logo && !etch
+                ? `<rect class="sb-chip-label" x="${fx(x0 + 1.2)}" y="${fx(
+                      y0 + 0.48
+                  )}" width="${fx(w - 2.4)}" height="${fx(
+                      y1 - y0 - 0.96
+                  )}" rx="3.6" fill="white"/>`
+                : "";
         const face = c.logo
             ? `<image class="sb-chip-logo" href="${esc(c.logo)}" x="${fx(
                   x0 + 2
-              )}" y="${fx(y0 + 0.7)}" width="${fx(w - 4)}" height="${fx(
-                  y1 - y0 - 2
+              )}" y="${fx(y0 + 0.92)}" width="${fx(w - 4)}" height="${fx(
+                  y1 - y0 - 1.84
               )}" preserveAspectRatio="xMidYMid meet"${
                   etch ? ` filter="url(#${etch})"` : ""
               }/>${name(" sb-t-fallback")}`
             : name("");
         const inner = `
-            <rect class="sb-chip-shadow" x="${fx(x0 + 0.12)}" y="${fx(
-            y0 + 0.3
-        )}" width="${fx(w)}" height="${fx(y1 - y0)}" rx="2" filter="url(#sb-soft)"/>
+            <rect class="sb-chip-shadow" x="${fx(x0)}" y="${fx(y0 + 0.35)}" width="${fx(
+            w
+        )}" height="${fx(y1 - y0)}" rx="6" filter="url(#sb-soft)"/>
             ${legs}
             <g class="sb-chip-lift">
+                <rect x="${fx(x0)}" y="${fx(y0 + 0.25)}" width="${fx(w)}" height="${fx(
+            y1 - y0
+        )}" rx="6" fill="#071f42"/>
                 <rect x="${fx(x0)}" y="${fx(y0)}" width="${fx(w)}" height="${fx(
             y1 - y0
-        )}" rx="1.6" fill="url(#sb-epoxy)"/>
-                <rect x="${fx(x0 + 0.14)}" y="${fx(y0 + 0.14)}" width="${fx(
-            w - 0.28
-        )}" height="${fx(
-            y1 - y0 - 0.28
-        )}" rx="1.2" fill="none" stroke="#FFFFFF" stroke-opacity=".06" stroke-width=".6"/>
-                <path d="M${fx(x0)} ${fx(mid - 0.42)}A${fx(0.42)} ${fx(
-            0.42
-        )} 0 0 1 ${fx(x0)} ${fx(mid + 0.42)}Z" fill="#090A0B"/>
-                <circle cx="${fx(x0 + 0.9)}" cy="${fx(y1 - 1.45)}" r="${fx(
-            0.2
-        )}" fill="#0B0C0D" stroke="#FFFFFF" stroke-opacity=".09" stroke-width=".4"/>
-                <circle cx="${fx(x0 + 1.4)}" cy="${fx(y0 + 0.9)}" r="${fx(
-            0.42
-        )}" fill="#000" fill-opacity=".22" stroke="#FFFFFF" stroke-opacity=".05" stroke-width=".4"/>
-                <circle cx="${fx(x1 - 1.4)}" cy="${fx(y0 + 0.9)}" r="${fx(
-            0.42
-        )}" fill="#000" fill-opacity=".22" stroke="#FFFFFF" stroke-opacity=".05" stroke-width=".4"/>
-                ${face}
-                <text class="sb-t-etch" x="${fx(x0 + 1.6)}" y="${fx(y1 - 0.6)}">${
-            c.ref
-        }  DIP-${c.pins * 2}</text>
-                <text class="sb-t-etch" x="${fx(x1 - 0.7)}" y="${fx(
-            y1 - 0.6
-        )}" text-anchor="end">e3 ${DC}</text>
-                <rect class="sb-chip-focus" x="${fx(x0 - 0.35)}" y="${fx(
-            y0 - 0.35
-        )}" width="${fx(w + 0.7)}" height="${fx(y1 - y0 + 0.7)}" rx="2.4"/>
+        )}" rx="6" fill="url(#sb-epoxy)" stroke="#0b3769" stroke-width="1.5"/>
+                <rect x="${fx(x0) + 2}" y="${fx(y0) + 2}" width="${
+            fx(w) - 4
+        }" height="${
+            fx(y1 - y0) - 4
+        }" rx="4" fill="none" stroke="#6384a9" stroke-width=".8"/>
+                <circle cx="${fx(x0) + 7}" cy="${fx(y0) + 8}" r="2.2" fill="#ffcc57"/>
+                ${label}${face}
+                <rect class="sb-chip-focus" x="${fx(x0)}" y="${fx(y0)}" width="${fx(
+            w
+        )}" height="${fx(y1 - y0)}" rx="6"/>
             </g>`;
         // The board is aria-hidden and its chips are kept out of the tab order: keyboard
         // and screen-reader users get the visually hidden list of links instead.
@@ -483,80 +400,6 @@
                   c.url
               )}" target="_blank" rel="noopener" tabindex="-1">${inner}</a>`
             : `<g class="sb-chip sb-chip--nolink" data-chip="${c.i}">${inner}</g>`;
-    }
-
-    function socketSVG(c, g) {
-        const { x0, x1, pT, pB, mid } = g;
-        const fx0 = x0 - 0.2;
-        const fx1 = x1 + 0.2;
-        const fy0 = pT - 0.55;
-        const fy1 = pB + 0.55;
-        const wx0 = fx0 + 0.95;
-        const wx1 = fx1 - 0.95;
-        const wy0 = pT + 0.62;
-        const wy1 = pB - 0.62;
-        const frame = `M${fx(fx0)} ${fx(fy0)}H${fx(fx1)}V${fx(fy1)}H${fx(fx0)}Z M${fx(
-            wx0
-        )} ${fx(wy0)}V${fx(wy1)}H${fx(wx1)}V${fx(wy0)}Z`;
-        let contacts = "";
-        for (let col = c.start; col <= c.end; col++) {
-            const x = X(col);
-            [pT, pB].forEach((y) => {
-                contacts += `<circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(
-                    0.29
-                )}" fill="url(#sb-gold)"/><circle cx="${fx(x)}" cy="${fx(y)}" r="${fx(
-                    0.12
-                )}" fill="#2B1F05"/>`;
-            });
-        }
-        const cx = (wx0 + wx1) / 2;
-        const tw = Math.min(wx1 - wx0 - 1.4, 10.5);
-        const th = 1.55;
-        const tape =
-            `M${fx(cx - tw / 2)} ${fx(mid - th / 2)}l${fx(0.22)} ${fx(0.3)}l${fx(
-                -0.2
-            )} ${fx(0.32)}l${fx(0.24)} ${fx(0.3)}l${fx(-0.22)} ${fx(0.33)}l${fx(
-                0.18
-            )} ${fx(0.3)}` +
-            `H${fx(cx + tw / 2)}l${fx(-0.2)} ${fx(-0.3)}l${fx(0.22)} ${fx(-0.32)}l${fx(
-                -0.18
-            )} ${fx(-0.3)}l${fx(0.2)} ${fx(-0.33)}l${fx(-0.22)} ${fx(-0.3)}Z`;
-        const label = c.label || "Open socket";
-        const inner = `
-            <rect class="sb-chip-shadow" x="${fx(fx0 + 0.1)}" y="${fx(
-            fy0 + 0.25
-        )}" width="${fx(fx1 - fx0)}" height="${fx(
-            fy1 - fy0
-        )}" rx="1.5" filter="url(#sb-soft)" style="opacity:.22"/>
-            <g class="sb-chip-lift">
-                <path d="${frame}" fill="url(#sb-socket)" fill-rule="evenodd"/>
-                <path d="${frame}" fill="none" stroke="#FFFFFF" stroke-opacity=".07" stroke-width=".5"/>
-                <path d="M${fx(fx0)} ${fx(mid - 0.5)}A${fx(0.5)} ${fx(0.5)} 0 0 1 ${fx(
-            fx0
-        )} ${fx(mid + 0.5)}Z" fill="#141516"/>
-                ${contacts}
-                <text class="sb-t-etch" x="${fx(fx0 + 0.48)}" y="${fx(
-            mid + 0.18
-        )}" text-anchor="middle" style="fill:#7D8287">${c.ref}</text>
-                <g transform="rotate(-2.2 ${fx(cx)} ${fx(mid)})">
-                    <path d="${tape}" fill="#000" opacity=".12" transform="translate(.6 1)"/>
-                    <path d="${tape}" fill="#EBDFAE"/>
-                    <text class="sb-t-tape" x="${fx(cx)}" y="${fx(
-            mid + 0.08
-        )}" text-anchor="middle">${esc(label)}</text>
-                    <text class="sb-t-tape-sub" x="${fx(cx)}" y="${fx(
-            mid + 0.58
-        )}" text-anchor="middle">${c.ref}, ${
-            c.pins * 2
-        }-pin, waiting for a sponsor</text>
-                </g>
-                <rect class="sb-chip-focus" x="${fx(fx0 - 0.35)}" y="${fx(
-            fy0 - 0.35
-        )}" width="${fx(fx1 - fx0 + 0.7)}" height="${fx(fy1 - fy0 + 0.7)}" rx="2.4"/>
-            </g>`;
-        return `<a class="sb-chip sb-chip--open" data-chip="${c.i}" href="${esc(
-            SPONSOR_LINK
-        )}" tabindex="-1">${inner}</a>`;
     }
 
     function ledSVG(l, k) {
@@ -623,35 +466,37 @@
     }
 
     function defs() {
-        // Etched logos: the chip is printed in light grey wherever the logo is dark or
-        // coloured. Light/white parts of the logo (and a white background) are left
-        // unprinted, so marks with white detail stay readable on the black epoxy.
-        // sb-etchShape is the mock's original etch: the logo's whole alpha shape.
+        // Etch coloured artwork in white, preserving negative space in the logo.
         let d = `
-            <linearGradient id="sb-boardGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" style="stop-color:var(--sb-board-hi)"/><stop offset=".55" style="stop-color:var(--sb-board)"/><stop offset="1" style="stop-color:var(--sb-board-lo)"/>
+            <linearGradient id="sb-boardGrad" x2="0" y2="1">
+                <stop stop-color="#288fd5"/><stop offset="1" stop-color="#1665ae"/>
             </linearGradient>
-            <linearGradient id="sb-trenchGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" style="stop-color:var(--sb-trench-b)"/><stop offset=".55" style="stop-color:var(--sb-trench-a)"/><stop offset="1" style="stop-color:var(--sb-board-hi)"/>
+            <linearGradient id="sb-field" x2="0" y2="1">
+                <stop stop-color="#60bdf1"/><stop offset="1" stop-color="#3798dd"/>
             </linearGradient>
-            <linearGradient id="sb-epoxy" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#324e71"/><stop offset=".12" stop-color="#18375e"/><stop offset="1" stop-color="#091d3a"/>
+            <pattern id="sb-holes" patternUnits="userSpaceOnUse" x="5" y="7" width="10" height="10">
+                <rect x="3.1" y="3.8" width="3.8" height="3.8" rx="1.1" fill="#b3edff" opacity=".58"/>
+                <rect x="3.1" y="3.1" width="3.8" height="3.8" rx="1.1" fill="#125897" opacity=".78"/>
+            </pattern>
+            <pattern id="sb-rail-holes" patternUnits="userSpaceOnUse" x="5" y="7" width="60" height="10">
+                <path d="M3.2 5h44" stroke="#103e78" stroke-width="3.6" stroke-dasharray="3.6 6.4"/>
+            </pattern>
+            <linearGradient id="sb-epoxy" x2=".9" y2="1">
+                <stop stop-color="#355581"/><stop offset="1" stop-color="#101d41"/>
             </linearGradient>
-            <linearGradient id="sb-socket" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#3A3D41"/><stop offset="1" stop-color="#232528"/>
+            <linearGradient id="sb-metalH">
+                <stop stop-color="#ed9214"/><stop offset=".42" stop-color="#fff4a5"/><stop offset="1" stop-color="#ffae24"/>
             </linearGradient>
-            <linearGradient id="sb-metalH" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#7F868C"/><stop offset=".45" stop-color="#F2F4F5"/><stop offset="1" stop-color="#8E959A"/>
-            </linearGradient>
-            <radialGradient id="sb-gold" cx=".4" cy=".35" r=".7">
-                <stop offset="0" stop-color="#FBE29A"/><stop offset=".6" stop-color="#C99A35"/><stop offset="1" stop-color="#7A5815"/>
-            </radialGradient>
+            <g id="sb-pins" fill="url(#sb-metalH)" stroke="#c57d12" stroke-width=".4">
+                <rect x="-2.6" y="-2" width="5.2" height="9" rx="1"/>
+                <rect x="-2.6" y="53" width="5.2" height="10" rx="1"/>
+            </g>
             <filter id="sb-etch" color-interpolation-filters="sRGB">
-                <feColorMatrix type="matrix" values="0 0 0 0 .83  0 0 0 0 .84  0 0 0 0 .85  -1.254 -4.22 -.426 0 5.6" result="ink"/>
+                <feColorMatrix type="matrix" values="0 0 0 0 .97  0 0 0 0 .99  0 0 0 0 1  -1.254 -4.22 -.426 0 5.6" result="ink"/>
                 <feComposite in="ink" in2="SourceAlpha" operator="in" result="cut"/>
-                <feColorMatrix in="cut" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 .95 0"/>
+                <feColorMatrix in="cut" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/>
             </filter>
-            <filter id="sb-etchShape" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .83  0 0 0 0 .84  0 0 0 0 .85  0 0 0 .95 0"/></filter>
+            <filter id="sb-etchShape" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 .97  0 0 0 0 .99  0 0 0 0 1  0 0 0 1 0"/></filter>
             <filter id="sb-soft" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
             <filter id="sb-bloom" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="9"/></filter>
 `;
@@ -701,7 +546,6 @@
 
     // The same links serve as the logo directory and the board's keyboard controls.
     for (const chip of chips) {
-        if (chip.open) continue;
         const item = document.createElement("li");
         const card = document.createElement(chip.url ? "a" : "span");
         card.className = "sponsor-card";
@@ -775,7 +619,7 @@
     root.appendChild(vhProbe);
 
     const MIN_BOARD = 160;
-    const MAX_BOARD = 440;
+    const MAX_BOARD = 390;
     const st = { ready: false };
     let raf = 0;
     let onScreen = !("IntersectionObserver" in window);
@@ -811,10 +655,10 @@
             return;
         }
         const boardH = Math.round(
-            clamp(avail, MIN_BOARD, Math.min(MAX_BOARD, Math.max(254, vw * 0.36)))
+            clamp(avail, MIN_BOARD, Math.min(MAX_BOARD, Math.max(266, vw * 0.32)))
         );
         const pp = boardH / VB.h; // px per pitch
-        // the board's left edge and its scroll end line up with the heading
+        // Align each end with the content gutter, centring the board if it fits.
         const gutter = Math.max(
             16,
             head.getBoundingClientRect().left - stage.getBoundingClientRect().left
@@ -825,8 +669,9 @@
             svg.style.width = (VB.w * pp).toFixed(1) + "px";
             svg.style.height = boardH + "px";
         }
-        const baseX = gutter + 2.4 * pp - (0 - VB.x) * pp;
-        const dist = Math.max(0, baseX + (END_PITCH - VB.x) * pp - (vw - gutter));
+        const visibleWidth = boardWidth * pp;
+        const baseX = Math.max(gutter, (vw - visibleWidth) / 2) + VB.x * pp;
+        const dist = Math.max(0, visibleWidth + 2 * gutter - vw);
         Object.assign(st, { vw, pp, top, boardH, baseX, dist });
         position.disabled = !dist;
         // Limit the vertical travel even on narrow screens with many sponsors.
@@ -844,7 +689,7 @@
         const tx = st.baseX - progress * st.dist;
         track.style.transform = `translate3d(${tx.toFixed(1)}px, 0, 0)`;
 
-        const threshold = st.vw * 0.77;
+        const threshold = st.vw * 0.88;
         setStates(
             leds.map(
                 (l) =>

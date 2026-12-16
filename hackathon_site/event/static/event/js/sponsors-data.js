@@ -1,7 +1,6 @@
 // Sponsors data configuration: the single list the landing page's sponsor board
 // (sponsors-board.js) reads. Order = left to right along the breadboard; each sponsor
-// becomes a DIP chip that links to its website (opens in a new tab). Two empty
-// "open socket" chips that point to the sponsorship email are always added at the end.
+// becomes a DIP chip that links to its website (opens in a new tab).
 //
 // Fields:
 //   name     (required) Company name, used for the link label and as a fallback if
@@ -13,13 +12,13 @@
 // Optional:
 //   pins     Pins per side of the chip (default 16, i.e. a DIP-32; allowed 4-30).
 //            Bigger chips are longer, so the board (and the scroll) gets longer.
-//   etch     How the logo is printed on the black chip:
-//              (omitted)     etched in light grey; light/white areas of the logo are
+//   etch     How the logo is printed on the navy chip:
+//              false (default) original colours on a white label
+//              true          etched in white; light/white areas of the logo are
 //                            left unprinted (works for dark, coloured or
 //                            white-background logos)
-//              "silhouette"  the logo's whole shape etched in grey (use for
+//              "silhouette"  the logo's whole shape etched in white (use for
 //                            white/light logos on a transparent background)
-//              false         printed in the logo's own colours
 window.SPONSORS_DATA = [
     {
         name: "Qualcomm",

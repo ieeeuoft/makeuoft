@@ -30,15 +30,24 @@ const landingMotion = (() => {
     }
 
     // Keep the final text in the document until the display is actually in view.
-    function onView(element, start) {
+    function onView(element, start, onExit) {
         if (!("IntersectionObserver" in window)) return;
+        let active = false;
         const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.intersectionRatio < 0.35) return;
-                observer.disconnect();
-                if (!document.body.classList.contains("motion-off")) start();
+            (entries) => {
+                for (const entry of entries) {
+                    // Rearm only after a full exit so small scrolls don't restart a count.
+                    if (!entry.isIntersecting) {
+                        if (active) onExit();
+                        active = false;
+                    } else if (!active && entry.intersectionRatio >= 0.35) {
+                        active = !document.body.classList.contains("motion-off");
+                        if (active) start();
+                        if (!onExit) return observer.disconnect();
+                    }
+                }
             },
-            { threshold: 0.35 }
+            { threshold: [0, 0.35] }
         );
         observer.observe(element);
     }
