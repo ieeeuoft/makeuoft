@@ -1633,7 +1633,7 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
         response = self.client.post(
             self.view, {"username": "fake@email.com", "password": "abc123"}
         )
-        self.assertContains(response, "Please enter a correct username and password")
+        self.assertContains(response, "Please enter a correct email and password")
 
     def test_submit_login_valid_credentials(self):
         response = self.client.post(
@@ -1661,7 +1661,7 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
         )
         self.assertContains(response, "Your account hasn&#39;t been activated yet.")
         self.assertContains(response, "you can sign up again with the same email")
-        self.assertNotContains(response, "Please enter a correct username")
+        self.assertNotContains(response, "Please enter a correct email")
         self.assertNotIn("_auth_user_id", self.client.session)
 
     @patch("event.forms.is_registration_open", return_value=False)
@@ -1681,7 +1681,7 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
         response = self.client.post(
             self.view, {"username": self.user.username, "password": "wrong"}
         )
-        self.assertContains(response, "Please enter a correct username and password")
+        self.assertContains(response, "Please enter a correct email and password")
         self.assertNotContains(response, "activated")
 
     def test_deactivated_account_gets_generic_error(self):
@@ -1692,7 +1692,7 @@ class LogInViewTestCase(SetupUserMixin, TestCase):
         response = self.client.post(
             self.view, {"username": self.user.username, "password": self.password}
         )
-        self.assertContains(response, "Please enter a correct username and password")
+        self.assertContains(response, "Please enter a correct email and password")
         self.assertNotContains(response, "activated")
 
 
@@ -1773,6 +1773,21 @@ class PasswordResetTestCase(SetupUserMixin, TestCase):
         self.assertContains(redirected_response, "Password reset sent")
 
         self.assertIn(settings.HACKATHON_NAME, mail.outbox[0].subject)
+
+    def test_reset_email_has_plain_text_and_html_parts(self):
+        self.user.first_name = "O'Brien"
+        self.user.save()
+        self.client.post(self.view_request_reset, {"email": self.user.email})
+
+        message = mail.outbox[0]
+        self.assertNotIn("<", message.body)
+        self.assertIn("Hello O'Brien,", message.body)
+        self.assertRegex(
+            message.body, r"\nhttp://testserver/accounts/reset_password_confirm/\S+/\n"
+        )
+        html, mimetype = message.alternatives[0]
+        self.assertEqual(mimetype, "text/html")
+        self.assertIn("Reset Password</a>", html)
 
     def test_reset_password_confirm_get(self):
         data = {"email": self.user.email}

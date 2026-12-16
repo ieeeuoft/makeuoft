@@ -90,6 +90,25 @@ class SignUpViewTestCase(SetupUserMixin, TestCase):
         response = self.client.get(self.view)
         self.assertRedirects(response, reverse("event:dashboard"))
 
+    def test_post_while_logged_in_creates_no_account(self):
+        self._login()
+        users_before = User.objects.count()
+        data = {
+            "email": "second@email.com",
+            "first_name": "Foo",
+            "last_name": "Bar",
+            "password1": "abcdef456",
+            "password2": "abcdef456",
+            "g-recaptcha-response": "PASSED",
+        }
+        response = self.client.post(self.view, data)
+        self.assertRedirects(response, reverse("event:dashboard"))
+        self.assertEqual(User.objects.count(), users_before)
+
+    def test_invalid_email_reported_once(self):
+        response = self.client.post(self.view, {"email": "not-an-email"})
+        self.assertContains(response, "Enter a valid email address.", count=1)
+
     def test_contact_link(self):
         response = self.client.get(self.view)
         self.assertContains(

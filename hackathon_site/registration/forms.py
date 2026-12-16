@@ -6,6 +6,7 @@ import unicodedata
 from captcha.fields import ReCaptchaField
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
+from django.core.validators import validate_email
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -91,6 +92,21 @@ class AvailableEmailValidator(validators.CaseInsensitiveUnique):
             raise forms.ValidationError(self.error_message, code="unique")
 
 
+class StricterEmailValidator(validators.HTML5EmailValidator):
+    """
+    The browser's (HTML5) email check, on top of Django's own. Both say "Enter a
+    valid email address.", so only check once Django's has passed: an invalid
+    email isn't reported twice.
+    """
+
+    def __call__(self, value):
+        try:
+            validate_email(value)
+        except forms.ValidationError:
+            return
+        super().__call__(value)
+
+
 class NewlineNormalizedCharField(forms.CharField):
     """
     Browsers count a line break as one character for a textarea's maxlength, but
@@ -139,7 +155,7 @@ class SignUpForm(UserCreationForm):
         email_field = User.get_email_field_name()
         self.fields[email_field].validators.extend(
             (
-                validators.HTML5EmailValidator(),
+                StricterEmailValidator(),
                 validators.validate_confusables_email,
                 AvailableEmailValidator(),
             )

@@ -67,6 +67,9 @@ class SetPasswordForm(_SetPasswordForm):
 class AuthenticationForm(LimitFailedLoginsMixin, _AuthenticationForm):
     error_messages = {
         **_AuthenticationForm.error_messages,
+        # The default names the username field and says it may be case-sensitive,
+        # but people log in with their email, in any case
+        "invalid_login": _("Please enter a correct email and password."),
         "inactive": _(
             "Your account hasn't been activated yet. Please click the link in the "
             "activation email we sent you (check your junk folder)."

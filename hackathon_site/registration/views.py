@@ -104,11 +104,12 @@ class SignUpView(RegistrationView):
             html_message=html_message,
         )
 
-    def get(self, request, *args, **kwargs):
-        if self.request.user.is_authenticated:
+    def dispatch(self, request, *args, **kwargs):
+        # Someone logged in already has an account: don't create a second one
+        if request.user.is_authenticated:
             return redirect(reverse_lazy("event:dashboard"))
 
-        return super().get(request, *args, **kwargs)
+        return super().dispatch(request, *args, **kwargs)
 
 
 class SignUpClosedView(TemplateView):

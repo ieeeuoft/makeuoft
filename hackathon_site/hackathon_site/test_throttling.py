@@ -21,7 +21,7 @@ from hackathon_site.throttling import (
 )
 from registration.models import Team as RegistrationTeam
 
-INVALID_LOGIN_MESSAGE = "Please enter a correct username and password"
+INVALID_LOGIN_MESSAGE = "Please enter a correct email and password"
 
 
 class AttemptLimitTestCase(TestCase):
