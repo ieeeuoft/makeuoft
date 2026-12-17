@@ -1635,15 +1635,53 @@ class AdminDashboardTestCase(SetupUserMixin, TestCase):
 
     def test_buttons_open_the_application_pages(self):
         response = self.client.get(self.view)
-        review = reverse("admin:review_teamreview_changelist")
-        view = reverse("admin:registration_application_changelist")
+        next_team = reverse("review:next")
+        applications = reverse("review:applications")
+        self.assertContains(response, f'<form method="post" action="{next_team}">')
         self.assertContains(
-            response, f'<a href="{review}" class="colorBtn">Review applications</a>'
+            response,
+            '<button type="submit" class="colorBtn colorBtn--gold">Review next team',
+        )
+        self.assertContains(response, "csrfmiddlewaretoken")
+        self.assertContains(
+            response,
+            f'<a href="{applications}" class="colorBtn">All applications</a>',
         )
         self.assertContains(
-            response, f'<a href="{view}" class="colorBtn">View applications</a>'
+            response,
+            f'<a href="{reverse("event:qr-scanner")}" class="colorBtn">Scan QR code</a>',
         )
         self.assertNotContains(response, 'href=""')
+
+    def test_review_buttons_need_review_permissions(self):
+        """
+        Staff who can't view applications don't get buttons that would only
+        lead to a 403
+        """
+        self.user.is_superuser = False
+        self.user.save()
+        response = self.client.get(self.view)
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, reverse("review:next"))
+        self.assertNotContains(response, reverse("review:applications"))
+        self.assertContains(response, "Scan QR code")
+
+    def test_all_applications_lists_every_application(self):
+        response = self.client.get(reverse("review:applications"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context_data["result_count"], 3)
+        for applicant in self.applicants:
+            self.assertContains(response, applicant.email)
+
+    def test_review_next_team_opens_a_team_waiting_for_review(self):
+        response = self.client.post(reverse("review:next"))
+        # The shared team is older and still has an unreviewed member
+        team = self.applications[0].team
+        self.assertRedirects(response, reverse("review:team", args=[team.id]))
+        response = self.client.get(reverse("review:team", args=[team.id]))
+        self.assertContains(response, "Applicant0")
+        self.assertContains(response, "Applicant1")
+        self.assertNotContains(response, "Applicant2")
 
     def test_view_applications_lists_every_application(self):
         response = self.client.get(reverse("admin:registration_application_changelist"))

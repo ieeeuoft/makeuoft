@@ -1,0 +1,165 @@
+{% extends "event/base.html" %}
+{% from "event/icons.html" import icon %}
+
+{% macro status_badge(review) -%}
+    {% if review %}
+        <span class="status-badge status-badge--{{ review.status|lower }}">{{ review.status }}</span>
+    {% else %}
+        <span class="status-badge">Not reviewed</span>
+    {% endif %}
+{%- endmacro %}
+
+{% block title %}Applications · MakeUofT 2027{% endblock %}
+
+{% block head_extends %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block nav_links %}
+<li><a href="{{ url("event:dashboard") }}">Dashboard</a></li>
+<li><a href="{{ url("review:applications") }}" class="active" aria-current="page">Applications</a></li>
+<li><a href="{{ url("event:change_password") }}">Change password</a></li>
+{% endblock %}
+
+{% block body %}
+<div class="wrap page-shell review-page">
+    <p class="eyebrow">Organizers</p>
+    <div class="review-head">
+        <div>
+            <h1 class="formH1">Applications</h1>
+            <div class="review-progress">
+                <p>{{ totals.reviewed }} of {{ totals.total }} reviewed{% if totals.total %} ({{ (totals.reviewed * 100 / totals.total)|round(0, "floor")|int }}%){% endif %}</p>
+                <progress value="{{ totals.reviewed }}" max="{{ totals.total or 1 }}" aria-label="Applications reviewed">{{ totals.reviewed }} of {{ totals.total }}</progress>
+            </div>
+        </div>
+        <div class="button-row">
+            {% if can_review %}
+            <form method="post" action="{{ url("review:next") }}">
+                {{ csrf_input }}
+                <button type="submit" class="colorBtn colorBtn--gold">Review next team{{ icon("arrow-right") }}</button>
+            </form>
+            {% endif %}
+            <a href="{{ url("admin:index") }}" class="text-link">Django admin</a>
+        </div>
+    </div>
+
+    {% set chips = [
+        ("", "All", totals.total, "all"),
+        ("unreviewed", "Not reviewed", totals.unreviewed, "unreviewed"),
+        ("Accepted", "Accepted", totals.accepted, "accepted"),
+        ("Waitlisted", "Waitlisted", totals.waitlisted, "waitlisted"),
+        ("Rejected", "Rejected", totals.rejected, "rejected"),
+    ] %}
+    <nav aria-label="Filter by status">
+        <ul class="stat-chips">
+            {% for value, label, count, key in chips %}
+            <li>
+                {% set chip_query = [("status", value), ("q", q)]|selectattr(1)|list %}
+                <a class="stat-chip stat-chip--{{ key }}" href="{{ url("review:applications") }}{% if chip_query %}?{{ chip_query|urlencode }}{% endif %}"{% if value == status %} aria-current="true"{% endif %}>
+                    <span class="stat-chip__label">{{ label }}</span>
+                    <span class="stat-chip__value">{{ count }}</span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </nav>
+
+    <section class="borderTopDiv" aria-labelledby="results-heading">
+        <h2 class="sr-only" id="results-heading">Search applications</h2>
+        <form class="review-filters" method="get" action="{{ url("review:applications") }}" role="search">
+            <div class="input-field review-filters__q">
+                <label for="review-q">Search</label>
+                <input type="search" id="review-q" name="q" value="{{ q }}" placeholder="Name, email, school or team" autocomplete="off" spellcheck="false">
+            </div>
+            <div class="input-field">
+                <label for="review-status">Status</label>
+                <select id="review-status" name="status">
+                    {% for value, label in status_choices %}
+                    <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="review-filters__actions">
+                <button type="submit" class="colorBtn">Search</button>
+                {# Clear always takes up its space, so the search box doesn't shrink when it appears #}
+                {% if q or status %}<a href="{{ url("review:applications") }}" class="text-link">Clear</a>{% else %}<span class="text-link review-filters__clear-space" aria-hidden="true">Clear</span>{% endif %}
+            </div>
+        </form>
+
+        {% if result_count %}
+        <p class="review-count">
+            {{ result_count }} application{{ "s" if result_count != 1 }}{% if q or status %} match{{ "es" if result_count == 1 }}{% endif %}
+            {%- if is_paginated %} · showing {{ page_obj.start_index() }}–{{ page_obj.end_index() }}{% endif %}
+        </p>
+        {% endif %}
+
+        {% if applications %}
+        <div class="table-scroll">
+            <table class="data-table review-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Applicant</th>
+                        <th scope="col">School</th>
+                        <th scope="col">Team</th>
+                        <th scope="col">Submitted</th>
+                        <th scope="col">Status</th>
+                        <th scope="col"><span class="sr-only">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for application in applications %}
+                    {% set review = application.review %}
+                    {% set user = application.user %}
+                    <tr>
+                        <td class="review-table__applicant">
+                            <span class="review-table__name">{{ user.get_full_name() or user.email }}</span>
+                            <span class="review-table__sub">{{ user.email }}</span>
+                        </td>
+                        <td data-label="School">
+                            {{ application.school }}
+                            {% if application.program %}<span class="review-table__sub">{{ application.program }}</span>{% endif %}
+                        </td>
+                        <td data-label="Team">
+                            <span class="team-code-chip">{{ application.team.team_code }}</span>
+                            <span class="review-table__sub">{{ application.team_size }} member{{ "s" if application.team_size != 1 }}</span>
+                        </td>
+                        <td data-label="Submitted">{{ localtime(application.created_at)|strftime("%b %-d, %Y") }}</td>
+                        <td data-label="Status">
+                            {{ status_badge(review) }}
+                            {% if review and review.reviewer %}<span class="review-table__sub">by {{ review.reviewer.get_full_name() or review.reviewer.email }}</span>{% endif %}
+                            {% if review and review.decision_sent_date %}<span class="review-table__sub">Decision sent {{ review.decision_sent_date|strftime("%b %-d") }}</span>{% endif %}
+                        </td>
+                        <td class="review-table__action">
+                            <a class="colorBtn colorBtn--secondary" href="{{ url("review:team", args=[application.team_id]) }}#app-{{ application.id }}">Review<span class="sr-only"> team {{ application.team.team_code }} ({{ user.get_full_name() or user.email }})</span></a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if is_paginated %}
+        {% set extra = "&" ~ querystring if querystring else "" %}
+        <nav class="pager" aria-label="Pages">
+            {% if page_obj.has_previous() %}
+            <a class="colorBtn colorBtn--secondary" rel="prev" href="{{ url("review:applications") }}?page={{ page_obj.previous_page_number() }}{{ extra }}">{{ icon("arrow-left") }}Previous</a>
+            {% else %}<span></span>{% endif %}
+            <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next() %}
+            <a class="colorBtn colorBtn--secondary" rel="next" href="{{ url("review:applications") }}?page={{ page_obj.next_page_number() }}{{ extra }}">Next{{ icon("arrow-right") }}</a>
+            {% else %}<span></span>{% endif %}
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="review-empty">
+            {% if q or status %}
+            <p><strong>No applications match these filters.</strong></p>
+            <p><a href="{{ url("review:applications") }}">Show all applications</a></p>
+            {% else %}
+            <p><strong>No applications yet.</strong></p>
+            <p>Submitted applications will show up here.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

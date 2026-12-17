@@ -1,0 +1,831 @@
+// Organizer review pages (review/jinja2/review): the application list and the
+// team review page. Built from the staff tools in _applicant.scss.
+$review-sticky-top: calc(var(--masthead-height) + 16px);
+
+.page-shell.review-page {
+    max-width: none;
+    padding-top: clamp(20px, 3vw, 36px);
+}
+// The flash message already sits above the page
+.flash + .page-shell.review-page {
+    padding-top: 12px;
+}
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 28px;
+    margin-bottom: 24px;
+    > div:first-child {
+        flex: 1 1 300px;
+        min-width: 0;
+    }
+    .formH1 {
+        margin-bottom: 8px;
+    }
+    .button-row {
+        margin-top: 0;
+    }
+}
+.review-head--team {
+    align-items: center;
+    margin-bottom: 16px;
+    > .formH1 {
+        flex: 0 1 auto;
+        margin: 0;
+    }
+    .review-progress {
+        width: min(260px, 100%);
+        margin-top: 0;
+    }
+}
+.review-nowrap {
+    white-space: nowrap;
+}
+.review-lede {
+    color: $muted-strong;
+    max-width: 70ch;
+}
+.review-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: $text-ui;
+    text-decoration: none;
+    &:hover {
+        text-decoration: underline;
+    }
+}
+.text-link {
+    font-size: $text-ui;
+}
+
+// ---------- Progress ----------
+.review-progress {
+    display: grid;
+    gap: 8px;
+    width: min(380px, 100%);
+    margin-top: 6px;
+    p {
+        font-size: $text-ui;
+        color: $muted-strong;
+    }
+    progress {
+        appearance: none;
+        width: 100%;
+        height: 10px;
+        border: 0;
+        border-radius: 999px;
+        background: $line;
+        overflow: hidden;
+        &::-webkit-progress-bar {
+            background: $line;
+            border-radius: 999px;
+        }
+        &::-webkit-progress-value {
+            background: $blue;
+            border-radius: 999px;
+        }
+        &::-moz-progress-bar {
+            background: $blue;
+            border-radius: 999px;
+        }
+    }
+}
+
+// ---------- Status badges ----------
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border: 1px solid transparent;
+    border-radius: $radius-chip;
+    font-size: $text-sm;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: $blue-700;
+    background: white;
+    border-color: $line-strong;
+    border-style: dashed;
+    &::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+    }
+    &--accepted {
+        color: $success;
+        background: $success-bg;
+        border-color: transparent;
+    }
+    &--waitlisted {
+        color: $warning;
+        background: $warning-bg;
+        border-color: transparent;
+    }
+    &--rejected {
+        color: $danger;
+        background: $danger-bg;
+        border-color: transparent;
+    }
+}
+
+// ---------- Totals: each chip filters the list ----------
+.stat-chips {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 0 0 24px;
+    padding: 0;
+    list-style: none;
+}
+.stat-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 100%;
+    padding: 13px 16px 12px;
+    background: white;
+    border: 1.5px solid $line;
+    border-radius: $radius-card;
+    color: $ink;
+    text-decoration: none;
+    box-shadow: $shadow-sm;
+    transition: border-color $fast $ease, transform $fast $ease;
+    &:hover {
+        color: $ink;
+        border-color: $blue;
+        transform: $lift;
+    }
+    &:active {
+        transform: none;
+    }
+    &[aria-current] {
+        border-color: $ink;
+        @include ledge($ink, 3px);
+    }
+}
+.stat-chip__label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font: 700 #{$text-xs} / 1.4 $mono;
+    letter-spacing: $tracking-mono;
+    text-transform: uppercase;
+    color: $muted;
+    &::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $line-strong;
+    }
+    .stat-chip--unreviewed &::before {
+        background: $blue;
+    }
+    .stat-chip--accepted &::before {
+        background: $success;
+    }
+    .stat-chip--waitlisted &::before {
+        background: $gold-ledge;
+    }
+    .stat-chip--rejected &::before {
+        background: $danger;
+    }
+}
+.stat-chip__value {
+    font-size: $text-2xl;
+    font-weight: 800;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+}
+
+// ---------- Filters ----------
+.review-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 210px) auto;
+    align-items: end;
+    gap: 14px 16px;
+    .input-field input,
+    .input-field select {
+        min-height: 49px;
+    }
+    .colorBtn {
+        min-height: 49px;
+    }
+}
+.review-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+}
+.review-filters__clear-space {
+    visibility: hidden;
+}
+.review-count {
+    margin: 20px 0 4px;
+    font-size: $text-ui;
+    color: $muted-strong;
+}
+
+// ---------- Application table ----------
+.review-table {
+    font-size: $text-ui;
+    line-height: 1.45;
+    th {
+        font: 700 #{$text-xs} / 1.4 $mono;
+        letter-spacing: $tracking-mono;
+        text-transform: uppercase;
+        color: $muted;
+        white-space: nowrap;
+    }
+    td,
+    th {
+        padding: 14px 10px;
+        vertical-align: top;
+    }
+    th:first-child,
+    td:first-child {
+        padding-left: 0;
+    }
+    th:last-child,
+    td:last-child {
+        padding-right: 0;
+    }
+    tbody tr {
+        transition: background-color $fast $ease;
+    }
+    tbody tr:hover {
+        background: #f6fbff;
+    }
+    .status-badge {
+        margin-top: -2px;
+    }
+}
+.review-table__name {
+    display: block;
+    font-weight: 800;
+    color: $ink;
+}
+.review-table__sub {
+    display: block;
+    margin-top: 2px;
+    font-size: $text-sm;
+    color: $muted;
+    overflow-wrap: anywhere;
+}
+.team-code-chip {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 6px;
+    background: $paper;
+    border: 1px dashed $line-strong;
+    font: 700 #{$text-sm} / 1.5 $mono;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+}
+.review-table__action {
+    text-align: right;
+    white-space: nowrap;
+    .colorBtn {
+        min-height: 40px;
+        padding: 0 16px;
+        font-size: $text-ui;
+    }
+}
+.review-empty {
+    margin-top: 16px;
+    padding: 32px 20px;
+    border: 1px dashed $line-strong;
+    border-radius: $radius-card;
+    background: $paper;
+    text-align: center;
+    p + p {
+        margin-top: 6px;
+    }
+}
+.pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 22px;
+    > span {
+        font-size: $text-ui;
+        color: $muted-strong;
+    }
+    .colorBtn {
+        min-height: 42px;
+        padding: 0 16px;
+        font-size: $text-ui;
+    }
+}
+
+// ---------- Team review ----------
+.review-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 6px 8px 6px 14px;
+        border: 1px solid $line;
+        border-radius: $radius-control;
+        background: white;
+        color: $ink;
+        font-size: $text-ui;
+        text-decoration: none;
+        transition: border-color $fast $ease;
+        &:hover {
+            border-color: $blue;
+        }
+    }
+    .status-badge {
+        font-size: $text-xs;
+        padding: 1px 8px;
+    }
+    // A member whose card failed to save
+    .review-jump__error {
+        border-color: $danger;
+        box-shadow: inset 0 0 0 1px $danger;
+    }
+    // A member whose card has unsaved edits
+    .review-jump__dirty {
+        border-color: $blue;
+        box-shadow: inset 0 0 0 1px $blue;
+        &::after {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: $blue;
+            flex-shrink: 0;
+        }
+    }
+}
+.review-form {
+    display: grid;
+    gap: 24px;
+    > .banner {
+        margin: 0;
+    }
+}
+.review-error-banner ul {
+    margin-top: 6px;
+    padding-left: 20px;
+    a {
+        color: inherit;
+    }
+}
+.review-card {
+    padding: clamp(20px, 3vw, 36px);
+    background: white;
+    border: 1px solid $line;
+    border-radius: $radius-panel;
+    box-shadow: $shadow-lg;
+    overflow-wrap: break-word;
+    scroll-margin-top: $review-sticky-top;
+    &--error {
+        border-color: $danger;
+    }
+    // Edited since the page loaded: Save will change this review
+    &--dirty {
+        border-color: $blue;
+        box-shadow: 0 0 0 2px $blue, $shadow-lg;
+    }
+}
+.review-card--dirty .review-card__head::after {
+    content: "Unsaved changes";
+    align-self: center;
+    font: 700 #{$text-xs} / 1.4 $mono;
+    letter-spacing: $tracking-mono;
+    text-transform: uppercase;
+    color: $blue;
+}
+.review-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 20px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid $line;
+    .formH2 {
+        margin: 4px 0 2px;
+    }
+}
+.review-card__meta {
+    font-size: $text-ui;
+    color: $muted;
+    overflow-wrap: anywhere;
+}
+.review-card__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+    align-items: start;
+    gap: 28px clamp(24px, 3vw, 40px);
+}
+.review-card__profile {
+    display: grid;
+    gap: 24px;
+    min-width: 0;
+}
+.review-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 14px 24px;
+    margin: 0;
+    dt {
+        font: 700 #{$text-xs} / 1.4 $mono;
+        letter-spacing: $tracking-mono;
+        text-transform: uppercase;
+        color: $muted;
+    }
+    dd {
+        margin: 3px 0 0;
+        font-size: $text-ui;
+        font-weight: 700;
+        line-height: 1.45;
+    }
+}
+.review-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 0 14px;
+        border: 1px solid $line-strong;
+        border-radius: $radius-control;
+        font-size: $text-ui;
+        text-decoration: none;
+        transition: border-color $fast $ease, background-color $fast $ease;
+        &:hover {
+            border-color: $blue;
+            background: $tint;
+        }
+        .icon {
+            width: 16px;
+            height: 16px;
+        }
+    }
+    .review-links__resume {
+        background: $blue;
+        border-color: $blue;
+        color: white;
+        &:hover {
+            background: $blue-600;
+            border-color: $blue-600;
+            color: white;
+        }
+    }
+    .review-links__none {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        font-size: $text-ui;
+        color: $muted;
+    }
+}
+.review-answers {
+    display: grid;
+    gap: 22px;
+}
+.review-answer {
+    max-width: 72ch;
+    h3 {
+        margin: 0 0 8px;
+        font-size: $text-md;
+        line-height: 1.45;
+        letter-spacing: -0.01em;
+    }
+    p {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        line-height: 1.7;
+        padding-left: 16px;
+        border-left: 3px solid $gold;
+    }
+    .review-answer__blank {
+        color: $muted;
+        font-style: italic;
+        border-left-color: $line;
+    }
+}
+.review-answer__count {
+    font-weight: 600;
+    font-size: $text-sm;
+    color: $subtle;
+    white-space: nowrap;
+}
+
+// The scoring panel stays in view while the answers scroll past.
+.review-panel {
+    position: sticky;
+    top: $review-sticky-top;
+    display: grid;
+    gap: 16px;
+    padding: 20px;
+    background: $paper;
+    border: 1px solid $line;
+    border-radius: $radius-card;
+    h3 {
+        font-size: $text-lg;
+    }
+    .input-field {
+        gap: 5px;
+        label {
+            font-size: $text-sm;
+        }
+        select,
+        textarea {
+            min-height: 46px;
+            background: white;
+        }
+        textarea {
+            min-height: 92px;
+            height: 96px;
+        }
+    }
+    .formError,
+    .formFieldError {
+        margin: 0;
+        font-size: $text-sm;
+    }
+}
+.review-panel__decision {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: $text-sm;
+    font-weight: 700;
+    color: $muted-strong;
+}
+.review-panel__hint {
+    font-size: $text-sm;
+    color: $muted;
+    line-height: 1.5;
+}
+.review-panel__scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    .review-panel & .formFieldError {
+        font-size: $text-xs;
+    }
+}
+.review-panel__meta {
+    display: grid;
+    gap: 4px;
+    padding-top: 12px;
+    border-top: 1px solid $line;
+    font-size: $text-sm;
+    color: $muted-strong;
+    line-height: 1.5;
+}
+.review-lock {
+    padding: 10px 12px;
+    border-radius: $radius-control;
+    background: $warning-bg;
+    color: $warning;
+    font-size: $text-sm;
+    font-weight: 700;
+    line-height: 1.5;
+}
+.review-scores {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    > div {
+        padding: 10px 12px;
+        background: white;
+        border: 1px solid $line;
+        border-radius: $radius-control;
+    }
+    dt {
+        font-size: $text-xs;
+        font-weight: 700;
+        line-height: 1.4;
+        color: $muted;
+    }
+    dd {
+        margin: 2px 0 0;
+        font-size: $text-xl;
+        font-weight: 800;
+        line-height: 1.3;
+        span {
+            font-size: $text-sm;
+            color: $muted;
+        }
+    }
+}
+.review-comments {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: $text-ui;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid $line;
+    border-radius: $radius-control;
+}
+
+// The save bar rides along the bottom of the window.
+.review-savebar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 14px clamp(14px, 2.5vw, 24px);
+    background: rgba(white, 0.97);
+    border: 1px solid $line-strong;
+    border-radius: $radius-card;
+    box-shadow: 0 10px 34px #14487a2e;
+    p {
+        flex: 1 1 260px;
+        font-size: $text-sm;
+        color: $muted-strong;
+        line-height: 1.5;
+    }
+    .button-row {
+        margin-top: 0;
+        gap: 12px;
+    }
+}
+// Shown in place of the save bar when every review on the team is final
+.review-next-form {
+    margin-top: 24px;
+}
+
+@media (max-width: 960px) {
+    .review-card__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .review-panel {
+        position: static;
+    }
+}
+@media (max-width: 780px) {
+    .review-filters {
+        grid-template-columns: minmax(0, 1fr) auto;
+        .review-filters__q {
+            grid-column: 1 / -1;
+        }
+    }
+    // Rows become cards so nothing scrolls sideways on a phone.
+    .review-table {
+        display: block;
+        thead {
+            @include visually-hidden;
+        }
+        tbody {
+            display: grid;
+            gap: 12px;
+        }
+        tbody tr {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 16px;
+            padding: 16px;
+            border: 1px solid $line;
+            border-radius: $radius-card;
+            &:hover {
+                background: none;
+            }
+        }
+        td,
+        td:first-child,
+        td:last-child {
+            display: block;
+            padding: 0;
+            border: 0;
+            min-width: 0;
+        }
+        td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 3px;
+            font: 700 #{$text-xs} / 1.4 $mono;
+            letter-spacing: $tracking-mono;
+            text-transform: uppercase;
+            color: $muted;
+        }
+        .review-table__applicant {
+            grid-column: 1 / -1;
+        }
+        .review-table__action {
+            grid-column: 1 / -1;
+            text-align: left;
+            .colorBtn {
+                width: 100%;
+                min-height: 44px;
+            }
+        }
+    }
+    // One row that scrolls sideways inside the list, so the applications
+    // start on the first screen. The page itself never scrolls sideways.
+    .stat-chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        margin: 0 -16px 16px;
+        padding: 2px 16px 8px;
+        scrollbar-width: none;
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        > li {
+            flex: 0 0 auto;
+        }
+    }
+    .stat-chip {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        box-shadow: none;
+        &:hover {
+            transform: none;
+        }
+    }
+    .stat-chip__value {
+        font-size: $text-md;
+    }
+}
+@media (max-width: 600px) {
+    .review-jump {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -16px 16px;
+        padding: 2px 16px 6px;
+        scrollbar-width: none;
+        &::-webkit-scrollbar {
+            display: none;
+        }
+        li {
+            flex: 0 0 auto;
+        }
+        // Just the status dot. The text stays for screen readers.
+        .status-badge {
+            font-size: 0;
+            gap: 0;
+            padding: 4px;
+        }
+    }
+    .review-panel__scores,
+    .review-scores {
+        gap: 8px;
+    }
+    .review-savebar {
+        bottom: 8px;
+        padding: 10px;
+        p {
+            display: none;
+        }
+        .button-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+        .colorBtn {
+            min-height: 48px;
+            padding: 6px 10px;
+            font-size: $text-ui;
+            line-height: 1.2;
+            text-align: center;
+        }
+        .colorBtn .icon {
+            display: none;
+        }
+    }
+    .pager .colorBtn {
+        padding: 0 12px;
+    }
+}

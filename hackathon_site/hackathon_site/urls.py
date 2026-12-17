@@ -29,6 +29,8 @@ urlpatterns = [
     ),
     path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
     path("registration/", include("registration.urls", namespace="registration")),
+    # Organizers review applications here (staff only, see review.views)
+    path("review/", include("review.urls", namespace="review")),
 ]
 
 # Serve resume files from MEDIA_URL (only if MEDIA_URL is local)

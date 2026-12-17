@@ -1,9 +1,13 @@
 {% extends "event/base.html" %}
+{% from "event/icons.html" import icon %}
 
 {% block title %}Admin dashboard · MakeUofT 2027{% endblock %}
 
 {% block nav_links %}
 <li><a href="{{ url("event:dashboard") }}" class="active">Dashboard</a></li>
+{% if user.has_perms(["registration.view_application", "review.view_review"]) %}
+<li><a href="{{ url("review:applications") }}">Applications</a></li>
+{% endif %}
 <li><a href="{{ url("event:change_password") }}">Change password</a></li>
 {% endblock %}
 
@@ -12,12 +16,22 @@
     <p class="eyebrow">MakeUofT 2027</p>
     <h1 class="formH1">Admin dashboard</h1>
 
+    {# Only staff see this page. The same permissions guard the review pages (review.views). #}
+    {% set can_view_applications = user.has_perms(["registration.view_application", "review.view_review"]) %}
+    {% set can_review_applications = can_view_applications and user.has_perms(["review.add_review", "review.change_review"]) %}
     <section class="borderTopDiv">
         <h2 class="formH2">Administrative actions</h2>
         <div class="button-row">
+            {% if can_review_applications %}
+            <form method="post" action="{{ url("review:next") }}">
+                {{ csrf_input }}
+                <button type="submit" class="colorBtn colorBtn--gold">Review next team{{ icon("arrow-right") }}</button>
+            </form>
+            {% endif %}
             <a href="{{ url("event:qr-scanner") }}" class="colorBtn">Scan QR code</a>
-            <a href="{{ url("admin:review_teamreview_changelist") }}" class="colorBtn">Review applications</a>
-            <a href="{{ url("admin:registration_application_changelist") }}" class="colorBtn">View applications</a>
+            {% if can_view_applications %}
+            <a href="{{ url("review:applications") }}" class="colorBtn">All applications</a>
+            {% endif %}
         </div>
     </section>
 

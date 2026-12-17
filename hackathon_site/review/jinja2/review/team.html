@@ -1,0 +1,270 @@
+{% extends "event/base.html" %}
+{% from "event/icons.html" import icon %}
+
+{% macro status_badge(review) -%}
+    {% if review %}
+        <span class="status-badge status-badge--{{ review.status|lower }}">{{ review.status }}</span>
+    {% else %}
+        <span class="status-badge">Not reviewed</span>
+    {% endif %}
+{%- endmacro %}
+
+{# The field's widget, marked invalid and tied to its error message when it has one. #}
+{% macro control(field) -%}
+    {% if field.errors %}
+        {{ field.as_widget(attrs={"aria-invalid": "true", "aria-describedby": field.auto_id ~ "-error"}) }}
+    {% else %}
+        {{ field }}
+    {% endif %}
+{%- endmacro %}
+
+{% macro field_errors(field) -%}
+    {% if field.errors %}
+        <p class="formFieldError" id="{{ field.auto_id }}-error">{% for error in field.errors %}{{ error }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+    {% endif %}
+{%- endmacro %}
+
+{% macro review_summary(review) %}
+    <p class="review-panel__decision">Decision: {{ status_badge(review) }}</p>
+    <dl class="review-scores">
+        <div><dt>Quality</dt><dd>{{ review.quality }}<span>/10</span></dd></div>
+        <div><dt>Interest</dt><dd>{{ review.interest }}<span>/10</span></dd></div>
+        <div><dt>Experience</dt><dd>{{ review.experience }}<span>/10</span></dd></div>
+    </dl>
+    {% if review.reviewer_comments %}<p class="review-comments">{{ review.reviewer_comments }}</p>{% endif %}
+{% endmacro %}
+
+{% block title %}Team {{ team.team_code }} · Review · MakeUofT 2027{% endblock %}
+
+{% block head_extends %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block nav_links %}
+<li><a href="{{ url("event:dashboard") }}">Dashboard</a></li>
+<li><a href="{{ url("review:applications") }}" class="active">Applications</a></li>
+<li><a href="{{ url("event:change_password") }}">Change password</a></li>
+{% endblock %}
+
+{% block body %}
+{% set savable_count = editable_count if can_review else 0 %}
+<div class="wrap page-shell review-page">
+    <a class="review-back" href="{{ url("review:applications") }}">{{ icon("arrow-left") }}All applications</a>
+    <div class="review-head review-head--team">
+        <h1 class="formH1">Team {{ team.team_code }}</h1>
+        <div class="review-progress">
+            <p>{{ reviewed_count }} of {{ member_count }} reviewed</p>
+            <progress value="{{ reviewed_count }}" max="{{ member_count or 1 }}" aria-label="Team members reviewed">{{ reviewed_count }} of {{ member_count }}</progress>
+        </div>
+    </div>
+
+    {% if not can_review %}
+    <p class="banner bannerinfo">You can read these applications, but your account can't save reviews.</p>
+    {% endif %}
+
+    {% if member_count > 1 %}
+    <nav aria-label="Team members">
+        <ul class="review-jump">
+            {% for member in members %}
+            {% set has_errors_here = can_review and member.editable and member.form.errors %}
+            <li><a href="#app-{{ member.application.id }}"{% if has_errors_here %} class="review-jump__error"{% endif %}>{{ member.user.get_full_name() or member.user.email }}{% if has_errors_here %}<span class="sr-only"> (has errors)</span>{% endif %} {{ status_badge(member.review) }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% if not members %}
+    <div class="review-empty">
+        <p><strong>This team has no submitted applications.</strong></p>
+        <p><a href="{{ url("review:applications") }}">Back to all applications</a></p>
+    </div>
+    {% else %}
+    <form id="review-form" class="review-form" method="post" action="{{ url("review:team", args=[team.id]) }}">
+        {{ csrf_input }}
+
+        {% if has_errors %}
+        <div class="banner bannererror review-error-banner" role="alert" tabindex="-1">
+            <p><strong>Nothing was saved.</strong> Fix the highlighted fields below, then save again.</p>
+            <ul>
+                {% for member in members if member.editable and member.form.errors %}
+                <li><a href="#app-{{ member.application.id }}">{{ member.user.get_full_name() or member.user.email }}</a></li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% for member in members %}
+        {% set application = member.application %}
+        {% set user = member.user %}
+        {% set review = member.review %}
+        {% set form = member.form %}
+        {% set card_id = "app-" ~ application.id %}
+        {% set editable = can_review and member.editable %}
+        <article class="review-card{% if editable and form.errors %} review-card--error{% endif %}" id="{{ card_id }}" aria-labelledby="{{ card_id }}-name">
+            <header class="review-card__head">
+                <div>
+                    <p class="eyebrow">Member {{ loop.index }} of {{ member_count }}</p>
+                    <h2 class="formH2" id="{{ card_id }}-name">{{ user.get_full_name() or user.email }}</h2>
+                    <p class="review-card__meta">{{ user.email }} · <span class="review-nowrap">Applied {{ localtime(application.created_at)|strftime("%b %-d, %Y") }}</span></p>
+                </div>
+                {{ status_badge(review) }}
+            </header>
+
+            <div class="review-card__body">
+                <div class="review-card__profile">
+                    <dl class="review-details">
+                        {% for label, value in member.details %}
+                        <div>
+                            <dt>{{ label }}</dt>
+                            <dd>{% if value is none or value == "" %}—{% else %}{{ value }}{% endif %}</dd>
+                        </div>
+                        {% endfor %}
+                    </dl>
+
+                    <ul class="review-links">
+                        {% if member.resume_url %}
+                        <li><a class="review-links__resume" href="{{ member.resume_url }}" target="_blank" rel="noopener noreferrer">Open résumé{{ icon("external") }}</a></li>
+                        {% else %}
+                        <li><span class="review-links__none">No résumé uploaded</span></li>
+                        {% endif %}
+                        {% for label, href in member.links %}
+                        <li><a href="{{ href }}" target="_blank" rel="noopener noreferrer">{{ label }}{{ icon("external") }}</a></li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="review-answers">
+                        {% for question, answer in member.answers %}
+                        {% set text = (answer or "").strip() %}
+                        {% set words = text.split()|length %}
+                        <section class="review-answer">
+                            <h3>{{ question }} <span class="review-answer__count">({{ words }} word{{ "s" if words != 1 }})</span></h3>
+                            {% if text %}<p>{{ text }}</p>{% else %}<p class="review-answer__blank">No answer</p>{% endif %}
+                        </section>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <section class="review-panel" aria-labelledby="{{ card_id }}-review">
+                    <h3 id="{{ card_id }}-review">Review</h3>
+                    {% if member.locked %}
+                        <p class="review-lock">Decision sent on {{ review.decision_sent_date|strftime("%B %-d, %Y") }}; this review can't be changed.</p>
+                        {{ review_summary(review) }}
+                    {% elif member.own_application and can_review %}
+                        <p class="review-lock">You can't review your own application.</p>
+                        {% if review %}{{ review_summary(review) }}{% endif %}
+                    {% elif not can_review %}
+                        {% if review %}{{ review_summary(review) }}{% else %}<p class="review-panel__hint">Not reviewed yet.</p>{% endif %}
+                    {% else %}
+                        <p class="review-panel__hint">Score each from 0 to 10: 0 = weak, 10 = outstanding.{% if not review %} Leave the whole card blank to skip this applicant for now.{% endif %}</p>
+                        {% for error in form.non_field_errors() %}
+                        <p class="formError" role="alert">{{ error }}</p>
+                        {% endfor %}
+                        <div class="review-panel__scores">
+                            {% for name, label in (("quality", "Quality"), ("interest", "Interest"), ("experience", "Experience")) %}
+                            {% set field = form[name] %}
+                            <div class="input-field">
+                                <label for="{{ field.id_for_label }}">{{ label }}</label>
+                                {{ control(field) }}
+                                {{ field_errors(field) }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="input-field">
+                            <label for="{{ form["status"].id_for_label }}">Decision</label>
+                            {{ control(form["status"]) }}
+                            {{ field_errors(form["status"]) }}
+                        </div>
+                        <div class="input-field">
+                            <label for="{{ form["reviewer_comments"].id_for_label }}">Comments (optional, organizers only)</label>
+                            {{ control(form["reviewer_comments"]) }}
+                            {{ field_errors(form["reviewer_comments"]) }}
+                        </div>
+                    {% endif %}
+                    {% if review %}
+                    <div class="review-panel__meta">
+                        <p>Reviewed by {% if review.reviewer %}{{ review.reviewer.get_full_name() or review.reviewer.email }}{% else %}a removed account{% endif %} on {{ localtime(review.updated_at)|strftime("%b %-d, %Y") }}.</p>
+                        {% if review.decision_sent_date and not member.locked %}
+                        <p>{{ review.status }} decision sent on {{ review.decision_sent_date|strftime("%B %-d, %Y") }}. Changing the status lets you send a new decision.</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </section>
+            </div>
+        </article>
+        {% endfor %}
+
+        {% if savable_count %}
+        <div class="review-savebar">
+            <p>Blank cards are skipped. If any card has a problem, nothing is saved.</p>
+            <div class="button-row">
+                <button type="submit" class="colorBtn">Save reviews</button>
+                <button type="submit" name="then" value="next" class="colorBtn colorBtn--gold">Save and review next team{{ icon("arrow-right") }}</button>
+            </div>
+        </div>
+        {% endif %}
+    </form>
+    {% endif %}
+
+    {% if can_review and not savable_count %}
+    <form class="review-savebar review-next-form" method="post" action="{{ url("review:next") }}">
+        {{ csrf_input }}
+        <p>{% if members %}Every review on this team is final.{% else %}Nothing to review here.{% endif %}</p>
+        <div class="button-row">
+            <button type="submit" class="colorBtn colorBtn--gold">Review next team{{ icon("arrow-right") }}</button>
+        </div>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if can_review and editable_count %}
+<script>
+    // Warn before leaving with unsaved reviews, and ignore a second click on save.
+    (function () {
+        var form = document.getElementById("review-form");
+        if (!form) return;
+        var dirty = {{ "true" if has_errors else "false" }};
+        var submitting = false;
+        if (dirty) {
+            // Back from a failed save: take keyboard and screen reader users
+            // straight to the list of cards that need fixing
+            var banner = document.querySelector(".review-error-banner");
+            if (banner) banner.focus();
+        }
+        // Mark the card being edited, and its link in the member list, so it's
+        // clear which reviews Save will change
+        function markDirty(event) {
+            dirty = true;
+            var card = event.target.closest(".review-card");
+            if (!card || card.classList.contains("review-card--dirty")) return;
+            card.classList.add("review-card--dirty");
+            var link = document.querySelector('.review-jump a[href="#' + card.id + '"]');
+            if (link) {
+                link.classList.add("review-jump__dirty");
+                var note = document.createElement("span");
+                note.className = "sr-only";
+                note.textContent = " (unsaved changes)";
+                link.insertBefore(note, link.querySelector(".status-badge"));
+            }
+        }
+        form.addEventListener("input", markDirty);
+        form.addEventListener("change", markDirty);
+        form.addEventListener("submit", function (event) {
+            if (submitting) {
+                event.preventDefault();
+                return;
+            }
+            submitting = true;
+            dirty = false;
+        });
+        window.addEventListener("pageshow", function () {
+            submitting = false;
+        });
+        window.addEventListener("beforeunload", function (event) {
+            if (!dirty) return;
+            event.preventDefault();
+            event.returnValue = "";
+        });
+    })();
+</script>
+{% endif %}
+{% endblock %}
