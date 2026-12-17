@@ -16,8 +16,8 @@
         <h2 class="formH2">Administrative actions</h2>
         <div class="button-row">
             <a href="{{ url("event:qr-scanner") }}" class="colorBtn">Scan QR code</a>
-            <a href="" class="colorBtn">Review applications</a>
-            <a href="" class="colorBtn">View applications</a>
+            <a href="{{ url("admin:review_teamreview_changelist") }}" class="colorBtn">Review applications</a>
+            <a href="{{ url("admin:registration_application_changelist") }}" class="colorBtn">View applications</a>
         </div>
     </section>
 
@@ -37,18 +37,12 @@
         <h2 class="formH2">Analytics</h2>
         <div class="table-scroll">
             <table class="data-table">
+                {% for label, total in admin_totals %}
                 <tr>
-                    <td>Total number of sign-ups:</td>
-                    <td>345</td>
+                    <td>{{ label }}</td>
+                    <td>{{ total }}</td>
                 </tr>
-                <tr>
-                    <td>Total number of completed applications:</td>
-                    <td>215</td>
-                </tr>
-                <tr>
-                    <td>Total number of completed reviews:</td>
-                    <td>0</td>
-                </tr>
+                {% endfor %}
             </table>
         </div>
     </section>

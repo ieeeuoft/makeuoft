@@ -196,6 +196,18 @@ class DashboardView(LoginRequiredMixin, FormView):
         context["user"] = self.request.user
         context["application"] = getattr(self.request.user, "application", None)
 
+        # Live totals for the admin dashboard
+        if self.request.user.is_staff:
+            applications = Application.objects.all()
+            context["admin_totals"] = [
+                ("Applicant accounts", User.objects.filter(is_staff=False).count()),
+                ("Submitted applications", applications.count()),
+                (
+                    "Reviewed applications",
+                    applications.filter(review__isnull=False).count(),
+                ),
+            ]
+
         # Pass in the review and rsvp date information
         if (
             hasattr(self.request.user, "application")

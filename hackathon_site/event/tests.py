@@ -1594,6 +1594,93 @@ class DashboardTestCase(SetupUserMixin, TestCase):
         self.assertContains(response, 'id="faq"', count=1)
 
 
+class AdminDashboardTestCase(SetupUserMixin, TestCase):
+    """
+    The admin dashboard's buttons open the pages that list every submitted
+    application, and its totals come from the database
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.user.is_staff = True
+        self.user.is_superuser = True
+        self.user.save()
+        self.applicants = [
+            User.objects.create_user(
+                username=f"applicant{i}@example.com",
+                email=f"applicant{i}@example.com",
+                password="Applicant-pass-2027",
+                first_name=f"Applicant{i}",
+                last_name="Tester",
+            )
+            for i in range(3)
+        ]
+        # Two on one team, and one on their own
+        team = RegistrationTeam.objects.create()
+        self.applications = [
+            self._apply_as_user(self.applicants[0], team),
+            self._apply_as_user(self.applicants[1], team),
+            self._apply_as_user(self.applicants[2]),
+        ]
+        Review.objects.create(
+            application=self.applications[0],
+            reviewer=self.user,
+            interest=5,
+            quality=5,
+            experience=5,
+            status="Accepted",
+        )
+        self._login()
+        self.view = reverse("event:dashboard")
+
+    def test_buttons_open_the_application_pages(self):
+        response = self.client.get(self.view)
+        review = reverse("admin:review_teamreview_changelist")
+        view = reverse("admin:registration_application_changelist")
+        self.assertContains(
+            response, f'<a href="{review}" class="colorBtn">Review applications</a>'
+        )
+        self.assertContains(
+            response, f'<a href="{view}" class="colorBtn">View applications</a>'
+        )
+        self.assertNotContains(response, 'href=""')
+
+    def test_view_applications_lists_every_application(self):
+        response = self.client.get(reverse("admin:registration_application_changelist"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["cl"].result_count, 3)
+        for applicant in self.applicants:
+            self.assertContains(response, f"{applicant.first_name} Tester")
+
+    def test_review_applications_lists_every_team(self):
+        response = self.client.get(reverse("admin:review_teamreview_changelist"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["cl"].result_count, 2)
+        for application in self.applications:
+            self.assertContains(response, application.team.team_code)
+        # Opening a team shows each member's application to review
+        team = self.applications[0].team
+        response = self.client.get(
+            reverse("admin:review_teamreview_change", args=[team.id])
+        )
+        self.assertContains(response, "Applicant0 Tester")
+        self.assertContains(response, "Applicant1 Tester")
+
+    def test_totals_come_from_the_database(self):
+        response = self.client.get(self.view)
+        for label, total in [
+            ("Applicant accounts", 3),
+            ("Submitted applications", 3),
+            ("Reviewed applications", 1),
+        ]:
+            self.assertContains(
+                response, f"<tr><td>{label}</td><td>{total}</td></tr>", html=True
+            )
+        # The old placeholder numbers
+        self.assertNotContains(response, "<td>345</td>")
+        self.assertNotContains(response, "<td>215</td>")
+
+
 class QRScannerViewTestCase(SetupUserMixin, TestCase):
     """The sign-in QR scanner records attendance and meals, so it is staff only"""
 
